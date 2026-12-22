@@ -117,7 +117,7 @@ export function openDayEditor(index, isNew, mode) {
     return;
   }
 
-  const d = day || { topic: '', description: '', time: '20:30', duration: '', format: '', montage: 'none', progress: 0, materials: [], steps: {} };
+  const d = day || { topic: '', description: '', time: '20:30', duration: '', format: '', montage: 'none', progress: 0, published: false, materials: [], steps: {} };
   const el = mount('<div class="modal">' +
     '<div class="modal-head"><h2>' + (isNew ? 'أضف موضوع' : 'تعديل الموضوع') + ' — ' + esc(Week.shortDay(S.weekKey, index).name) + '</h2><button class="x" data-close>' + ic('close', 'xs') + '</button></div>' +
     '<div class="modal-body">' +
@@ -131,6 +131,9 @@ export function openDayEditor(index, isNew, mode) {
       '<div class="field"><label>حالة المونتاج</label><div class="seg" id="d-montage">' +
         [['none', 'لم يبدأ'], ['progress', 'قيد المونتاج'], ['done', 'تم المونتاج']].map(([v, l]) => '<button type="button" data-v="' + v + '" class="' + (d.montage === v ? 'active' : '') + '">' + l + '</button>').join('') +
       '</div></div>' +
+      '<div class="field"><label>النشر</label><div class="seg" id="d-publish">' +
+        [['false', 'لسه ما اتنشرش'], ['true', 'تم النشر']].map(([v, l]) => '<button type="button" data-v="' + v + '" class="' + (String(!!d.published) === v ? 'active' : '') + '">' + l + '</button>').join('') +
+      '</div></div>' +
       '<div class="field"><label for="d-progress">نسبة التقدم: <b id="d-progress-v">' + (d.progress || 0) + '%</b></label><input id="d-progress" type="range" min="0" max="100" step="5" value="' + (d.progress || 0) + '"></div>' +
       '<div class="field"><label for="d-materials">الخامات المفتاحية</label><input class="input" id="d-materials" placeholder="افصل بينهم بفاصلة" value="' + esc((d.materials || []).join('، ')) + '"></div>' +
       '<div class="field"><label>الخطوات المكتملة</label><div class="pipeline" id="d-steps">' +
@@ -142,11 +145,17 @@ export function openDayEditor(index, isNew, mode) {
       '<div class="spacer"></div><button class="btn ghost" data-close>إلغاء</button><button class="btn primary" id="d-save">احفظ</button></div></div>');
 
   let montage = d.montage;
+  let published = !!d.published;
   el.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => el.remove()));
   el.querySelectorAll('#d-montage [data-v]').forEach((b) => b.addEventListener('click', () => {
     montage = b.dataset.v;
     el.querySelectorAll('#d-montage [data-v]').forEach((x) => x.classList.toggle('active', x === b));
     if (montage === 'done') el.querySelector('#d-progress').value = 100, el.querySelector('#d-progress-v').textContent = '100%';
+  }));
+  el.querySelectorAll('#d-publish [data-v]').forEach((b) => b.addEventListener('click', () => {
+    published = b.dataset.v === 'true';
+    el.querySelectorAll('#d-publish [data-v]').forEach((x) => x.classList.toggle('active', x === b));
+    if (published) { montage = 'done'; el.querySelectorAll('#d-montage [data-v]').forEach((x) => x.classList.toggle('active', x.dataset.v === 'done')); el.querySelector('#d-progress').value = 100; el.querySelector('#d-progress-v').textContent = '100%'; }
   }));
   el.querySelector('#d-progress').addEventListener('input', (e) => { el.querySelector('#d-progress-v').textContent = e.target.value + '%'; });
   el.querySelectorAll('#d-steps [data-k]').forEach((b) => b.addEventListener('click', () => b.classList.toggle('on')));
@@ -167,6 +176,7 @@ export function openDayEditor(index, isNew, mode) {
       duration: el.querySelector('#d-duration').value.trim(),
       format: el.querySelector('#d-format').value.trim(),
       montage,
+      published,
       progress: Number(el.querySelector('#d-progress').value),
       materials: el.querySelector('#d-materials').value.split(/[,،]/).map((x) => x.trim()).filter(Boolean),
       steps

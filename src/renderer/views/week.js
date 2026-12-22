@@ -6,7 +6,21 @@ const MONTAGE_LABEL = { none: 'لم يبدأ', progress: 'قيد المونتا�
 
 function pillFor(day) {
   if (!day || !day.topic) return '<span class="pill empty">' + ic('another-idea', 'xs') + 'فاضي</span>';
-  return '<span class="pill ' + day.montage + '">' + ic(montageIcon(day.montage), 'xs') + MONTAGE_LABEL[day.montage] + '</span>';
+  return '<span class="pill ' + day.montage + '">' + ic(montageIcon(day.montage), 'xs') + MONTAGE_LABEL[day.montage] + '</span>' +
+    (day.published ? '<span class="pill published">' + ic('check', 'xs') + 'تم النشر</span>' : '');
+}
+
+// One-tap marks that sit in front of every topic in the week list.
+function rowMarks(day, i) {
+  if (!day || !day.topic) return '';
+  const montageOn = day.montage === 'done';
+  const pubOn = !!day.published;
+  return '<span class="wacts">' +
+    '<button class="wact' + (montageOn ? ' on' : '') + '" data-act="toggle-montage" data-num="' + i + '" title="علّم إن المونتاج خلص">' +
+      '<span class="tick">' + I.tick + '</span>تم المونتاج</button>' +
+    '<button class="wact pub' + (pubOn ? ' on' : '') + '" data-act="toggle-publish" data-num="' + i + '" title="علّم إن المنشور اتنشر">' +
+      '<span class="tick">' + I.tick + '</span>تم النشر</button>' +
+  '</span>';
 }
 
 export function renderWeek() {
@@ -25,11 +39,12 @@ export function renderWeek() {
     '<div class="week-list">' + days.map((d, i) => {
       const sd = Week.shortDay(S.weekKey, i);
       const state = !d || !d.topic ? 'empty' : d.montage;
-      return '<button class="wrow' + (i === S.selectedDay ? ' selected' : '') + '" data-act="day" data-num="' + i + '" data-state="' + state + '">' +
+      return '<div class="wrow' + (i === S.selectedDay ? ' selected' : '') + '" data-act="day" data-num="' + i + '" data-state="' + state + '" data-pub="' + (d && d.published ? '1' : '0') + '">' +
         '<span class="wrow-top"><span class="wday">' + esc(sd.name) + ' ' + sd.date + '</span></span>' +
         '<span class="wtitle' + (d && d.topic ? '' : ' empty') + '">' + (d && d.topic ? esc(d.topic) : 'لسه فاضي — محتاج موضوع') + '</span>' +
         (d && d.topic ? '<span class="wmeta">' + esc((c.type && c.type.name) || '') + (d.duration ? ' · ' + esc(d.duration) : '') + '</span>' : '<span class="wmeta">' + esc((c.type && c.type.name) || '') + '</span>') +
-        '<span class="wrow-side"><span class="wtime">' + ic('publish-time', 'xs') + (d ? esc(Week.formatTime(d.time)) : '—') + '</span>' + pillFor(d) + '</span></button>';
+        '<span class="wrow-side"><span class="wtime">' + ic('publish-time', 'xs') + (d ? esc(Week.formatTime(d.time)) : '—') + '</span>' + pillFor(d) + '</span>' +
+        rowMarks(d, i) + '</div>';
     }).join('') + '</div></div>';
 }
 
@@ -70,7 +85,9 @@ export function renderDay() {
   const montageClass = d.montage === 'done' ? 'mint' : d.montage === 'progress' ? 'amber' : 'small';
   wrap.innerHTML = '<div class="panel day-card">' +
     '<div class="day-head"><div style="flex:1"><div class="day-crumb">' + crumb + '</div>' + dateLine + '</div>' +
-    '<button class="icon-btn" data-act="edit-day" data-num="' + i + '" title="تعديل">' + ic('edit', 'sm') + '</button></div>' +
+    '<span class="day-head-tools">' +
+    '<button class="icon-btn" data-act="edit-day" data-num="' + i + '" title="تعديل">' + ic('edit', 'sm') + '</button>' +
+    '<button class="icon-btn danger" data-act="del-day" data-num="' + i + '" title="حذف">' + ic('delete', 'sm') + '</button></span></div>' +
     '<div class="day-body">' +
       '<div class="day-hero">' +
         '<div class="poster"><div class="play">' + I.play + '</div>' + (d.format ? '<span class="fmt">' + esc(d.format) + '</span>' : '') + '</div>' +
@@ -79,7 +96,7 @@ export function renderDay() {
       '</div>' +
       '<div class="meta-grid">' +
         '<div class="meta"><div class="k">وقت النشر</div><div class="v">' + esc(Week.formatTime(d.time)) + '</div></div>' +
-        '<div class="meta"><div class="k">الحالة</div><div class="v state ' + montageClass + '">' + MONTAGE_LABEL[d.montage] + (d.montage === 'progress' ? ' ' + d.progress + '%' : '') + '</div></div>' +
+        '<div class="meta"><div class="k">الحالة</div><div class="v state ' + (d.published ? 'mint' : montageClass) + '">' + (d.published ? 'تم النشر' : MONTAGE_LABEL[d.montage] + (d.montage === 'progress' ? ' ' + d.progress + '%' : '')) + '</div></div>' +
         '<div class="meta"><div class="k">المدة</div><div class="v small">' + esc(d.duration || '—') + '</div></div>' +
       '</div>' +
       '<div class="progress-wrap"><div class="progress-top"><span>تقدم المونتاج</span><b>' + d.progress + '%</b></div><div class="bar"><i style="width:' + d.progress + '%"></i></div></div>' +
@@ -92,10 +109,9 @@ export function renderDay() {
       (d.materials && d.materials.length ? '<div class="section"><h3>الخامات المفتاحية</h3><div class="materials">' + d.materials.map((m) => '<span class="mat">' + esc(m) + '</span>').join('') + '</div></div>' : '') +
     '</div>' +
     '<div class="day-actions">' +
-      (d.montage !== 'done' ? '<button class="btn primary" data-act="set-montage" data-state="done" data-num="' + i + '">' + ic('check', 'sm') + ' اعتمد المونتاج</button>' : '<button class="btn" data-act="set-montage" data-state="progress" data-num="' + i + '">رجّع لقيد المونتاج</button>') +
-      '<button class="btn ghost" data-act="edit-day" data-num="' + i + '">' + ic('edit', 'sm') + ' عدل الموضوع</button>' +
-      '<button class="btn ghost" data-act="move-day" data-num="' + i + '">' + ic('postpone', 'sm') + ' تأجيل ليوم</button>' +
-      '<button class="btn ghost danger" data-act="del-day" data-num="' + i + '" title="حذف">' + ic('delete', 'sm') + '</button>' +
-      '<span class="hint">' + (d.montage === 'done' ? 'جاهز للنشر' : 'الخطوة الجاية: خلّص المونتاج') + '</span>' +
+      (d.montage !== 'done' ? '<button class="btn' + (d.published ? '' : ' primary') + '" data-act="set-montage" data-state="done" data-num="' + i + '">' + ic('check', 'sm') + ' اعتمد المونتاج</button>' : '<button class="btn ghost" data-act="set-montage" data-state="progress" data-num="' + i + '">رجّع لقيد المونتاج</button>') +
+      '<button class="btn' + (d.published ? '' : d.montage === 'done' ? ' primary' : ' ghost') + '" data-act="set-publish" data-state="' + (d.published ? 'false' : 'true') + '" data-num="' + i + '">' + ic(d.published ? 'check' : 'publish-time', 'sm') + (d.published ? ' اتشير للنشر' : ' تم النشر') + '</button>' +
+      '<button class="btn ghost" data-act="edit-day" data-num="' + i + '">' + ic('edit', 'sm') + ' تعديل</button>' +
+      '<button class="btn ghost" data-act="move-day" data-num="' + i + '">' + ic('postpone', 'sm') + ' تأجيل</button>' +
     '</div></div>';
 }

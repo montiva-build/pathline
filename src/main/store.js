@@ -43,6 +43,7 @@ function cleanDay(input) {
     format: str(d.format, 20),
     montage,
     progress,
+    published: !!d.published,
     steps: {
       script: !!steps.script,
       voice: !!steps.voice,

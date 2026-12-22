@@ -188,6 +188,20 @@ document.addEventListener('click', async (e) => {
     }
     if (act === 'move-day') return openDayEditor(num, false, 'move');
     if (act === 'set-montage') { await saveDay(num, { montage: t.dataset.state }); return; }
+    if (act === 'toggle-montage') {
+      const c0 = ctx(); const d0 = daysFor(c0.channel, c0.type, S.weekKey)[num];
+      if (!d0) return;
+      const done = d0.montage === 'done';
+      await saveDay(num, done ? { montage: 'progress', progress: d0.progress } : { montage: 'done', progress: 100 });
+      return;
+    }
+    if (act === 'toggle-publish' || act === 'set-publish') {
+      const c0 = ctx(); const d0 = daysFor(c0.channel, c0.type, S.weekKey)[num];
+      if (!d0) return;
+      const on = act === 'set-publish' ? t.dataset.state === 'true' : !d0.published;
+      await saveDay(num, on ? { published: true, montage: 'done', progress: 100 } : { published: false });
+      return;
+    }
     if (act === 'toggle-step') {
       const c = ctx(); const d = daysFor(c.channel, c.type, S.weekKey)[num];
       if (!d) return;

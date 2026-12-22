@@ -260,6 +260,23 @@ html[data-theme='light'] #titlebar { background: rgba(255, 255, 255, 0.7); }
 .pill.progress { color: var(--amber); background: var(--amber-soft); }
 .pill.none { color: var(--muted); background: var(--grey-soft); }
 .pill.empty { color: var(--purple); background: var(--purple-soft); }
+.pill.published { color: var(--mint); background: var(--mint-soft); }
+
+/* one-tap marks in front of every topic */
+.wrow { cursor: pointer; }
+.wacts { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; margin-top: 3px; }
+.wact {
+  display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 9px;
+  border-radius: 8px; border: 1px solid var(--line-soft); background: var(--panel-2);
+  color: var(--muted); font-size: 11px; font-family: inherit; cursor: pointer;
+  transition: border-color .15s, background .15s, color .15s;
+}
+.wact:hover { color: var(--text); border-color: var(--mint-line); }
+.wact.on { color: var(--mint); background: var(--mint-soft); border-color: var(--mint-line); }
+.wact .tick { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--line); display: grid; place-items: center; color: transparent; }
+.wact .tick svg { width: 9px; height: 9px; stroke-width: 2.4; }
+.wact.on .tick { border-color: var(--mint); background: var(--mint); color: var(--on-mint); }
+.wrow[data-pub='1']::before { background: linear-gradient(180deg, var(--mint) 0%, var(--mint-2) 100%); }
 
 /* ---------- day card ---------- */
 .day-card { height: 100%; display: flex; flex-direction: column; overflow: hidden; }
@@ -311,7 +328,15 @@ html[data-theme='light'] #titlebar { background: rgba(255, 255, 255, 0.7); }
 .step-sep { width: 12px; height: 1px; background: var(--line); }
 .materials { display: flex; flex-wrap: wrap; gap: 7px; }
 .mat { font-size: 11.5px; color: var(--muted); background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 5px 10px; }
-.day-actions { display: flex; align-items: center; gap: 8px; padding: 12px 18px; border-top: 1px solid var(--line-soft); background: var(--panel-2); }
+.day-actions {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px; row-gap: 7px;
+  padding: 12px 18px; border-top: 1px solid var(--line-soft); background: var(--panel-2);
+}
+.day-actions .btn { flex: 0 0 auto; }
+.day-actions .hint { flex: 1 0 100%; order: 9; margin: 0; }
+.day-head-tools { display: flex; align-items: center; gap: 4px; }
+.icon-btn.danger { color: var(--red); }
+.icon-btn.danger:hover { border-color: rgba(255,133,133,.35); background: rgba(255,133,133,.08); }
 .btn {
   display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px;
   border-radius: 10px; font-size: 12.5px; font-weight: 500; border: 1px solid var(--line);
