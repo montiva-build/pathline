@@ -1,0 +1,1111 @@
+(() => {
+  var __create = Object.create;
+  var __defProp = Object.defineProperty;
+  var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+  var __getOwnPropNames = Object.getOwnPropertyNames;
+  var __getProtoOf = Object.getPrototypeOf;
+  var __hasOwnProp = Object.prototype.hasOwnProperty;
+  var __commonJS = (cb, mod) => function __require() {
+    try {
+      return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
+    } catch (e) {
+      throw mod = 0, e;
+    }
+  };
+  var __copyProps = (to, from, except, desc) => {
+    if (from && typeof from === "object" || typeof from === "function") {
+      for (let key of __getOwnPropNames(from))
+        if (!__hasOwnProp.call(to, key) && key !== except)
+          __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+    }
+    return to;
+  };
+  var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(
+    // If the importer is in node compatibility mode or this is not an ESM
+    // file that has been converted to a CommonJS file using a Babel-
+    // compatible transform (i.e. "__esModule" has not been set), then set
+    // "default" to the CommonJS "module.exports" for node compatibility.
+    isNodeMode || !mod || !mod.__esModule ? __defProp(target, "default", { value: mod, enumerable: true }) : target,
+    mod
+  ));
+
+  // src/shared/week.js
+  var require_week = __commonJS({
+    "src/shared/week.js"(exports, module) {
+      "use strict";
+      var DAY_NAMES = ["\u0627\u0644\u0633\u0628\u062A", "\u0627\u0644\u0623\u062D\u062F", "\u0627\u0644\u0627\u062B\u0646\u064A\u0646", "\u0627\u0644\u062B\u0644\u0627\u062B\u0627\u0621", "\u0627\u0644\u0623\u0631\u0628\u0639\u0627\u0621", "\u0627\u0644\u062E\u0645\u064A\u0633", "\u0627\u0644\u062C\u0645\u0639\u0629"];
+      var MONTHS = ["\u064A\u0646\u0627\u064A\u0631", "\u0641\u0628\u0631\u0627\u064A\u0631", "\u0645\u0627\u0631\u0633", "\u0623\u0628\u0631\u064A\u0644", "\u0645\u0627\u064A\u0648", "\u064A\u0648\u0646\u064A\u0648", "\u064A\u0648\u0644\u064A\u0648", "\u0623\u063A\u0633\u0637\u0633", "\u0633\u0628\u062A\u0645\u0628\u0631", "\u0623\u0643\u062A\u0648\u0628\u0631", "\u0646\u0648\u0641\u0645\u0628\u0631", "\u062F\u064A\u0633\u0645\u0628\u0631"];
+      function pad(n) {
+        return String(n).padStart(2, "0");
+      }
+      function ymd(d) {
+        return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+      }
+      function parseYmd(s) {
+        const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || ""));
+        if (!m) return null;
+        const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+        return isNaN(d.getTime()) ? null : d;
+      }
+      function dayIndex(d) {
+        return (d.getDay() + 1) % 7;
+      }
+      function startOfWeek(date) {
+        const d = new Date(date.getTime());
+        d.setHours(0, 0, 0, 0);
+        d.setDate(d.getDate() - dayIndex(d));
+        return d;
+      }
+      function weekKeyOf(date) {
+        return ymd(startOfWeek(date));
+      }
+      function weekDates(key) {
+        const start = parseYmd(key) || startOfWeek(/* @__PURE__ */ new Date());
+        const out = [];
+        for (let i = 0; i < 7; i++) {
+          const d = new Date(start.getTime());
+          d.setDate(start.getDate() + i);
+          out.push(d);
+        }
+        return out;
+      }
+      function shiftWeek2(key, delta) {
+        const start = parseYmd(key) || startOfWeek(/* @__PURE__ */ new Date());
+        start.setDate(start.getDate() + delta * 7);
+        return ymd(start);
+      }
+      function weekLabel(key) {
+        const dates = weekDates(key);
+        const a = dates[0], b = dates[6];
+        if (a.getMonth() === b.getMonth()) return a.getDate() + " \u2013 " + b.getDate() + " " + MONTHS[b.getMonth()];
+        if (a.getFullYear() !== b.getFullYear()) {
+          return a.getDate() + " " + MONTHS[a.getMonth()] + " " + a.getFullYear() + " \u2013 " + b.getDate() + " " + MONTHS[b.getMonth()] + " " + b.getFullYear();
+        }
+        return a.getDate() + " " + MONTHS[a.getMonth()] + " \u2013 " + b.getDate() + " " + MONTHS[b.getMonth()];
+      }
+      function dayLabel(key, i) {
+        const d = weekDates(key)[i];
+        return DAY_NAMES[i] + " " + d.getDate() + " " + MONTHS[d.getMonth()];
+      }
+      function shortDay(key, i) {
+        const d = weekDates(key)[i];
+        return { name: DAY_NAMES[i], date: d.getDate(), month: MONTHS[d.getMonth()], iso: ymd(d) };
+      }
+      function formatTime(hhmm) {
+        const m = /^(\d{1,2}):(\d{2})$/.exec(String(hhmm || "").trim());
+        if (!m) return "";
+        let h = Number(m[1]);
+        const mm = m[2];
+        const suffix = h < 12 ? "\u0635" : "\u0645";
+        h = h % 12;
+        if (h === 0) h = 12;
+        return h + ":" + mm + " " + suffix;
+      }
+      function normalizeTime(v) {
+        const m = /^(\d{1,2}):(\d{2})$/.exec(String(v || "").trim());
+        if (!m) return "";
+        const h = Number(m[1]), mm = Number(m[2]);
+        if (h < 0 || h > 23 || mm < 0 || mm > 59) return "";
+        return pad(h) + ":" + pad(mm);
+      }
+      module.exports = { DAY_NAMES, MONTHS, ymd, parseYmd, dayIndex, startOfWeek, weekKeyOf, weekDates, shiftWeek: shiftWeek2, weekLabel, dayLabel, shortDay, formatTime, normalizeTime };
+    }
+  });
+
+  // src/renderer/icons.js
+  var MARK = '<svg viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><circle cx="10" cy="50" r="7.5"/><rect x="21" y="44.5" width="32" height="11" rx="5.5"/><path d="M50 22 L88 50 L50 78 Z" stroke="currentColor" stroke-width="12" stroke-linejoin="round" fill="currentColor"/></svg>';
+  var I = {
+    spark: '<svg viewBox="0 0 16 16"><path d="M8 1.6l1.5 4.1 4.1 1.5-4.1 1.5L8 12.8 6.5 8.7 2.4 7.2l4.1-1.5z"/><path d="M12.6 11.2l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></svg>',
+    play: '<svg viewBox="0 0 16 16"><path d="M5 3.4l7.2 4.6L5 12.6z"/></svg>',
+    clock: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 4.6V8l2.3 1.4"/></svg>',
+    plus: '<svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg>',
+    check: '<svg viewBox="0 0 16 16"><path d="M3.2 8.4l3.1 3.1 6.5-6.9"/></svg>',
+    trash: '<svg viewBox="0 0 16 16"><path d="M3 5h10M6.4 5V3.6h3.2V5M4.6 5l.6 8.2h5.6L11.4 5"/></svg>',
+    edit: '<svg viewBox="0 0 16 16"><path d="M10.8 2.8l2.4 2.4-7.2 7.2-3 .6.6-3z"/></svg>',
+    image: '<svg viewBox="0 0 16 16"><rect x="2.4" y="3.2" width="11.2" height="9.6" rx="1.6"/><path d="M2.6 10.4l3.2-3 2.4 2.2 2-1.8 3.2 2.8"/></svg>',
+    gear: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.8v1.6M8 12.6v1.6M2.2 8h1.6M12.2 8h1.6M3.9 3.9l1.1 1.1M11 11l1.1 1.1M12.1 3.9L11 5M5 11l-1.1 1.1"/></svg>',
+    send: '<svg viewBox="0 0 16 16"><path d="M2.6 8h10.2M9.2 4.4L12.8 8l-3.6 3.6"/></svg>',
+    arrow: '<svg viewBox="0 0 16 16"><path d="M10 3L5 8l5 5"/></svg>',
+    copy: '<svg viewBox="0 0 16 16"><rect x="5.4" y="5.4" width="8" height="8" rx="1.4"/><path d="M10.6 5.4V3.8A1.4 1.4 0 0 0 9.2 2.4H3.8A1.4 1.4 0 0 0 2.4 3.8v5.4a1.4 1.4 0 0 0 1.4 1.4h1.6"/></svg>',
+    x: '<svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg>',
+    calendar: '<svg viewBox="0 0 16 16"><rect x="2.6" y="3.6" width="10.8" height="9.6" rx="1.6"/><path d="M2.6 6.6h10.8M5.6 2.4v2.2M10.4 2.4v2.2"/></svg>',
+    key: '<svg viewBox="0 0 16 16"><circle cx="5.6" cy="8" r="2.6"/><path d="M8.2 8H13.4M11.4 8v2M13.4 8v1.6"/></svg>'
+  };
+
+  // src/renderer/app.js
+  var import_week4 = __toESM(require_week());
+
+  // src/renderer/views/week.js
+  var import_week = __toESM(require_week());
+  var MONTAGE_LABEL = { none: "\u0644\u0645 \u064A\u0628\u062F\u0623", progress: "\u0642\u064A\u062F \u0627\u0644\u0645\u0648\u0646\u062A\u0627\u062C", done: "\u062A\u0645 \u0627\u0644\u0645\u0648\u0646\u062A\u0627\u062C" };
+  function pillFor(day) {
+    if (!day || !day.topic) return '<span class="pill empty">\u0641\u0627\u0636\u064A</span>';
+    return '<span class="pill ' + day.montage + '">' + MONTAGE_LABEL[day.montage] + "</span>";
+  }
+  function renderWeek() {
+    const wrap = document.getElementById("week-panel");
+    const c = ctx();
+    if (!c.channel) {
+      wrap.innerHTML = '<div class="panel"><div class="panel-head"><h2>\u062E\u0637\u0629 \u0627\u0644\u0623\u0633\u0628\u0648\u0639</h2></div><div class="empty-state"><div class="empty-ico">' + I.calendar + '</div><div class="big">\u0645\u0641\u064A\u0634 \u0642\u0646\u0627\u0629 \u0628\u0639\u062F</div><p>\u0623\u0636\u0641 \u0642\u0646\u0627\u0629 \u0644\u0644\u0645\u0646\u0635\u0629 \u062F\u064A \u0648\u0627\u062E\u062A\u0627\u0631 \u0644\u0648\u062C\u0648\u060C \u0648\u0628\u0639\u062F\u0647\u0627 \u0627\u0644\u062E\u0637\u0629 \u0627\u0644\u0623\u0633\u0628\u0648\u0639\u064A\u0629 \u0628\u062A\u0627\u0639\u062A\u0647\u0627 \u0647\u062A\u0638\u0647\u0631 \u0647\u0646\u0627.</p></div></div>';
+      return;
+    }
+    const days = daysFor(c.channel, c.type, S.weekKey);
+    const filled = days.filter((d) => d && d.topic).length;
+    const empty = 7 - filled;
+    wrap.innerHTML = '<div class="panel"><div class="panel-head"><h2>\u062E\u0637\u0629 \u0627\u0644\u0623\u0633\u0628\u0648\u0639</h2><span class="sub">' + filled + " \u0645\u0646\u0634\u0648\u0631\u0627\u062A" + (empty ? " \xB7 " + empty + " \u0641\u0627\u0636\u064A" : "") + '</span></div><div class="week-list">' + days.map((d, i) => {
+      const sd = import_week.default.shortDay(S.weekKey, i);
+      const state = !d || !d.topic ? "empty" : d.montage;
+      return '<button class="wrow' + (i === S.selectedDay ? " selected" : "") + '" data-act="day" data-num="' + i + '" data-state="' + state + '"><span class="wrow-top"><span class="wday">' + esc(sd.name) + " " + sd.date + '</span></span><span class="wtitle' + (d && d.topic ? "" : " empty") + '">' + (d && d.topic ? esc(d.topic) : "\u0644\u0633\u0647 \u0641\u0627\u0636\u064A \u2014 \u0645\u062D\u062A\u0627\u062C \u0645\u0648\u0636\u0648\u0639") + "</span>" + (d && d.topic ? '<span class="wmeta">' + esc(c.type && c.type.name || "") + (d.duration ? " \xB7 " + esc(d.duration) : "") + "</span>" : '<span class="wmeta">' + esc(c.type && c.type.name || "") + "</span>") + '<span class="wrow-side"><span class="wtime">' + I.clock + (d ? esc(import_week.default.formatTime(d.time)) : "\u2014") + "</span>" + pillFor(d) + "</span></button>";
+    }).join("") + "</div></div>";
+  }
+  function stepBtn(day, key, label, index) {
+    const on = !!(day.steps && day.steps[key]);
+    return '<button class="step' + (on ? " on" : "") + '" data-act="toggle-step" data-step="' + key + '" data-num="' + index + '"><span class="tick">' + I.check + "</span>" + label + "</button>";
+  }
+  function renderDay() {
+    const wrap = document.getElementById("day-panel");
+    const c = ctx();
+    if (!c.channel) {
+      wrap.innerHTML = '<div class="panel"><div class="empty-state"><div class="empty-ico">' + I.plus + '</div><div class="big">\u0627\u0628\u062F\u0623 \u0628\u0642\u0646\u0627\u0629</div><p>\u0643\u0644 \u0642\u0646\u0627\u0629 \u0644\u064A\u0647\u0627 \u062E\u0637\u0629 \u0623\u0633\u0628\u0648\u0639\u064A\u0629 \u0645\u0633\u062A\u0642\u0644\u0629. \u0623\u0636\u0641 \u0627\u0633\u0645 \u0627\u0644\u0642\u0646\u0627\u0629 \u0648\u0627\u0644\u0648\u062C\u0648 \u0628\u062A\u0627\u0639\u0647\u0627\u060C \u0648\u0628\u0639\u062F\u0647\u0627 \u0646\u0642\u062F\u0631 \u0646\u0638\u0628\u0637 \u0627\u0644\u0623\u0633\u0628\u0648\u0639.</p><button class="btn primary" data-act="add-channel">' + I.plus + " \u0623\u0636\u0641 \u0642\u0646\u0627\u0629</button></div></div>";
+      return;
+    }
+    const days = daysFor(c.channel, c.type, S.weekKey);
+    const d = days[S.selectedDay];
+    const i = S.selectedDay;
+    const sd = import_week.default.shortDay(S.weekKey, i);
+    const crumb = esc(c.platform.name) + ' <span style="opacity:.5">\u203A</span> <b>' + esc(c.channel.name) + '</b> <span style="opacity:.5">\u203A</span> <b>' + esc(c.type && c.type.name || "") + "</b>";
+    const dateLine = '<div class="day-date">' + esc(sd.name) + " " + sd.date + " " + esc(sd.month) + "</div>";
+    if (!d || !d.topic) {
+      wrap.innerHTML = '<div class="panel day-card"><div class="day-head"><div style="flex:1"><div class="day-crumb">' + crumb + "</div>" + dateLine + '</div></div><div class="day-body"><div class="empty-state"><div class="empty-ico">' + I.spark + '</div><div class="big">\u0627\u0644\u064A\u0648\u0645 \u062F\u0647 \u0645\u062D\u062A\u0627\u062C \u0645\u0648\u0636\u0648\u0639</div><p>\u0627\u0643\u062A\u0628 \u0645\u0648\u0636\u0648\u0639 \u0628\u0646\u0641\u0633\u0643\u060C \u0623\u0648 \u0627\u0633\u0623\u0644 \u0627\u0644\u0645\u0633\u0627\u0639\u062F \u064A\u0642\u062A\u0631\u062D \u0641\u0643\u0631\u0629 \u0645\u0646\u0627\u0633\u0628\u0629 \u0644\u0644\u0642\u0646\u0627\u0629 \u0648\u0627\u0644\u0646\u0648\u0639 \u062F\u0647.</p><div style="display:flex;gap:8px"><button class="btn primary" data-act="add-day" data-num="' + i + '">' + I.plus + ' \u0623\u0636\u0641 \u0645\u0648\u0636\u0648\u0639</button><button class="btn ghost" data-act="ask-ai-topic" data-num="' + i + '">' + I.spark + " \u0627\u0642\u062A\u0631\u062D \u0628\u0627\u0644\u0645\u0633\u0627\u0639\u062F</button></div></div></div></div>";
+      return;
+    }
+    const montageClass = d.montage === "done" ? "mint" : d.montage === "progress" ? "amber" : "small";
+    wrap.innerHTML = '<div class="panel day-card"><div class="day-head"><div style="flex:1"><div class="day-crumb">' + crumb + "</div>" + dateLine + '</div><button class="icon-btn" data-act="edit-day" data-num="' + i + '" title="\u062A\u0639\u062F\u064A\u0644">' + I.edit + '</button></div><div class="day-body"><div class="day-hero"><div class="poster"><div class="play">' + I.play + "</div>" + (d.format ? '<span class="fmt">' + esc(d.format) + "</span>" : "") + '</div><div class="day-title-wrap"><h2 class="day-title">' + esc(d.topic) + '</h2><p class="day-desc">' + esc(d.description || "\u0645\u0641\u064A\u0634 \u0648\u0635\u0641 \u0644\u0633\u0647 \u2014 \u062A\u0642\u062F\u0631 \u062A\u0636\u064A\u0641 \u0648\u0635\u0641 \u0645\u062E\u062A\u0635\u0631 \u0645\u0646 \u062A\u0639\u062F\u064A\u0644 \u0627\u0644\u0645\u0648\u0636\u0648\u0639.") + '</p></div></div><div class="meta-grid"><div class="meta"><div class="k">\u0648\u0642\u062A \u0627\u0644\u0646\u0634\u0631</div><div class="v">' + esc(import_week.default.formatTime(d.time)) + '</div></div><div class="meta"><div class="k">\u0627\u0644\u062D\u0627\u0644\u0629</div><div class="v state ' + montageClass + '">' + MONTAGE_LABEL[d.montage] + (d.montage === "progress" ? " " + d.progress + "%" : "") + '</div></div><div class="meta"><div class="k">\u0627\u0644\u0645\u062F\u0629</div><div class="v small">' + esc(d.duration || "\u2014") + '</div></div></div><div class="progress-wrap"><div class="progress-top"><span>\u062A\u0642\u062F\u0645 \u0627\u0644\u0645\u0648\u0646\u062A\u0627\u062C</span><b>' + d.progress + '%</b></div><div class="bar"><i style="width:' + d.progress + '%"></i></div></div>' + (d.description ? '<div class="section"><h3>\u0627\u0644\u0648\u0635\u0641</h3><div class="desc-box">' + esc(d.description) + "</div></div>" : "") + '<div class="section"><h3>\u0627\u0644\u062E\u0637\u0648\u0627\u062A</h3><div class="pipeline">' + stepBtn(d, "script", "\u0627\u0644\u0633\u0643\u0631\u064A\u0628\u062A", i) + '<span class="step-sep"></span>' + stepBtn(d, "voice", "\u0627\u0644\u0635\u0648\u062A", i) + '<span class="step-sep"></span>' + stepBtn(d, "montage", "\u0627\u0644\u0645\u0648\u0646\u062A\u0627\u062C", i) + '<span class="step-sep"></span>' + stepBtn(d, "schedule", "\u0627\u0644\u062C\u062F\u0648\u0644\u0629", i) + "</div></div>" + (d.materials && d.materials.length ? '<div class="section"><h3>\u0627\u0644\u062E\u0627\u0645\u0627\u062A \u0627\u0644\u0645\u0641\u062A\u0627\u062D\u064A\u0629</h3><div class="materials">' + d.materials.map((m) => '<span class="mat">' + esc(m) + "</span>").join("") + "</div></div>" : "") + '</div><div class="day-actions">' + (d.montage !== "done" ? '<button class="btn primary" data-act="set-montage" data-state="done" data-num="' + i + '">' + I.check + " \u0627\u0639\u062A\u0645\u062F \u0627\u0644\u0645\u0648\u0646\u062A\u0627\u062C</button>" : '<button class="btn" data-act="set-montage" data-state="progress" data-num="' + i + '">\u0631\u062C\u0651\u0639 \u0644\u0642\u064A\u062F \u0627\u0644\u0645\u0648\u0646\u062A\u0627\u062C</button>') + '<button class="btn ghost" data-act="edit-day" data-num="' + i + '">' + I.edit + ' \u0639\u062F\u0644 \u0627\u0644\u0645\u0648\u0636\u0648\u0639</button><button class="btn ghost" data-act="move-day" data-num="' + i + '">' + I.arrow + ' \u062A\u0623\u062C\u064A\u0644 \u0644\u064A\u0648\u0645</button><button class="btn ghost danger" data-act="del-day" data-num="' + i + '">' + I.trash + '</button><span class="hint">' + (d.montage === "done" ? "\u062C\u0627\u0647\u0632 \u0644\u0644\u0646\u0634\u0631" : "\u0627\u0644\u062E\u0637\u0648\u0629 \u0627\u0644\u062C\u0627\u064A\u0629: \u062E\u0644\u0651\u0635 \u0627\u0644\u0645\u0648\u0646\u062A\u0627\u062C") + "</span></div></div>";
+  }
+
+  // src/renderer/views/assistant.js
+  var import_week3 = __toESM(require_week());
+
+  // src/renderer/views/modals.js
+  var import_week2 = __toESM(require_week());
+
+  // src/renderer/views/settings.js
+  function mount(html, sticky) {
+    const wrap = document.createElement("div");
+    wrap.className = "backdrop";
+    if (sticky) wrap.dataset.sticky = "1";
+    wrap.innerHTML = html;
+    wrap.addEventListener("mousedown", (e) => {
+      if (e.target === wrap && !sticky) wrap.remove();
+    });
+    document.getElementById("overlay-root").appendChild(wrap);
+    return wrap;
+  }
+  function toast(msg, kind) {
+    const root = document.getElementById("toast-root");
+    const el = document.createElement("div");
+    el.className = "toast" + (kind ? " " + kind : "");
+    el.textContent = msg;
+    root.appendChild(el);
+    setTimeout(() => {
+      el.style.opacity = "0";
+      el.style.transition = "opacity .25s";
+    }, 2400);
+    setTimeout(() => el.remove(), 2800);
+  }
+  var PRESETS = [
+    { id: "groq", name: "Groq", base: "https://api.groq.com/openai/v1", model: "llama-3.3-70b-versatile" },
+    { id: "openrouter", name: "OpenRouter", base: "https://openrouter.ai/api/v1", model: "meta-llama/llama-3.3-70b-instruct:free" },
+    { id: "nvidia", name: "NVIDIA NIM", base: "https://integrate.api.nvidia.com/v1", model: "meta/llama-3.3-70b-instruct" },
+    { id: "together", name: "Together", base: "https://api.together.xyz/v1", model: "meta-llama/Llama-3.3-70B-Instruct-Turbo-Free" },
+    { id: "deepseek", name: "DeepSeek", base: "https://api.deepseek.com/v1", model: "deepseek-chat" },
+    { id: "mistral", name: "Mistral", base: "https://api.mistral.ai/v1", model: "mistral-large-latest" },
+    { id: "cohere", name: "Cohere", base: "https://api.cohere.ai/compatibility/v1", model: "command-r-plus" },
+    { id: "custom", name: "\u0645\u062E\u0635\u0635", base: "", model: "" }
+  ];
+  function aiTab() {
+    const ai = S.ai || { providers: [], provider: "gemini" };
+    const gem = ai.providers.find((p) => p.id === "gemini") || {};
+    const customs = ai.providers.filter((p) => p.id !== "gemini");
+    const row = (p) => '<div class="setting-row"><div class="txt"><b>' + esc(p.name) + (ai.provider === p.id ? ' <span class="badge" style="margin-inline-start:6px">\u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645</span>' : "") + "</b><span>" + (p.hasKey ? "\u0645\u0641\u062A\u0627\u062D \u0645\u062D\u0641\u0648\u0638 " + esc(p.keyMask || "") + (p.model ? " \xB7 " + esc(p.model) : "") : "\u0645\u0641\u064A\u0634 \u0645\u0641\u062A\u0627\u062D") + (p.baseUrl ? "<br>" + esc(p.baseUrl) : "") + "</span></div>" + (ai.provider !== p.id ? '<button class="mini-btn plain" data-use="' + esc(p.id) + '">\u0627\u0633\u062A\u062E\u062F\u0645\u0647</button>' : "") + (p.id !== "gemini" ? '<button class="icon-mini danger" data-rm="' + esc(p.id) + '">' + I.trash + "</button>" : "") + "</div>";
+    return '<div class="modal-body"><div class="field"><label>\u0627\u0644\u0645\u0632\u0648\u062F \u0627\u0644\u062D\u0627\u0644\u064A</label><div class="badge' + (ai.connected ? " wine" : " off") + '">' + (ai.connected ? esc(ai.active.name) + " \u0645\u062A\u0635\u0644" : "\u0645\u0641\u064A\u0634 \u0645\u0632\u0648\u062F \u0645\u062A\u0635\u0644") + '</div></div><div class="section"><h3>Gemini (\u0627\u0644\u0627\u0641\u062A\u0631\u0627\u0636\u064A)</h3>' + row(gem) + '</div><div class="field"><label for="set-gkey">\u0645\u0641\u062A\u0627\u062D Gemini</label><div class="key-input"><input class="input" id="set-gkey" placeholder="AIza..." autocomplete="off" spellcheck="false"><button class="btn" id="set-gverify">\u0627\u062A\u0623\u0643\u062F</button></div><span class="help" id="set-gmsg">\u0627\u0644\u0645\u0641\u062A\u0627\u062D \u0628\u064A\u062A\u062E\u0632\u0646 \u0645\u0634\u0641\u0631 \u0639\u0644\u0649 \u062C\u0647\u0627\u0632\u0643\u060C \u0648\u0645\u0634 \u0628\u064A\u062A\u0628\u0639\u062A \u0644\u0623\u064A \u062D\u062F \u063A\u064A\u0631 Google.</span></div>' + (customs.length ? '<div class="section"><h3>\u0645\u0632\u0648\u062F\u064A\u0646 \u0645\u062A\u0648\u0627\u0641\u0642\u064A\u0646 \u0645\u0639 OpenAI</h3>' + customs.map(row).join("") + "</div>" : "") + '<div class="section"><h3>\u0623\u0636\u0641 \u0645\u0632\u0648\u062F</h3><div class="row"><div class="field"><label>\u0646\u0648\u0639 \u0627\u0644\u0645\u0632\u0648\u062F</label><select class="select" id="set-preset">' + PRESETS.map((p) => '<option value="' + p.id + '">' + p.name + "</option>").join("") + '</select></div><div class="field"><label>\u0627\u0644\u0627\u0633\u0645</label><input class="input" id="set-name" placeholder="Groq"></div></div><div class="field"><label>\u0639\u0646\u0648\u0627\u0646 \u0627\u0644\u0640 API (Base URL)</label><input class="input mono" id="set-base" placeholder="https://api.groq.com/openai/v1"></div><div class="field"><label>\u0627\u0633\u0645 \u0627\u0644\u0645\u0648\u062F\u064A\u0644</label><input class="input mono" id="set-model" placeholder="llama-3.3-70b-versatile"></div><div class="field"><label>\u0627\u0644\u0645\u0641\u062A\u0627\u062D</label><input class="input mono" id="set-key" placeholder="gsk_..." autocomplete="off" spellcheck="false"></div><div style="display:flex;gap:8px"><button class="btn" id="set-verify">\u062A\u062D\u0642\u0642</button><button class="btn primary" id="set-save">\u0627\u062D\u0641\u0638 \u0648\u0631\u0628\u0637</button></div><span class="help" id="set-msg">\u0623\u064A \u0645\u0632\u0648\u062F \u0628\u064A\u0634\u062A\u063A\u0644 \u0628\u0640 OpenAI-compatible API: Groq\u060C OpenRouter\u060C NVIDIA NIM\u060C Together\u060C DeepSeek\u060C Mistral\u060C Cohere \u0648\u063A\u064A\u0631\u0647\u0645.</span></div></div>';
+  }
+  function generalTab() {
+    const s = S.data.settings;
+    return '<div class="modal-body"><div class="setting-row"><div class="txt"><b>\u0627\u0644\u0645\u0638\u0647\u0631</b><span>\u062F\u0627\u0643\u0646 \u0641\u062D\u0645\u064A \u0627\u0641\u062A\u0631\u0627\u0636\u064A\u064B\u0627\u060C \u0648\u0627\u0644\u0641\u0627\u062A\u062D \u062B\u064A\u0645 \u0643\u0627\u0645\u0644 \u0645\u0646\u0641\u0635\u0644.</span></div><div class="seg" id="set-theme"><button data-t="dark" class="' + (s.theme === "dark" ? "active" : "") + '">\u062F\u0627\u0643\u0646</button><button data-t="light" class="' + (s.theme === "light" ? "active" : "") + '">\u0641\u0627\u062A\u062D</button></div></div><div class="setting-row"><div class="txt"><b>\u0628\u062F\u0627\u064A\u0629 \u0627\u0644\u0623\u0633\u0628\u0648\u0639</b><span>\u0627\u0644\u0623\u0633\u0628\u0648\u0639 \u0628\u064A\u0628\u062F\u0623 \u0627\u0644\u0633\u0628\u062A \u0648\u064A\u0646\u062A\u0647\u064A \u0627\u0644\u062C\u0645\u0639\u0629.</span></div><div class="badge">\u0627\u0644\u0633\u0628\u062A</div></div><div class="setting-row"><div class="txt"><b>\u0623\u0646\u0648\u0627\u0639 \u0627\u0644\u0645\u062D\u062A\u0648\u0649</b><span>\u0639\u062F\u0651\u0644 \u0627\u0644\u0623\u0646\u0648\u0627\u0639 \u0644\u0643\u0644 \u0645\u0646\u0635\u0629 \u0645\u0646 \u0632\u0631 "\u0627\u0644\u0623\u0646\u0648\u0627\u0639" \u0641\u064A \u0627\u0644\u0634\u0631\u064A\u0637.</span></div><div class="badge">' + S.data.platforms.reduce((n, p) => n + p.types.length, 0) + ' \u0646\u0648\u0639</div></div><div class="setting-row"><div class="txt"><b>\u0645\u0643\u0627\u0646 \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A</b><span class="mono" style="direction:ltr;display:block;word-break:break-all">' + esc(S.info && S.info.storePath || "") + '</span></div></div><div class="setting-row"><div class="txt"><b>\u0627\u0644\u0625\u0635\u062F\u0627\u0631</b><span>Pathline ' + esc(S.info && S.info.version || "1.0.0") + "</span></div></div></div>";
+  }
+  function accessTab() {
+    const a = S.apiState || { enabled: false, running: false };
+    return '<div class="modal-body"><div class="setting-row"><div class="txt"><b>\u062A\u0634\u063A\u064A\u0644 \u0648\u0627\u062C\u0647\u0629 \u0627\u0644\u0648\u0635\u0648\u0644 \u0627\u0644\u0645\u062D\u0644\u064A\u0629</b><span>\u0628\u062A\u0641\u062A\u062D API \u0639\u0644\u0649 127.0.0.1 \u0628\u0633\u060C \u0645\u062D\u0645\u064A \u0628\u062A\u0648\u0643\u0646\u060C \u0648\u0645\u0642\u0641\u0648\u0644 \u0627\u0641\u062A\u0631\u0627\u0636\u064A\u064B\u0627. \u0645\u0633\u0627\u0639\u062F\u0643 \u064A\u0642\u062F\u0631 \u064A\u0642\u0631\u0623 \u0627\u0644\u062E\u0637\u0637 \u0648\u064A\u0639\u062F\u0651\u0644 \u0627\u0644\u0623\u064A\u0627\u0645.</span></div><button class="switch' + (a.enabled ? " on" : "") + '" id="set-api-toggle"><i></i></button></div><div class="setting-row"><div class="txt"><b>\u0627\u0644\u0628\u0648\u0631\u062A</b><span>\u063A\u064A\u0651\u0631\u0647 \u0644\u0648 \u0641\u064A\u0647 \u062A\u0639\u0627\u0631\u0636 \u0645\u0639 \u0628\u0631\u0646\u0627\u0645\u062C \u062A\u0627\u0646\u064A.</span></div><input class="input mono" id="set-port" style="width:110px;text-align:center" value="' + (a.port || 47823) + '"></div><div class="field"><label>\u0627\u0644\u062A\u0648\u0643\u0646</label><div class="code-box"><span class="mono" id="set-token">' + esc(a.token || "\u2014") + '</span><button class="icon-mini" id="set-copy-token" title="\u0646\u0633\u062E">' + I.copy + '</button><button class="icon-mini" id="set-regen" title="\u062A\u0648\u0643\u0646 \u062C\u062F\u064A\u062F">\u21BB</button></div><span class="help">\u0643\u0644 \u0637\u0644\u0628 \u0644\u0627\u0632\u0645 \u064A\u0628\u0639\u062A <span class="mono">Authorization: Bearer &lt;token&gt;</span></span></div><div class="field"><label>\u0627\u0644\u0639\u0646\u0648\u0627\u0646</label><div class="code-box"><span class="mono">' + esc(a.baseUrl || "http://127.0.0.1:" + (a.port || 47823)) + '</span></div></div><div class="field"><label>\u0646\u0642\u0627\u0637 \u0627\u0644\u0648\u0635\u0648\u0644</label><div class="code-box" style="flex-direction:column;align-items:stretch;gap:4px">' + ["GET /api/health", "GET /api/platforms", "GET /api/channels", "GET /api/week?channelId=&typeId=&week=", "GET /api/day?channelId=&typeId=&day=", "PATCH /api/day", "DELETE /api/day"].map((x) => '<span class="mono">' + x + "</span>").join("") + "</div></div></div>";
+  }
+  function dataTab() {
+    return '<div class="modal-body"><div class="setting-row"><div class="txt"><b>\u062A\u0635\u062F\u064A\u0631 \u0627\u0644\u062E\u0637\u0629</b><span>\u0645\u0644\u0641 JSON \u0641\u064A\u0647 \u0643\u0644 \u0627\u0644\u0642\u0646\u0648\u0627\u062A \u0648\u0627\u0644\u062E\u0637\u0637 \u0648\u0627\u0644\u0625\u0639\u062F\u0627\u062F\u0627\u062A (\u0645\u0646 \u063A\u064A\u0631 \u0627\u0644\u0645\u0641\u0627\u062A\u064A\u062D).</span></div><button class="btn" id="set-export">\u062A\u0635\u062F\u064A\u0631</button></div><div class="setting-row"><div class="txt"><b>\u0627\u0633\u062A\u064A\u0631\u0627\u062F \u062E\u0637\u0629</b><span>\u0628\u064A\u0633\u062A\u0628\u062F\u0644 \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u062D\u0627\u0644\u064A\u0629 \u0628\u0627\u0644\u0645\u0644\u0641 \u0627\u0644\u0645\u062E\u062A\u0627\u0631.</span></div><button class="btn" id="set-import">\u0627\u0633\u062A\u064A\u0631\u0627\u062F</button></div><div class="setting-row"><div class="txt"><b>\u0639\u062F\u062F \u0627\u0644\u0642\u0646\u0648\u0627\u062A</b><span>' + S.data.channels.length + " \u0642\u0646\u0627\u0629 \u0639\u0644\u0649 " + S.data.platforms.length + " \u0645\u0646\u0635\u0627\u062A</span></div></div></div>";
+  }
+  function openSettings(tab) {
+    let current = tab || "general";
+    const tabs = [["general", "\u0639\u0627\u0645"], ["ai", "\u0627\u0644\u0630\u0643\u0627\u0621 \u0627\u0644\u0627\u0635\u0637\u0646\u0627\u0639\u064A"], ["access", "\u0627\u0644\u0648\u0635\u0648\u0644"], ["data", "\u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A"]];
+    const el = mount("", false);
+    const draw = () => {
+      const body = current === "ai" ? aiTab() : current === "access" ? accessTab() : current === "data" ? dataTab() : generalTab();
+      el.innerHTML = '<div class="modal wide"><div class="modal-head"><h2>\u0627\u0644\u0625\u0639\u062F\u0627\u062F\u0627\u062A</h2><button class="x" data-close>' + I.x + '</button></div><div class="tabs-line">' + tabs.map(([k, l]) => '<button data-tab="' + k + '" class="' + (k === current ? "active" : "") + '">' + l + "</button>").join("") + "</div>" + body + '<div class="modal-foot"><div class="spacer"></div><button class="btn ghost" data-close>\u0625\u063A\u0644\u0627\u0642</button></div></div>';
+      wire();
+    };
+    const wire = () => {
+      el.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", () => {
+        el.remove();
+        refresh();
+      }));
+      el.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => {
+        current = b.dataset.tab;
+        draw();
+      }));
+      if (current === "general") {
+        el.querySelectorAll("#set-theme [data-t]").forEach((b) => b.addEventListener("click", async () => {
+          await api.setSettings({ theme: b.dataset.t });
+          S.data.settings.theme = b.dataset.t;
+          applyTheme();
+          draw();
+        }));
+      }
+      if (current === "ai") {
+        el.querySelector("#set-preset").addEventListener("change", (e) => {
+          const p = PRESETS.find((x) => x.id === e.target.value);
+          if (!p) return;
+          el.querySelector("#set-name").value = p.id === "custom" ? "" : p.name;
+          el.querySelector("#set-base").value = p.base;
+          el.querySelector("#set-model").value = p.model;
+        });
+        const gmsg = el.querySelector("#set-gmsg");
+        el.querySelector("#set-gverify").addEventListener("click", async () => {
+          const key = el.querySelector("#set-gkey").value.trim();
+          if (!key) return toast("\u0627\u0644\u0635\u0642 \u0627\u0644\u0645\u0641\u062A\u0627\u062D \u0627\u0644\u0623\u0648\u0644", "err");
+          gmsg.textContent = "\u0628\u0646\u062A\u062D\u0642\u0642 \u0645\u0646 \u0627\u0644\u0645\u0641\u062A\u0627\u062D...";
+          try {
+            const r = await api.ai.verify({ providerId: "gemini", key });
+            await api.ai.save({ providerId: "gemini", key, model: r.model });
+            gmsg.textContent = "\u2713 \u0627\u0644\u0645\u0641\u062A\u0627\u062D \u0634\u063A\u0627\u0644 \u2014 \u0627\u0644\u0645\u0648\u062F\u064A\u0644: " + r.model;
+            await refresh();
+            setTimeout(draw, 400);
+          } catch (e) {
+            gmsg.textContent = "\u2715 " + (errText(e) || "\u0627\u0644\u0645\u0641\u062A\u0627\u062D \u0645\u0634 \u0634\u063A\u0627\u0644");
+          }
+        });
+        el.querySelectorAll("[data-use]").forEach((b) => b.addEventListener("click", async () => {
+          await api.ai.setActive({ providerId: b.dataset.use });
+          await refresh();
+          draw();
+        }));
+        el.querySelectorAll("[data-rm]").forEach((b) => b.addEventListener("click", async () => {
+          await api.ai.remove({ providerId: b.dataset.rm });
+          await refresh();
+          draw();
+        }));
+        const smsg = el.querySelector("#set-msg");
+        const readCustom = () => ({
+          name: el.querySelector("#set-name").value.trim() || "\u0645\u0632\u0648\u062F",
+          baseUrl: el.querySelector("#set-base").value.trim(),
+          model: el.querySelector("#set-model").value.trim(),
+          key: el.querySelector("#set-key").value.trim()
+        });
+        el.querySelector("#set-verify").addEventListener("click", async () => {
+          const v = readCustom();
+          if (!v.baseUrl || !v.key) return toast("\u0627\u0644\u0639\u0646\u0648\u0627\u0646 \u0648\u0627\u0644\u0645\u0641\u062A\u0627\u062D \u0645\u0637\u0644\u0648\u0628\u064A\u0646", "err");
+          smsg.textContent = "\u0628\u0646\u062A\u062D\u0642\u0642...";
+          try {
+            const id = "p-" + Date.now().toString(36);
+            const r = await api.ai.verify({ providerId: id, key: v.key, baseUrl: v.baseUrl, model: v.model });
+            smsg.textContent = "\u2713 \u0627\u062A\u0635\u0627\u0644 \u0646\u0627\u062C\u062D" + (r.models && r.models.length ? " \u2014 \u0623\u0645\u062B\u0644\u0629 \u0645\u0648\u062F\u064A\u0644\u0627\u062A: " + r.models.slice(0, 3).join("\u060C ") : "");
+          } catch (e) {
+            smsg.textContent = "\u2715 " + (errText(e) || "\u0641\u0634\u0644");
+          }
+        });
+        el.querySelector("#set-save").addEventListener("click", async () => {
+          const v = readCustom();
+          if (!v.baseUrl || !v.key || !v.model) return toast("\u0627\u0644\u0639\u0646\u0648\u0627\u0646 \u0648\u0627\u0644\u0645\u0648\u062F\u064A\u0644 \u0648\u0627\u0644\u0645\u0641\u062A\u0627\u062D \u0645\u0637\u0644\u0648\u0628\u064A\u0646", "err");
+          const id = "p-" + Date.now().toString(36);
+          try {
+            await api.ai.save({ providerId: id, key: v.key, baseUrl: v.baseUrl, model: v.model, name: v.name });
+            await refresh();
+            toast("\u0627\u062A\u0631\u0628\u0637 " + v.name, "ok");
+            draw();
+          } catch (e) {
+            toast(errText(e) || "\u062D\u0635\u0644 \u062E\u0637\u0623", "err");
+          }
+        });
+      }
+      if (current === "access") {
+        el.querySelector("#set-api-toggle").addEventListener("click", async () => {
+          const on = !(S.apiState && S.apiState.enabled);
+          try {
+            S.apiState = await api.api.setEnabled(on);
+            await refresh();
+            draw();
+          } catch (e) {
+            toast(errText(e) || "\u062A\u0639\u0630\u0631 \u062A\u0634\u063A\u064A\u0644 \u0627\u0644\u0648\u0627\u062C\u0647\u0629", "err");
+          }
+        });
+        el.querySelector("#set-port").addEventListener("change", async (e) => {
+          try {
+            S.apiState = await api.api.setPort(Number(e.target.value));
+            toast("\u0627\u062A\u063A\u064A\u0631 \u0627\u0644\u0628\u0648\u0631\u062A", "ok");
+            await refresh();
+            draw();
+          } catch (err) {
+            toast(err.message || "\u0628\u0648\u0631\u062A \u063A\u064A\u0631 \u0635\u0627\u0644\u062D", "err");
+          }
+        });
+        el.querySelector("#set-copy-token").addEventListener("click", async () => {
+          const t = el.querySelector("#set-token").textContent;
+          try {
+            await navigator.clipboard.writeText(t);
+            toast("\u0627\u062A\u0646\u0633\u062E \u0627\u0644\u062A\u0648\u0643\u0646", "ok");
+          } catch (e) {
+            toast("\u062A\u0639\u0630\u0631 \u0627\u0644\u0646\u0633\u062E", "err");
+          }
+        });
+        el.querySelector("#set-regen").addEventListener("click", async () => {
+          S.apiState = await api.api.regenerateToken();
+          await refresh();
+          draw();
+          toast("\u062A\u0648\u0643\u0646 \u062C\u062F\u064A\u062F", "ok");
+        });
+      }
+      if (current === "data") {
+        el.querySelector("#set-export").addEventListener("click", async () => {
+          const r = await api.exportPlan();
+          if (!r.canceled) toast("\u0627\u062A\u0635\u062F\u0651\u0631", "ok");
+        });
+        el.querySelector("#set-import").addEventListener("click", async () => {
+          try {
+            const r = await api.importPlan();
+            if (!r.canceled) {
+              await refresh();
+              toast("\u0627\u062A\u0633\u062A\u0648\u0631\u062F", "ok");
+              el.remove();
+            }
+          } catch (e) {
+            toast(errText(e) || "\u0645\u0644\u0641 \u063A\u064A\u0631 \u0635\u0627\u0644\u062D", "err");
+          }
+        });
+      }
+    };
+    draw();
+  }
+  function openFirstRun() {
+    const el = mount("", true);
+    el.innerHTML = '<div class="fr-card"><div class="fr-head"><div class="fr-ico">' + I.spark + '</div><div><h2>\u0627\u0631\u0628\u0637 \u0645\u0641\u062A\u0627\u062D Gemini</h2><p>\u0627\u0644\u0645\u0633\u0627\u0639\u062F \u0628\u064A\u0634\u062A\u063A\u0644 \u0639\u0644\u0649 Gemini \u0628\u0645\u0641\u062A\u0627\u062D\u0643 \u0627\u0646\u062A. \u0627\u0644\u0645\u0641\u062A\u0627\u062D \u0628\u064A\u062A\u062E\u0632\u0646 \u0639\u0644\u0649 \u062C\u0647\u0627\u0632\u0643 \u0628\u0633 \u2014 \u0645\u0641\u064A\u0634 \u0633\u064A\u0631\u0641\u0631 \u0628\u064A\u0639\u062F\u0651\u064A \u0639\u0644\u064A\u0647.</p></div></div><div class="fr-body"><div class="field"><label for="fr-key">\u0645\u0641\u062A\u0627\u062D API</label><div class="key-input"><input class="input" id="fr-key" placeholder="AIzaSy..." autocomplete="off" spellcheck="false" autofocus><button class="btn ghost" id="fr-paste" title="\u0644\u0635\u0642">' + I.copy + '</button></div><span class="help">\u0627\u0644\u0645\u0641\u062A\u0627\u062D \u0628\u064A\u0628\u062F\u0623 \u0628\u0640 AIza \u0648\u0637\u0648\u0644\u0647 39 \u062D\u0631\u0641.</span></div><div id="fr-msg"></div><div class="fr-actions"><button class="btn primary" id="fr-verify">\u0627\u062A\u0623\u0643\u062F \u0648\u0627\u0628\u062F\u0623</button><button class="btn ghost" id="fr-skip">\u0643\u0645\u0644 \u0645\u0646 \u063A\u064A\u0631 \u0627\u0644\u0645\u0633\u0627\u0639\u062F</button></div><div class="fr-foot">\u0645\u0646 \u063A\u064A\u0631 \u0645\u0641\u062A\u0627\u062D: \u0627\u0644\u062A\u062E\u0637\u064A\u0637 \u0648\u0627\u0644\u0623\u0633\u0627\u0628\u064A\u0639 \u0648\u0627\u0644\u062A\u0639\u062F\u064A\u0644 \u0634\u063A\u0627\u0644\u064A\u0646 \u0639\u0627\u062F\u064A \u2014 \u0628\u0633 \u0627\u0642\u062A\u0631\u0627\u062D\u0627\u062A \u0627\u0644\u0645\u0633\u0627\u0639\u062F \u0645\u062A\u0648\u0642\u0641\u0629. \u062A\u0642\u062F\u0631 \u062A\u0636\u064A\u0641 \u0627\u0644\u0645\u0641\u062A\u0627\u062D \u0641\u064A \u0623\u064A \u0648\u0642\u062A \u0645\u0646 \u0627\u0644\u0625\u0639\u062F\u0627\u062F\u0627\u062A.<div class="fr-steps"><b>\u0661</b> \u0627\u0641\u062A\u062D \u0627\u0644\u0635\u0641\u062D\u0629 <span class="mono">aistudio.google.com/apikey</span> \u2014 <b>\u0662</b> \u0627\u0639\u0645\u0644 \u0645\u0641\u062A\u0627\u062D \u062C\u062F\u064A\u062F \u2014 <b>\u0663</b> \u0627\u0644\u0635\u0642\u0647 \u0647\u0646\u0627</div><div style="margin-top:8px"><button class="mini-btn plain" id="fr-open-studio">\u0627\u0641\u062A\u062D Google AI Studio</button></div></div></div></div>';
+    const msg = el.querySelector("#fr-msg");
+    const finish = async () => {
+      await api.setSettings({ onboardingDone: true });
+      el.remove();
+      await refresh();
+    };
+    el.querySelector("#fr-open-studio").addEventListener("click", () => window.open("https://aistudio.google.com/apikey"));
+    el.querySelector("#fr-paste").addEventListener("click", async () => {
+      try {
+        const t = await navigator.clipboard.readText();
+        if (t) el.querySelector("#fr-key").value = t.trim();
+      } catch (e) {
+        toast("\u0627\u0633\u062A\u062E\u062F\u0645 Ctrl+V", "err");
+      }
+    });
+    el.querySelector("#fr-skip").addEventListener("click", async () => {
+      await finish();
+      toast("\u062A\u0642\u062F\u0631 \u062A\u0631\u0628\u0637 \u0627\u0644\u0645\u0641\u062A\u0627\u062D \u0628\u0639\u062F\u064A\u0646 \u0645\u0646 \u0627\u0644\u0625\u0639\u062F\u0627\u062F\u0627\u062A");
+    });
+    el.querySelector("#fr-verify").addEventListener("click", async () => {
+      const key = el.querySelector("#fr-key").value.trim();
+      if (!key) {
+        msg.innerHTML = '<div class="msg-inline err">\u0627\u0644\u0635\u0642 \u0627\u0644\u0645\u0641\u062A\u0627\u062D \u0627\u0644\u0623\u0648\u0644.</div>';
+        return;
+      }
+      const btn = el.querySelector("#fr-verify");
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spin"></span> \u0628\u0646\u062A\u062D\u0642\u0642...';
+      msg.innerHTML = "";
+      try {
+        const r = await api.ai.verify({ providerId: "gemini", key });
+        await api.ai.save({ providerId: "gemini", key, model: r.model });
+        msg.innerHTML = '<div class="msg-inline ok">\u2713 \u0627\u0644\u0645\u0641\u062A\u0627\u062D \u0634\u063A\u0627\u0644 \u2014 Gemini \u0645\u062A\u0635\u0644 (' + esc(r.model) + ")</div>";
+        await refresh();
+        setTimeout(() => {
+          el.remove();
+        }, 700);
+        await api.setSettings({ onboardingDone: true });
+      } catch (e) {
+        msg.innerHTML = '<div class="msg-inline err">' + esc(errText(e) || "\u0627\u0644\u0645\u0641\u062A\u0627\u062D \u0645\u0634 \u0634\u063A\u0627\u0644") + "</div>";
+        btn.disabled = false;
+        btn.textContent = "\u0627\u062A\u0623\u0643\u062F \u0648\u0627\u0628\u062F\u0623";
+      }
+    });
+  }
+
+  // src/renderer/views/modals.js
+  function toast2(msg, kind) {
+    const root = document.getElementById("toast-root");
+    const el = document.createElement("div");
+    el.className = "toast" + (kind ? " " + kind : "");
+    el.textContent = msg;
+    root.appendChild(el);
+    setTimeout(() => {
+      el.style.opacity = "0";
+      el.style.transition = "opacity .25s";
+    }, 2400);
+    setTimeout(() => el.remove(), 2800);
+  }
+  function mount2(html, opts) {
+    const wrap = document.createElement("div");
+    wrap.className = "backdrop";
+    if (opts && opts.sticky) wrap.dataset.sticky = "1";
+    wrap.innerHTML = html;
+    wrap.addEventListener("mousedown", (e) => {
+      if (e.target === wrap && !(opts && opts.sticky)) wrap.remove();
+    });
+    document.getElementById("overlay-root").appendChild(wrap);
+    return wrap;
+  }
+  function confirmDialog({ title, body, confirm }) {
+    return new Promise((resolve) => {
+      const el = mount2('<div class="modal" style="width:min(420px,100%)"><div class="modal-head"><h2>' + esc(title) + '</h2></div><div class="modal-body"><p style="margin:0;font-size:12.5px;line-height:1.9;color:var(--muted)">' + body + '</p></div><div class="modal-foot"><div class="spacer"></div><button class="btn ghost" data-x="0">\u0625\u0644\u063A\u0627\u0621</button><button class="btn danger" data-x="1">' + esc(confirm || "\u062A\u0623\u0643\u064A\u062F") + "</button></div></div>");
+      el.querySelectorAll("[data-x]").forEach((b) => b.addEventListener("click", () => {
+        el.remove();
+        resolve(b.dataset.x === "1");
+      }));
+    });
+  }
+  function openChannelDialog(channel) {
+    const isEdit = !!channel;
+    const platform = ctx().platform;
+    let picked = null;
+    const el = mount2('<div class="modal" style="width:min(460px,100%)"><div class="modal-head"><h2>' + (isEdit ? "\u062A\u0639\u062F\u064A\u0644 \u0627\u0644\u0642\u0646\u0627\u0629" : "\u0623\u0636\u0641 \u0642\u0646\u0627\u0629") + '</h2><button class="x" data-close>' + I.x + '</button></div><div class="modal-body"><div class="field"><label>\u0627\u0644\u0645\u0646\u0635\u0629</label><div class="badge">' + esc(platform.name) + '</div></div><div class="field"><label for="ch-name">\u0627\u0633\u0645 \u0627\u0644\u0642\u0646\u0627\u0629</label><input class="input" id="ch-name" placeholder="\u0645\u062B\u0627\u0644: \u0637\u0631\u064A\u0642 \u0627\u0644\u0625\u0633\u0644\u0627\u0645" value="' + esc(isEdit ? channel.name : "") + '"></div><div class="field"><label>\u0644\u0648\u062C\u0648 \u0627\u0644\u0642\u0646\u0627\u0629</label><div class="logo-pick"><div class="logo-preview" id="ch-logo">' + (isEdit && channel.logo ? '<img src="plogo://local/' + esc(channel.logo) + '" alt="">' : I.image) + '</div><button class="btn" id="ch-pick">' + I.image + ' \u0627\u062E\u062A\u0627\u0631 \u0635\u0648\u0631\u0629</button><button class="btn ghost" id="ch-clear">\u0634\u064A\u0644</button></div><span class="help">\u0635\u0648\u0631\u0629 \u0645\u0646 \u062C\u0647\u0627\u0632\u0643 (PNG \u0623\u0648 JPG). \u0647\u062A\u062A\u0642\u0635 \u0645\u0631\u0628\u0639 \u0648\u062A\u062A\u062D\u0641\u0638 \u0645\u062D\u0644\u064A\u064B\u0627 \u062C\u0648\u0647 \u0627\u0644\u062A\u0637\u0628\u064A\u0642.</span></div></div><div class="modal-foot">' + (isEdit ? '<button class="btn danger" id="ch-del">' + I.trash + " \u062D\u0630\u0641</button>" : "") + '<div class="spacer"></div><button class="btn ghost" data-close>\u0625\u0644\u063A\u0627\u0621</button><button class="btn primary" id="ch-save">' + (isEdit ? "\u0627\u062D\u0641\u0638" : "\u0623\u0636\u0641 \u0627\u0644\u0642\u0646\u0627\u0629") + "</button></div></div>");
+    el.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", () => el.remove()));
+    el.querySelector("#ch-pick").addEventListener("click", async () => {
+      const r = await api.pickImage();
+      if (r && r.path) {
+        picked = r.path;
+        el.querySelector("#ch-logo").innerHTML = '<img src="file://' + encodeURI(r.path).replace(/#/g, "%23") + '" alt="">';
+      }
+    });
+    el.querySelector("#ch-clear").addEventListener("click", () => {
+      picked = null;
+      el.querySelector("#ch-logo").innerHTML = I.image;
+      el.dataset.cleared = "1";
+    });
+    if (isEdit) {
+      el.querySelector("#ch-del").addEventListener("click", async () => {
+        el.remove();
+        const ok = await confirmDialog({ title: "\u062D\u0630\u0641 \u0627\u0644\u0642\u0646\u0627\u0629", body: '\u0647\u062A\u062D\u0630\u0641 "' + esc(channel.name) + '" \u0648\u0643\u0644 \u062E\u0637\u0637\u0647\u0627.', confirm: "\u0627\u062D\u0630\u0641" });
+        if (ok) {
+          await api.deleteChannel(channel.id);
+          await refresh();
+          toast2("\u0627\u062A\u062D\u0630\u0641\u062A \u0627\u0644\u0642\u0646\u0627\u0629");
+        }
+      });
+    }
+    el.querySelector("#ch-save").addEventListener("click", async () => {
+      const name = el.querySelector("#ch-name").value.trim();
+      if (!name) return toast2("\u0627\u0643\u062A\u0628 \u0627\u0633\u0645 \u0627\u0644\u0642\u0646\u0627\u0629", "err");
+      try {
+        if (isEdit) {
+          await api.updateChannel({ id: channel.id, name, logoPath: picked || void 0, clearLogo: el.dataset.cleared === "1" && !picked });
+          toast2("\u0627\u062A\u062D\u0641\u0638\u062A \u0627\u0644\u062A\u0639\u062F\u064A\u0644\u0627\u062A", "ok");
+        } else {
+          const r = await api.addChannel({ platformId: platform.id, name, logoPath: picked || void 0 });
+          await api.setSettings({ activeChannelId: r.channel.id, activeTypeId: null });
+          toast2("\u0627\u062A\u0636\u0627\u0641\u062A \u0627\u0644\u0642\u0646\u0627\u0629", "ok");
+        }
+        el.remove();
+        await refresh();
+      } catch (e) {
+        toast2(errText(e) || "\u062D\u0635\u0644 \u062E\u0637\u0623", "err");
+      }
+    });
+  }
+  function openDayEditor(index, isNew, mode) {
+    const c = ctx();
+    if (!c.channel || !c.type) return toast2("\u0623\u0636\u0641 \u0642\u0646\u0627\u0629 \u0627\u0644\u0623\u0648\u0644", "err");
+    const day = daysFor(c.channel, c.type, S.weekKey)[index];
+    if (mode === "move") {
+      const el2 = mount2('<div class="modal" style="width:min(420px,100%)"><div class="modal-head"><h2>\u062A\u0623\u062C\u064A\u0644 \u0644\u064A\u0648\u0645 \u062A\u0627\u0646\u064A</h2><button class="x" data-close>' + I.x + '</button></div><div class="modal-body"><div class="type-list">' + import_week2.default.shortDay(S.weekKey, 0) && [0, 1, 2, 3, 4, 5, 6].map((i) => {
+        const sd = import_week2.default.shortDay(S.weekKey, i);
+        const other = daysFor(c.channel, c.type, S.weekKey)[i];
+        return '<button class="chip' + (i === index ? " active" : "") + '" data-to="' + i + '" style="justify-content:space-between;height:38px" ' + (i === index ? "disabled" : "") + "><span>" + esc(sd.name) + " " + sd.date + '</span><span style="color:var(--dim);font-size:11px">' + (i === index ? "\u0646\u0641\u0633 \u0627\u0644\u064A\u0648\u0645" : other && other.topic ? "\u0641\u064A\u0647 \u0645\u0648\u0636\u0648\u0639 \u2014 \u0647\u064A\u062A\u0628\u062F\u0644" : "\u0641\u0627\u0636\u064A") + "</span></button>";
+      }).join("") + '</div></div><div class="modal-foot"><div class="spacer"></div><button class="btn ghost" data-close>\u0625\u0644\u063A\u0627\u0621</button></div></div>');
+      el2.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", () => el2.remove()));
+      el2.querySelectorAll("[data-to]").forEach((b) => b.addEventListener("click", async () => {
+        const to = Number(b.dataset.to);
+        el2.remove();
+        try {
+          await api.moveDay({ channelId: c.channel.id, typeId: c.type.id, week: S.weekKey, from: index, to });
+          S.selectedDay = to;
+          await refresh(true);
+          toast2("\u0627\u062A\u0646\u0642\u0644");
+        } catch (e) {
+          toast2(e.message, "err");
+        }
+      }));
+      return;
+    }
+    const d = day || { topic: "", description: "", time: "20:30", duration: "", format: "", montage: "none", progress: 0, materials: [], steps: {} };
+    const el = mount2('<div class="modal"><div class="modal-head"><h2>' + (isNew ? "\u0623\u0636\u0641 \u0645\u0648\u0636\u0648\u0639" : "\u062A\u0639\u062F\u064A\u0644 \u0627\u0644\u0645\u0648\u0636\u0648\u0639") + " \u2014 " + esc(import_week2.default.shortDay(S.weekKey, index).name) + '</h2><button class="x" data-close>' + I.x + '</button></div><div class="modal-body"><div class="field"><label for="d-topic">\u0627\u0644\u0645\u0648\u0636\u0648\u0639</label><input class="input" id="d-topic" value="' + esc(d.topic) + '" placeholder="\u0639\u0646\u0648\u0627\u0646 \u0627\u0644\u0645\u0646\u0634\u0648\u0631"></div><div class="field"><label for="d-desc">\u0627\u0644\u0648\u0635\u0641 \u0627\u0644\u0645\u062E\u062A\u0635\u0631</label><textarea class="textarea" id="d-desc" placeholder="\u0633\u0637\u0631\u064A\u0646 \u0639\u0646 \u0627\u0644\u0641\u0643\u0631\u0629">' + esc(d.description) + '</textarea></div><div class="row"><div class="field"><label for="d-time">\u0648\u0642\u062A \u0627\u0644\u0646\u0634\u0631</label><input class="input" id="d-time" type="time" value="' + esc(d.time || "20:30") + '"></div><div class="field"><label for="d-duration">\u0627\u0644\u0645\u062F\u0629</label><input class="input" id="d-duration" placeholder="58 \u062B\u0627\u0646\u064A\u0629" value="' + esc(d.duration) + '"></div><div class="field"><label for="d-format">\u0627\u0644\u0641\u0648\u0631 \u0645\u0627\u062A</label><input class="input" id="d-format" placeholder="9:16" value="' + esc(d.format) + '"></div></div><div class="field"><label>\u062D\u0627\u0644\u0629 \u0627\u0644\u0645\u0648\u0646\u062A\u0627\u062C</label><div class="seg" id="d-montage">' + [["none", "\u0644\u0645 \u064A\u0628\u062F\u0623"], ["progress", "\u0642\u064A\u062F \u0627\u0644\u0645\u0648\u0646\u062A\u0627\u062C"], ["done", "\u062A\u0645 \u0627\u0644\u0645\u0648\u0646\u062A\u0627\u062C"]].map(([v, l]) => '<button type="button" data-v="' + v + '" class="' + (d.montage === v ? "active" : "") + '">' + l + "</button>").join("") + '</div></div><div class="field"><label for="d-progress">\u0646\u0633\u0628\u0629 \u0627\u0644\u062A\u0642\u062F\u0645: <b id="d-progress-v">' + (d.progress || 0) + '%</b></label><input id="d-progress" type="range" min="0" max="100" step="5" value="' + (d.progress || 0) + '"></div><div class="field"><label for="d-materials">\u0627\u0644\u062E\u0627\u0645\u0627\u062A \u0627\u0644\u0645\u0641\u062A\u0627\u062D\u064A\u0629</label><input class="input" id="d-materials" placeholder="\u0627\u0641\u0635\u0644 \u0628\u064A\u0646\u0647\u0645 \u0628\u0641\u0627\u0635\u0644\u0629" value="' + esc((d.materials || []).join("\u060C ")) + '"></div><div class="field"><label>\u0627\u0644\u062E\u0637\u0648\u0627\u062A \u0627\u0644\u0645\u0643\u062A\u0645\u0644\u0629</label><div class="pipeline" id="d-steps">' + [["script", "\u0627\u0644\u0633\u0643\u0631\u064A\u0628\u062A"], ["voice", "\u0627\u0644\u0635\u0648\u062A"], ["montage", "\u0627\u0644\u0645\u0648\u0646\u062A\u0627\u062C"], ["schedule", "\u0627\u0644\u062C\u062F\u0648\u0644\u0629"]].map(([k, l]) => '<button type="button" class="step' + (d.steps && d.steps[k] ? " on" : "") + '" data-k="' + k + '"><span class="tick">' + I.check + "</span>" + l + "</button>").join("") + '</div></div></div><div class="modal-foot">' + (!isNew ? '<button class="btn danger" id="d-del">' + I.trash + " \u062D\u0630\u0641 \u0627\u0644\u064A\u0648\u0645</button>" : "") + '<div class="spacer"></div><button class="btn ghost" data-close>\u0625\u0644\u063A\u0627\u0621</button><button class="btn primary" id="d-save">\u0627\u062D\u0641\u0638</button></div></div>');
+    let montage = d.montage;
+    el.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", () => el.remove()));
+    el.querySelectorAll("#d-montage [data-v]").forEach((b) => b.addEventListener("click", () => {
+      montage = b.dataset.v;
+      el.querySelectorAll("#d-montage [data-v]").forEach((x) => x.classList.toggle("active", x === b));
+      if (montage === "done") el.querySelector("#d-progress").value = 100, el.querySelector("#d-progress-v").textContent = "100%";
+    }));
+    el.querySelector("#d-progress").addEventListener("input", (e) => {
+      el.querySelector("#d-progress-v").textContent = e.target.value + "%";
+    });
+    el.querySelectorAll("#d-steps [data-k]").forEach((b) => b.addEventListener("click", () => b.classList.toggle("on")));
+    if (!isNew) el.querySelector("#d-del").addEventListener("click", async () => {
+      el.remove();
+      const ok = await confirmDialog({ title: "\u062D\u0630\u0641 \u0627\u0644\u064A\u0648\u0645", body: "\u0647\u062A\u0634\u064A\u0644 \u0645\u0648\u0636\u0648\u0639 \u0627\u0644\u064A\u0648\u0645 \u062F\u0647 \u0645\u0646 \u0627\u0644\u062E\u0637\u0629.", confirm: "\u0627\u062D\u0630\u0641" });
+      if (ok) {
+        await api.deleteDay({ channelId: c.channel.id, typeId: c.type.id, week: S.weekKey, day: index });
+        await refresh(true);
+        toast2("\u0627\u062A\u062D\u0630\u0641");
+      }
+    });
+    el.querySelector("#d-save").addEventListener("click", async () => {
+      const topic = el.querySelector("#d-topic").value.trim();
+      if (!topic) return toast2("\u0627\u0643\u062A\u0628 \u0627\u0644\u0645\u0648\u0636\u0648\u0639 \u0627\u0644\u0623\u0648\u0644", "err");
+      const steps = {};
+      el.querySelectorAll("#d-steps [data-k]").forEach((b) => {
+        steps[b.dataset.k] = b.classList.contains("on");
+      });
+      const patch = {
+        topic,
+        description: el.querySelector("#d-desc").value.trim(),
+        time: el.querySelector("#d-time").value || "20:30",
+        duration: el.querySelector("#d-duration").value.trim(),
+        format: el.querySelector("#d-format").value.trim(),
+        montage,
+        progress: Number(el.querySelector("#d-progress").value),
+        materials: el.querySelector("#d-materials").value.split(/[,،]/).map((x) => x.trim()).filter(Boolean),
+        steps
+      };
+      try {
+        await api.setDay({ channelId: c.channel.id, typeId: c.type.id, week: S.weekKey, day: index, patch });
+        el.remove();
+        S.selectedDay = index;
+        await refresh(true);
+        toast2(isNew ? "\u0627\u062A\u0636\u0627\u0641 \u0627\u0644\u0645\u0648\u0636\u0648\u0639" : "\u0627\u062A\u062D\u0641\u0638", "ok");
+      } catch (e) {
+        toast2(errText(e) || "\u062D\u0635\u0644 \u062E\u0637\u0623", "err");
+      }
+    });
+  }
+  function openTypesManager(platformId) {
+    const c = ctx();
+    const platform = platformId && S.data.platforms.find((p) => p.id === platformId) || c.platform;
+    const render = (types2) => {
+      const body = types2.map((t, i) => '<div class="type-row"><input class="input" value="' + esc(t.name) + '" data-i="' + i + '"><button class="icon-mini danger" data-del="' + i + '">' + I.trash + "</button></div>").join("");
+      return body + '<button class="ghost-btn" id="ty-add">' + I.plus + " \u0623\u0636\u0641 \u0646\u0648\u0639</button>";
+    };
+    let types = platform.types.map((t) => ({ id: t.id, name: t.name }));
+    const el = mount2('<div class="modal" style="width:min(480px,100%)"><div class="modal-head"><h2>\u0623\u0646\u0648\u0627\u0639 \u0627\u0644\u0645\u062D\u062A\u0648\u0649 \u2014 ' + esc(platform.name) + '</h2><button class="x" data-close>' + I.x + '</button></div><div class="modal-body"><div class="type-list" id="ty-list">' + render(types) + '</div><span class="help">\u0623\u064A \u062A\u0639\u062F\u064A\u0644 \u0647\u0646\u0627 \u0628\u064A\u063A\u064A\u0651\u0631 \u0627\u0644\u062A\u0627\u0628\u0627\u062A \u0627\u0644\u0644\u064A \u062A\u062D\u062A \u0627\u0644\u0645\u0646\u0635\u0629 \u062F\u064A. \u062D\u0630\u0641 \u0646\u0648\u0639 \u0628\u064A\u0634\u064A\u0644 \u062E\u0637\u0637\u0647.</span></div><div class="modal-foot"><div class="spacer"></div><button class="btn ghost" data-close>\u0625\u0644\u063A\u0627\u0621</button><button class="btn primary" id="ty-save">\u0627\u062D\u0641\u0638</button></div></div>');
+    const wire = () => {
+      el.querySelectorAll("#ty-list input[data-i]").forEach((inp) => inp.addEventListener("input", () => {
+        types[Number(inp.dataset.i)].name = inp.value;
+      }));
+      el.querySelectorAll("#ty-list [data-del]").forEach((b) => b.addEventListener("click", () => {
+        if (types.length <= 1) return toast2("\u0644\u0627\u0632\u0645 \u0646\u0648\u0639 \u0648\u0627\u062D\u062F \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644", "err");
+        types.splice(Number(b.dataset.del), 1);
+        el.querySelector("#ty-list").innerHTML = render(types);
+        wire();
+      }));
+      el.querySelector("#ty-add").addEventListener("click", () => {
+        types.push({ id: "", name: "\u0646\u0648\u0639 \u062C\u062F\u064A\u062F" });
+        el.querySelector("#ty-list").innerHTML = render(types);
+        wire();
+      });
+    };
+    wire();
+    el.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", () => el.remove()));
+    el.querySelector("#ty-save").addEventListener("click", async () => {
+      const clean = types.map((t) => ({ id: t.id || void 0, name: t.name.trim() })).filter((t) => t.name);
+      if (!clean.length) return toast2("\u0644\u0627\u0632\u0645 \u0646\u0648\u0639 \u0648\u0627\u062D\u062F \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644", "err");
+      try {
+        await api.setTypes(platform.id, clean);
+        el.remove();
+        await refresh();
+        toast2("\u0627\u062A\u062D\u0641\u0638\u062A \u0627\u0644\u0623\u0646\u0648\u0627\u0639", "ok");
+      } catch (e) {
+        toast2(errText(e) || "\u062D\u0635\u0644 \u062E\u0637\u0623", "err");
+      }
+    });
+  }
+  function openPlatformsManager() {
+    const el = mount2('<div class="modal" style="width:min(520px,100%)"><div class="modal-head"><h2>\u0627\u0644\u0645\u0646\u0635\u0627\u062A \u0648\u0627\u0644\u0623\u0646\u0648\u0627\u0639</h2><button class="x" data-close>' + I.x + '</button></div><div class="modal-body"><div class="type-list" id="pl-list"></div><div class="row" style="margin-top:6px"><input class="input" id="pl-new" placeholder="\u0627\u0633\u0645 \u0645\u0646\u0635\u0629 \u062C\u062F\u064A\u062F\u0629"><button class="btn" id="pl-add">' + I.plus + ' \u0623\u0636\u0641</button></div><span class="help">\u0643\u0644 \u0645\u0646\u0635\u0629 \u0644\u064A\u0647\u0627 \u0623\u0646\u0648\u0627\u0639 \u0645\u062D\u062A\u0648\u0649 \u062E\u0627\u0635\u0629 \u0628\u0647\u0627. \u062D\u0630\u0641 \u0645\u0646\u0635\u0629 \u0628\u064A\u062D\u0630\u0641 \u0642\u0646\u0648\u0627\u062A\u0647\u0627 \u0648\u062E\u0637\u0637\u0647\u0627.</span></div><div class="modal-foot"><div class="spacer"></div><button class="btn ghost" data-close>\u0625\u063A\u0644\u0627\u0642</button></div></div>');
+    const draw = () => {
+      el.querySelector("#pl-list").innerHTML = S.data.platforms.map((p) => {
+        const chs = S.data.channels.filter((c) => c.platformId === p.id).length;
+        return '<div class="type-row"><input class="input" value="' + esc(p.name) + '" data-pl="' + esc(p.id) + '"><button class="mini-btn plain" data-types="' + esc(p.id) + '">\u0627\u0644\u0623\u0646\u0648\u0627\u0639 (' + p.types.length + ')</button><button class="icon-mini danger" data-delpl="' + esc(p.id) + '" title="\u062D\u0630\u0641">' + I.trash + '</button></div><span class="help" style="margin:-2px 0 6px">' + chs + " \u0642\u0646\u0627\u0629</span>";
+      }).join("");
+      wire();
+    };
+    const wire = () => {
+      el.querySelectorAll("[data-pl]").forEach((inp) => inp.addEventListener("change", async () => {
+        try {
+          await api.updatePlatform({ id: inp.dataset.pl, name: inp.value.trim() });
+          await refresh();
+        } catch (e) {
+          toast2(errText(e) || "\u062D\u0635\u0644 \u062E\u0637\u0623", "err");
+        }
+      }));
+      el.querySelectorAll("[data-types]").forEach((b) => b.addEventListener("click", () => openTypesManager(b.dataset.types)));
+      el.querySelectorAll("[data-delpl]").forEach((b) => b.addEventListener("click", async () => {
+        const p = S.data.platforms.find((x) => x.id === b.dataset.delpl);
+        const ok = await confirmDialog({ title: "\u062D\u0630\u0641 \u0627\u0644\u0645\u0646\u0635\u0629", body: '\u0647\u062A\u062D\u0630\u0641 "' + esc(p.name) + '" \u0648\u0643\u0644 \u0642\u0646\u0648\u0627\u062A\u0647\u0627 \u0648\u062E\u0637\u0637\u0647\u0627.', confirm: "\u0627\u062D\u0630\u0641" });
+        if (!ok) return;
+        try {
+          await api.deletePlatform(p.id);
+          await refresh();
+          draw();
+          toast2("\u0627\u062A\u062D\u0630\u0641\u062A \u0627\u0644\u0645\u0646\u0635\u0629");
+        } catch (e) {
+          toast2(errText(e) || "\u062D\u0635\u0644 \u062E\u0637\u0623", "err");
+        }
+      }));
+      el.querySelector("#pl-add").addEventListener("click", async () => {
+        const name = el.querySelector("#pl-new").value.trim();
+        if (!name) return toast2("\u0627\u0643\u062A\u0628 \u0627\u0633\u0645 \u0627\u0644\u0645\u0646\u0635\u0629", "err");
+        try {
+          await api.addPlatform(name);
+          el.querySelector("#pl-new").value = "";
+          await refresh();
+          draw();
+          toast2("\u0627\u062A\u0636\u0627\u0641\u062A \u0627\u0644\u0645\u0646\u0635\u0629", "ok");
+        } catch (e) {
+          toast2(errText(e) || "\u062D\u0635\u0644 \u062E\u0637\u0623", "err");
+        }
+      });
+    };
+    el.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", () => el.remove()));
+    draw();
+  }
+
+  // src/renderer/views/assistant.js
+  function providerName() {
+    const a = S.ai || {};
+    if (a.active) return a.active.kind === "gemini" ? "Gemini" : a.active.name || "\u0627\u0644\u0645\u0632\u0648\u062F";
+    return "Gemini";
+  }
+  function msgHtml(m, idx) {
+    const cls = m.role === "user" ? "user" : m.error ? "err" : "bot";
+    let extra = "";
+    if (m.apply) {
+      extra = '<div class="apply"><button class="mini-btn" data-act="apply-suggestion" data-idx="' + idx + '">\u0637\u0628\u0651\u0642\u0647 \u0639\u0644\u0649 \u0627\u0644\u062E\u0637\u0629</button><button class="mini-btn plain" data-act="dismiss-suggestion" data-idx="' + idx + '">\u0633\u064A\u0628\u0647\u0627</button></div>';
+    }
+    const text = String(m.content || "").replace(/\*\*(.+?)\*\*/g, "$1");
+    return '<div class="msg ' + cls + '" dir="auto">' + esc(text) + extra + "</div>";
+  }
+  function renderAssistant() {
+    const wrap = document.getElementById("assistant");
+    const connected = !!(S.ai && S.ai.connected);
+    const pname = providerName();
+    const busy = !!S.busy.chat;
+    const quick = connected ? [
+      '<button class="qbtn" data-act="ai-quick" data-kind="topic">\u0641\u0643\u0631\u0629 \u0644\u064A\u0648\u0645 \u0641\u0627\u0636\u064A</button>',
+      '<button class="qbtn" data-act="ai-quick" data-kind="week">\u0627\u0642\u062A\u0631\u062D \u062C\u062F\u0648\u0644 \u0627\u0644\u0623\u0633\u0628\u0648\u0639</button>',
+      '<button class="qbtn" data-act="ai-quick" data-kind="times">\u0627\u0642\u062A\u0631\u062D \u0645\u0648\u0627\u0639\u064A\u062F \u0627\u0644\u0646\u0634\u0631</button>'
+    ].join("") : '<button class="qbtn" data-act="connect-ai">\u0627\u0631\u0628\u0637 \u0645\u0641\u062A\u0627\u062D ' + pname + "</button>";
+    const log = S.chat.length ? S.chat.map(msgHtml).join("") : '<div class="msg bot" style="border-style:dashed;color:var(--muted)">\u0627\u0633\u0623\u0644\u0646\u064A \u0639\u0646 \u0623\u064A \u062D\u0627\u062C\u0629 \u0641\u064A \u0627\u0644\u062E\u0637\u0629: \u0641\u0643\u0631\u0629 \u0644\u064A\u0648\u0645 \u0641\u0627\u0636\u064A\u060C \u062A\u0631\u062A\u064A\u0628 \u0627\u0644\u0623\u0633\u0628\u0648\u0639\u060C \u0623\u0648 \u0645\u0648\u0627\u0639\u064A\u062F \u0627\u0644\u0646\u0634\u0631 \u0627\u0644\u0645\u0646\u0627\u0633\u0628\u0629.</div>';
+    wrap.innerHTML = '<div class="panel asst"><div class="asst-head"><div class="asst-avatar">' + I.spark + '</div><div><div class="asst-name">\u0627\u0644\u0645\u0633\u0627\u0639\u062F</div><div class="asst-status' + (connected ? "" : " off") + '"><span class="dot"></span>' + (connected ? pname + " \u0645\u062A\u0635\u0644" : "\u0645\u0634 \u0645\u062A\u0635\u0644") + '</div></div><button class="link" data-act="connect-ai">' + (connected ? "\u062A\u063A\u064A\u064A\u0631" : "\u0627\u0631\u0628\u0637") + "</button></div>" + (connected ? '<div class="asst-note">\u0645\u0641\u062A\u0627\u062D \u0645\u062D\u0641\u0648\u0638 \u0639\u0644\u0649 \u062C\u0647\u0627\u0632\u0643 \xB7 \u0627\u0644\u0637\u0644\u0628\u0627\u062A \u0628\u062A\u0631\u0648\u062D \u0644\u0640 ' + esc(pname) + " \u0645\u0628\u0627\u0634\u0631\u0629</div>" : '<div class="asst-note">\u0645\u0646 \u063A\u064A\u0631 \u0645\u0641\u062A\u0627\u062D\u060C \u0627\u0644\u062A\u062E\u0637\u064A\u0637 \u0648\u0627\u0644\u062A\u0639\u062F\u064A\u0644 \u0634\u063A\u0627\u0644\u064A\u0646 \u0639\u0627\u062F\u064A \u2014 \u0628\u0633 \u0627\u0642\u062A\u0631\u0627\u062D\u0627\u062A \u0627\u0644\u0630\u0643\u0627\u0621 \u0627\u0644\u0627\u0635\u0637\u0646\u0627\u0639\u064A \u0645\u062A\u0648\u0642\u0641\u0629.</div>') + '<div class="asst-log">' + log + (busy ? '<div class="msg bot"><span class="typing"><i></i><i></i><i></i></span></div>' : "") + '</div><div class="asst-quick">' + quick + '</div><form class="asst-form" id="asst-form"><div class="asst-input"><textarea id="asst-text" rows="1" placeholder="\u0627\u0633\u0623\u0644 \u0639\u0646 \u0627\u0644\u062E\u0637\u0629..." ' + (connected ? "" : "disabled") + '></textarea><button class="send" type="submit" ' + (connected && !busy ? "" : "disabled") + ">" + I.send + "</button></div></form></div>";
+    const form = document.getElementById("asst-form");
+    if (form) {
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const t = document.getElementById("asst-text");
+        const v = t.value.trim();
+        if (v) {
+          t.value = "";
+          sendChat(v);
+        }
+      });
+      const ta = document.getElementById("asst-text");
+      ta.addEventListener("input", () => {
+        ta.style.height = "auto";
+        ta.style.height = Math.min(90, ta.scrollHeight) + "px";
+      });
+      ta.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          form.requestSubmit();
+        }
+      });
+    }
+    const logEl = wrap.querySelector(".asst-log");
+    if (logEl) logEl.scrollTop = logEl.scrollHeight;
+  }
+  async function sendChat(text) {
+    if (!S.ai || !S.ai.connected) return toast2("\u0627\u0631\u0628\u0637 \u0645\u0641\u062A\u0627\u062D \u0645\u0632\u0648\u062F \u0627\u0644\u0623\u0648\u0644", "err");
+    S.chat.push({ role: "user", content: text });
+    S.busy.chat = true;
+    renderAssistant();
+    try {
+      const r = await api.ai.chat({ ctx: aiContext(), history: S.chat.map((m) => ({ role: m.role, content: m.content })) });
+      S.chat.push({ role: "assistant", content: r.text });
+    } catch (e) {
+      S.chat.push({ role: "assistant", content: errText(e) || "\u062A\u0639\u0630\u0631 \u0627\u0644\u0648\u0635\u0648\u0644 \u0644\u0644\u0645\u0633\u0627\u0639\u062F.", error: true });
+    }
+    S.busy.chat = false;
+    renderAssistant();
+  }
+  async function runQuick(kind) {
+    if (!S.ai || !S.ai.connected) return toast2("\u0627\u0631\u0628\u0637 \u0645\u0641\u062A\u0627\u062D \u0645\u0632\u0648\u062F \u0627\u0644\u0623\u0648\u0644", "err");
+    const c = ctx();
+    if (!c.channel || !c.type) return toast2("\u0623\u0636\u0641 \u0642\u0646\u0627\u0629 \u0627\u0644\u0623\u0648\u0644", "err");
+    S.busy.chat = true;
+    renderAssistant();
+    try {
+      if (kind === "topic") {
+        const emptyIdx = (() => {
+          const days = daysFor(c.channel, c.type, S.weekKey);
+          const i = days.findIndex((d) => !d || !d.topic);
+          return i === -1 ? S.selectedDay : i;
+        })();
+        const r = await api.ai.suggest({ kind: "topic", ctx: aiContext({ targetDayName: import_week3.default.dayLabel(S.weekKey, emptyIdx) }) });
+        S.chat.push({
+          role: "assistant",
+          content: "\u0641\u0643\u0631\u0629 \u0644\u064A\u0648\u0645 " + import_week3.default.shortDay(S.weekKey, emptyIdx).name + ":\n" + r.topic + (r.description ? "\n" + r.description : "") + (r.time ? "\n\u0645\u0648\u0639\u062F \u0645\u0642\u062A\u0631\u062D: " + import_week3.default.formatTime(r.time) : ""),
+          apply: { kind: "topic", index: emptyIdx, data: r }
+        });
+      } else if (kind === "week") {
+        const r = await api.ai.suggest({ kind: "week", ctx: aiContext() });
+        const lines = r.days.map((d) => import_week3.default.shortDay(S.weekKey, d.index).name + ": " + d.topic + (d.time ? " \u2014 " + import_week3.default.formatTime(d.time) : "")).join("\n");
+        S.chat.push({ role: "assistant", content: "\u062E\u0637\u0629 \u0645\u0642\u062A\u0631\u062D\u0629 \u0644\u0644\u0623\u0633\u0628\u0648\u0639:\n" + lines, apply: { kind: "week", data: r } });
+      } else if (kind === "times") {
+        const r = await api.ai.suggest({ kind: "times", ctx: aiContext() });
+        const lines = r.times.map((t) => import_week3.default.shortDay(S.weekKey, t.index).name + ": " + import_week3.default.formatTime(t.time)).join("\n");
+        S.chat.push({ role: "assistant", content: "\u0645\u0648\u0627\u0639\u064A\u062F \u0646\u0634\u0631 \u0645\u0642\u062A\u0631\u062D\u0629:\n" + lines, apply: { kind: "times", data: r } });
+      }
+    } catch (e) {
+      S.chat.push({ role: "assistant", content: errText(e) || "\u062A\u0639\u0630\u0631 \u0627\u0644\u0648\u0635\u0648\u0644 \u0644\u0644\u0645\u0633\u0627\u0639\u062F.", error: true });
+    }
+    S.busy.chat = false;
+    renderAssistant();
+  }
+  async function applySuggestion(idx) {
+    const m = S.chat[idx];
+    if (!m || !m.apply) return;
+    const c = ctx();
+    if (!c.channel || !c.type) return toast2("\u0623\u0636\u0641 \u0642\u0646\u0627\u0629 \u0627\u0644\u0623\u0648\u0644", "err");
+    const a = m.apply;
+    try {
+      if (a.kind === "topic") {
+        await saveDay(a.index, { topic: a.data.topic, description: a.data.description, duration: a.data.duration, time: a.data.time || void 0, materials: a.data.materials });
+        S.selectedDay = a.index;
+      } else if (a.kind === "week") {
+        for (const d of a.data.days) {
+          const existing = daysFor(c.channel, c.type, S.weekKey)[d.index];
+          if (existing && existing.topic) continue;
+          await saveDay(d.index, { topic: d.topic, description: d.description, duration: d.duration, time: d.time || void 0, materials: d.materials });
+        }
+      } else if (a.kind === "times") {
+        for (const t of a.data.times) {
+          const existing = daysFor(c.channel, c.type, S.weekKey)[t.index];
+          if (!existing || !existing.topic) continue;
+          await saveDay(t.index, { time: t.time });
+        }
+      }
+      m.apply = null;
+      m.content += "\n\n\u2713 \u0627\u062A\u0637\u0628\u0651\u0642 \u0639\u0644\u0649 \u0627\u0644\u062E\u0637\u0629";
+      renderAssistant();
+      toast2("\u0627\u062A\u0637\u0628\u0651\u0642 \u0639\u0644\u0649 \u0627\u0644\u062E\u0637\u0629");
+    } catch (e) {
+      toast2(errText(e) || "\u062A\u0639\u0630\u0631 \u0627\u0644\u062A\u0637\u0628\u064A\u0642", "err");
+    }
+  }
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest("[data-act]");
+    if (!t) return;
+    if (t.dataset.act === "ai-quick") runQuick(t.dataset.kind);
+    if (t.dataset.act === "apply-suggestion") applySuggestion(Number(t.dataset.idx));
+    if (t.dataset.act === "dismiss-suggestion") {
+      const m = S.chat[Number(t.dataset.idx)];
+      if (m) m.apply = null;
+      renderAssistant();
+    }
+    if (t.dataset.act === "connect-ai") openSettings("ai");
+    if (t.dataset.act === "ask-ai-topic") runQuick("topic");
+  });
+
+  // src/renderer/app.js
+  var api = window.pathline;
+  var S = {
+    data: null,
+    ai: null,
+    apiState: null,
+    info: null,
+    weekOffset: 0,
+    weekKey: "",
+    selectedDay: 0,
+    busy: {},
+    chat: []
+  };
+  var $ = (sel, root) => (root || document).querySelector(sel);
+  var $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+  function errText(e) {
+    const m = e && e.message || String(e || "\u062D\u0635\u0644 \u062E\u0637\u0623");
+    return m.replace(/^Error invoking remote method '[^']*':\s*/, "").replace(/^Error:\s*/, "");
+  }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  }
+  function ctx() {
+    const d = S.data;
+    const platform = d.platforms.find((p) => p.id === d.settings.activePlatform) || d.platforms[0];
+    const channels = d.channels.filter((c) => c.platformId === platform.id);
+    const channel = channels.find((c) => c.id === d.settings.activeChannelId) || channels[0] || null;
+    const types = platform.types || [];
+    const type = types.find((t) => t.id === d.settings.activeTypeId) || types[0] || null;
+    return { platform, channels, channel, types, type };
+  }
+  function daysFor(channel, type, weekKey) {
+    const week = channel && type && S.data.plans[channel.id] && S.data.plans[channel.id][type.id] && S.data.plans[channel.id][type.id][weekKey] || {};
+    const out = [];
+    for (let i = 0; i < 7; i++) out.push(week[String(i)] || null);
+    return out;
+  }
+  function logoUrl(logo) {
+    return logo ? "plogo://local/" + logo : "";
+  }
+  async function refresh(keepScroll) {
+    const scrollers = {};
+    $$(".week-list, .day-body, .asst-log").forEach((el, i) => {
+      scrollers[i] = el.scrollTop;
+    });
+    const st = await api.getState();
+    S.data = st;
+    S.ai = st.ai;
+    S.apiState = st.api;
+    S.info = st.info;
+    applyTheme();
+    renderAll();
+    if (keepScroll) $$(".week-list, .day-body, .asst-log").forEach((el, i) => {
+      if (scrollers[i] != null) el.scrollTop = scrollers[i];
+    });
+  }
+  function applyTheme() {
+    const theme = S.data && S.data.settings.theme || "dark";
+    document.documentElement.dataset.theme = theme;
+    ["#tb-mark", "#brand-mark"].forEach((sel) => {
+      const el = $(sel);
+      if (el && !el.innerHTML) el.innerHTML = MARK;
+    });
+  }
+  function renderPlatformTabs() {
+    const d = S.data;
+    const wrap = $("#platform-tabs");
+    wrap.innerHTML = d.platforms.map((p) => {
+      const n = d.channels.filter((c) => c.platformId === p.id).length;
+      return '<button class="ptab' + (p.id === d.settings.activePlatform ? " active" : "") + '" data-act="platform" data-id="' + esc(p.id) + '"><span class="dot"></span>' + esc(p.name) + (n ? '<span class="pcount">' + n + "</span>" : "") + "</button>";
+    }).join("");
+  }
+  function renderToolbar() {
+    const c = ctx();
+    const chWrap = $("#channel-chips");
+    chWrap.innerHTML = c.channels.map((ch) => {
+      const logo = ch.logo ? '<img class="logo" src="' + logoUrl(ch.logo) + '" alt="">' : '<span class="logo-ph">' + esc(ch.name.slice(0, 1)) + "</span>";
+      return '<button class="chip' + (c.channel && ch.id === c.channel.id ? " active" : "") + '" data-act="channel" data-id="' + esc(ch.id) + '">' + logo + "<span>" + esc(ch.name) + "</span></button>";
+    }).join("") || '<span class="tb-label" style="color:var(--dim)">\u0645\u0641\u064A\u0634 \u0642\u0646\u0648\u0627\u062A \u0644\u0633\u0647</span>';
+    const typeWrap = $("#type-chips");
+    typeWrap.innerHTML = c.types.map(
+      (t) => '<button class="chip' + (c.type && t.id === c.type.id ? " active" : "") + '" data-act="type" data-id="' + esc(t.id) + '">' + esc(t.name) + "</button>"
+    ).join("");
+    const sub = $("#brand-sub");
+    if (sub) sub.textContent = c.channel ? c.channel.name + " \xB7 " + (c.type ? c.type.name : "") : "\u062E\u0637 \u0623\u0633\u0628\u0648\u0639\u064A \u0644\u0643\u0644 \u0642\u0646\u0627\u0629";
+  }
+  function renderAll() {
+    if (!S.data) return;
+    renderPlatformTabs();
+    renderToolbar();
+    const label = $("#week-label");
+    label.textContent = import_week4.default.weekLabel(S.weekKey);
+    renderWeek();
+    renderDay();
+    renderAssistant();
+  }
+  function selectPlatform(id) {
+    const d = S.data;
+    const ch = d.channels.find((c) => c.platformId === id);
+    S.selectedDay = 0;
+    api.setSettings({ activePlatform: id, activeChannelId: ch ? ch.id : null, activeTypeId: null }).then(() => refresh());
+  }
+  function selectChannel(id) {
+    S.selectedDay = 0;
+    api.setSettings({ activeChannelId: id }).then(() => refresh());
+  }
+  function selectType(id) {
+    S.selectedDay = 0;
+    api.setSettings({ activeTypeId: id }).then(() => refresh());
+  }
+  function selectDay(i) {
+    S.selectedDay = i;
+    renderWeek();
+    renderDay();
+  }
+  function shiftWeek(delta) {
+    S.weekOffset += delta;
+    S.weekKey = import_week4.default.shiftWeek(S.weekKey, delta);
+    api.setSettings({ weekOffset: S.weekOffset }).then(() => refresh());
+    renderAll();
+  }
+  async function saveDay(index, patch) {
+    const c = ctx();
+    if (!c.channel || !c.type) return toast2("\u0623\u0636\u0641 \u0642\u0646\u0627\u0629 \u0627\u0644\u0623\u0648\u0644", "err");
+    await api.setDay({ channelId: c.channel.id, typeId: c.type.id, week: S.weekKey, day: index, patch });
+    await refresh(true);
+  }
+  async function deleteDay(index) {
+    const c = ctx();
+    await api.deleteDay({ channelId: c.channel.id, typeId: c.type.id, week: S.weekKey, day: index });
+    await refresh(true);
+  }
+  async function moveDay(from, to) {
+    const c = ctx();
+    await api.moveDay({ channelId: c.channel.id, typeId: c.type.id, week: S.weekKey, from, to });
+    S.selectedDay = to;
+    await refresh(true);
+    toast2("\u0627\u062A\u0646\u0642\u0644 \u0644\u0640 " + import_week4.default.shortDay(S.weekKey, to).name);
+  }
+  function aiContext(extra) {
+    const c = ctx();
+    const days = daysFor(c.channel, c.type, S.weekKey);
+    const prevKey = import_week4.default.shiftWeek(S.weekKey, -1);
+    const prev = daysFor(c.channel, c.type, prevKey).filter(Boolean).map((d) => d.topic);
+    return Object.assign({
+      platform: c.platform ? c.platform.name : "",
+      channel: c.channel ? c.channel.name : "",
+      type: c.type ? c.type.name : "",
+      weekLabel: import_week4.default.weekLabel(S.weekKey),
+      weekKey: S.weekKey,
+      days: days.map((d, i) => ({
+        index: i,
+        name: import_week4.default.dayLabel(S.weekKey, i),
+        topic: d ? d.topic : "",
+        time: d ? d.time : "",
+        montage: d ? d.montage : "none"
+      })),
+      previous: prev
+    }, extra || {});
+  }
+  document.addEventListener("click", async (e) => {
+    const t = e.target.closest("[data-act]");
+    if (!t) return;
+    const act = t.dataset.act;
+    const id = t.dataset.id;
+    const num = Number(t.dataset.num);
+    try {
+      if (act === "platform") return selectPlatform(id);
+      if (act === "channel") return selectChannel(id);
+      if (act === "type") return selectType(id);
+      if (act === "day") return selectDay(num);
+      if (act === "week-prev") return shiftWeek(-1);
+      if (act === "week-next") return shiftWeek(1);
+      if (act === "week-today") {
+        S.weekOffset = 0;
+        S.weekKey = import_week4.default.weekKeyOf(/* @__PURE__ */ new Date());
+        renderAll();
+        return api.setSettings({ weekOffset: 0 });
+      }
+      if (act === "add-channel") return openChannelDialog(null);
+      if (act === "edit-channel") return openChannelDialog(ctx().channel);
+      if (act === "delete-channel") {
+        const c = ctx();
+        if (!c.channel) return;
+        const ok = await confirmDialog({ title: "\u062D\u0630\u0641 \u0627\u0644\u0642\u0646\u0627\u0629", body: '\u0647\u062A\u062D\u0630\u0641 "' + esc(c.channel.name) + '" \u0648\u0643\u0644 \u062E\u0637\u0637\u0647\u0627. \u0645\u0641\u064A\u0634 \u0631\u062C\u0648\u0639.', confirm: "\u0627\u062D\u0630\u0641" });
+        if (ok) {
+          await api.deleteChannel(c.channel.id);
+          await refresh();
+          toast2("\u0627\u062A\u062D\u0630\u0641\u062A \u0627\u0644\u0642\u0646\u0627\u0629");
+        }
+        return;
+      }
+      if (act === "settings") return openSettings();
+      if (act === "manage-types") return openPlatformsManager();
+      if (act === "edit-day") return openDayEditor(num, false);
+      if (act === "add-day") return openDayEditor(num, true);
+      if (act === "del-day") {
+        const ok = await confirmDialog({ title: "\u062D\u0630\u0641 \u0627\u0644\u064A\u0648\u0645", body: "\u0647\u062A\u0634\u064A\u0644 \u0645\u0648\u0636\u0648\u0639 \u0627\u0644\u064A\u0648\u0645 \u062F\u0647 \u0645\u0646 \u0627\u0644\u062E\u0637\u0629.", confirm: "\u0627\u062D\u0630\u0641" });
+        if (ok) {
+          await deleteDay(num);
+          toast2("\u0627\u062A\u062D\u0630\u0641");
+        }
+        return;
+      }
+      if (act === "move-day") return openDayEditor(num, false, "move");
+      if (act === "set-montage") {
+        await saveDay(num, { montage: t.dataset.state });
+        return;
+      }
+      if (act === "toggle-step") {
+        const c = ctx();
+        const d = daysFor(c.channel, c.type, S.weekKey)[num];
+        if (!d) return;
+        const steps = Object.assign({}, d.steps, { [t.dataset.step]: !d.steps[t.dataset.step] });
+        const patch = { steps };
+        if (t.dataset.step === "montage" && steps.montage && d.montage !== "done") {
+          patch.montage = "done";
+          patch.progress = 100;
+        }
+        await saveDay(num, patch);
+        return;
+      }
+      if (act === "close-modal") {
+        const b = t.closest(".backdrop");
+        if (b) b.remove();
+        return;
+      }
+    } catch (err) {
+      toast2(err.message || "\u062D\u0635\u0644 \u062E\u0637\u0623", "err");
+    }
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      const b = $(".backdrop");
+      if (b && !b.dataset.sticky) b.remove();
+    }
+    if (e.key === "ArrowLeft" && (e.ctrlKey || e.metaKey)) shiftWeek(1);
+    if (e.key === "ArrowRight" && (e.ctrlKey || e.metaKey)) shiftWeek(-1);
+  });
+  function wireWindow() {
+    $("#tb-min").onclick = () => api.win.minimize();
+    $("#tb-max").onclick = () => api.win.maximize();
+    $("#tb-close").onclick = () => api.win.close();
+    $("#week-prev").onclick = () => shiftWeek(-1);
+    $("#week-next").onclick = () => shiftWeek(1);
+    $("#week-today").onclick = () => {
+      S.weekOffset = 0;
+      S.weekKey = import_week4.default.weekKeyOf(/* @__PURE__ */ new Date());
+      renderAll();
+      api.setSettings({ weekOffset: 0 });
+    };
+    $("#btn-add-channel").onclick = () => openChannelDialog(null);
+    $("#btn-settings").onclick = () => openSettings();
+    $("#btn-manage-types").onclick = () => openPlatformsManager();
+    api.onDataChanged(() => refresh(true));
+  }
+  async function boot() {
+    const st = await api.getState();
+    S.data = st;
+    S.ai = st.ai;
+    S.apiState = st.api;
+    S.info = st.info;
+    S.weekOffset = st.settings.weekOffset || 0;
+    S.weekKey = S.weekOffset ? import_week4.default.shiftWeek(import_week4.default.weekKeyOf(/* @__PURE__ */ new Date()), S.weekOffset) : import_week4.default.weekKeyOf(/* @__PURE__ */ new Date());
+    applyTheme();
+    wireWindow();
+    renderAll();
+    if (!st.settings.onboardingDone) {
+      if (st.ai && st.ai.connected) api.setSettings({ onboardingDone: true });
+      else openFirstRun();
+    }
+  }
+  boot().catch((e) => {
+    document.body.innerHTML = '<pre style="color:#f88;padding:20px">' + esc(e.stack || e.message) + "</pre>";
+  });
+})();

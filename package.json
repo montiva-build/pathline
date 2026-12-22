@@ -1,0 +1,58 @@
+{
+  "name": "pathline",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pathline — content planning board",
+  "author": "Walid Salem",
+  "main": "src/main/main.js",
+  "scripts": {
+    "bundle": "esbuild src/renderer/app.js --bundle --outfile=src/renderer/bundle.js --format=iife --target=chrome120 --log-level=warning",
+    "start": "npm run bundle && electron . --no-sandbox",
+    "dist:win": "npm run bundle && electron-builder --win nsis --x64",
+    "inject-keys": "node scripts/inject-keys.js"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1",
+    "sharp": "^0.35.6"
+  },
+  "build": {
+    "appId": "com.pathline.app",
+    "productName": "Pathline",
+    "copyright": "Pathline",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "build/icon.png",
+      "package.json"
+    ],
+    "asar": true,
+    "win": {
+      "target": [
+        {
+          "target": "dir",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "executableName": "Pathline"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Pathline",
+      "artifactName": "Pathline-Setup-${version}.exe"
+    }
+  }
+}

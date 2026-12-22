@@ -1,0 +1,44 @@
+name: Windows installer
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Inject provider keys
+        shell: bash
+        env:
+          GROQ_KEY: ${{ secrets.GROQ_KEY }}
+          COHERE_KEY: ${{ secrets.COHERE_KEY }}
+        run: node scripts/inject-keys.js
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Bundle renderer
+        run: npm run bundle
+      - name: Build NSIS installer
+        run: npx electron-builder --win nsis --x64 --publish never
+      - name: Show artifact
+        shell: bash
+        run: ls -la dist/*.exe && sha256sum dist/*.exe || true
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: Pathline 1.0.0
+          body: |
+            Pathline 1.0.0 — Windows installer (x64).
+            Arabic content planning board: four platform tabs, channels per platform, a seven-day week per content type, montage state, Gemini plus OpenAI-compatible providers, and a local token-protected API for assistant access.
+          files: dist/Pathline-Setup-1.0.0.exe
+          fail_on_unmatched_files: true

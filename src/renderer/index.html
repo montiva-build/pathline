@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' plogo: data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'">
+<title>Pathline</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app">
+    <header id="titlebar">
+      <div class="tb-brand">
+        <span id="tb-mark" class="mark" aria-hidden="true"></span>
+        <span class="tb-word">Pathline</span>
+      </div>
+      <div class="tb-drag"></div>
+      <div class="tb-controls">
+        <button class="tb-btn" id="tb-min" title="تصغير"><svg viewBox="0 0 12 12"><path d="M2 6h8"/></svg></button>
+        <button class="tb-btn" id="tb-max" title="تكبير"><svg viewBox="0 0 12 12"><rect x="2.5" y="2.5" width="7" height="7" rx="1"/></svg></button>
+        <button class="tb-btn tb-close" id="tb-close" title="إغلاق"><svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6"/></svg></button>
+      </div>
+    </header>
+
+    <div id="main">
+      <header id="appbar">
+        <div class="brand">
+          <span id="brand-mark" class="mark" aria-hidden="true"></span>
+          <div class="brand-text">
+            <h1>تخطيط المحتوى</h1>
+            <p id="brand-sub">خط أسبوعي لكل قناة</p>
+          </div>
+        </div>
+
+        <div class="week-nav">
+          <button class="icon-btn" id="week-prev" title="الأسبوع السابق"><svg viewBox="0 0 16 16"><path d="M10 3L5 8l5 5"/></svg></button>
+          <div class="week-label" id="week-label">—</div>
+          <button class="icon-btn" id="week-next" title="الأسبوع التالي"><svg viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
+          <button class="ghost-btn small" id="week-today" title="الأسبوع الحالي">الحالي</button>
+        </div>
+
+        <nav class="platform-tabs" id="platform-tabs"></nav>
+        <button class="avatar" id="btn-settings" title="الإعدادات">و</button>
+      </header>
+
+      <div id="toolbar">
+        <div class="tb-group">
+          <span class="tb-label">القناة</span>
+          <div class="chips" id="channel-chips"></div>
+          <button class="chip chip-add" id="btn-add-channel"><svg viewBox="0 0 14 14"><path d="M7 2v10M2 7h10"/></svg><span>أضف قناة</span></button>
+        </div>
+        <div class="tb-sep"></div>
+        <div class="tb-group">
+          <span class="tb-label">نوع المحتوى</span>
+          <div class="chips" id="type-chips"></div>
+        </div>
+        <div class="tb-spacer"></div>
+        <button class="ghost-btn" id="btn-manage-types" title="تعديل أنواع المحتوى"><svg viewBox="0 0 16 16"><path d="M3 5h10M3 8h10M3 11h6"/></svg><span>المنصات</span></button>
+      </div>
+
+      <div id="board">
+        <section id="week-panel"></section>
+        <main id="day-panel"></main>
+        <aside id="assistant"></aside>
+      </div>
+    </div>
+  </div>
+  <div id="overlay-root"></div>
+  <div id="toast-root"></div>
+  <script src="bundle.js"></script>
+</body>
+</html>

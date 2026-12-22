@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256"
+     role="img" aria-label="Pathline app icon">
+  <!-- App icon tile: mark knocked out of a mint rounded square. -->
+  <defs>
+    <linearGradient id="mint" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4BE7B8"/>
+      <stop offset="1" stop-color="#2FD39C"/>
+    </linearGradient>
+    <mask id="knock">
+      <rect width="100" height="100" rx="24" fill="#fff"/>
+      <g transform="translate(15,15) scale(0.70)" fill="#000">
+        <circle cx="10" cy="50" r="7.5"/>
+        <rect x="21" y="44.5" width="32" height="11" rx="5.5"/>
+        <path d="M50 22 L88 50 L50 78 Z" stroke="#000" stroke-width="12" stroke-linejoin="round"/>
+      </g>
+    </mask>
+  </defs>
+  <rect width="100" height="100" rx="24" fill="url(#mint)" mask="url(#knock)"/>
+</svg>
