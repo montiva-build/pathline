@@ -1,0 +1,18 @@
+<!-- Pathline icon. 48x48 grid, transparent background, one light from top-left. -->
+<svg role="img" aria-label="إضافة قناة" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="tli4" x1="0" y1="0" x2="0" y2="1">
+ <stop offset="0" stop-color="#fff" stop-opacity="0.5"/><stop offset="0.55" stop-color="#fff" stop-opacity="0"/>
+</linearGradient>
+<linearGradient id="aoi4" x1="0" y1="0" x2="0" y2="1">
+ <stop offset="0.45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.38"/>
+</linearGradient>
+<filter id="bli4" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4"/></filter>
+<filter id="shi4" x="-70%" y="-70%" width="240%" height="240%"><feGaussianBlur stdDeviation="1.7"/></filter>
+<mask id="mki4"><g><rect x="4" y="8" width="27" height="23" rx="6" fill="#fff"/><rect x="8" y="12" width="19" height="11" rx="3" fill="#fff"/><circle cx="35" cy="33" r="11" fill="#fff"/><rect x="29.8" y="31.4" width="10.4" height="3.2" rx="1.6" fill="#fff"/><rect x="33.4" y="27.8" width="3.2" height="10.4" rx="1.6" fill="#fff"/></g></mask>
+<linearGradient id="gi4_b0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B9B4AB"/><stop offset="1" stop-color="#7D786F"/></linearGradient><linearGradient id="gi4_b1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ABA79F"/><stop offset="1" stop-color="#6E6A61"/></linearGradient><linearGradient id="gi4_b2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#65DEB6"/><stop offset="1" stop-color="#25A47A"/></linearGradient><linearGradient id="gi4_b3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#C7C7C7"/></linearGradient><linearGradient id="gi4_b4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#C7C7C7"/></linearGradient>
+</defs>
+<ellipse cx="24" cy="45.6" rx="15" ry="2.8" fill="#000" opacity="0.3" filter="url(#shi4)"/>
+<g opacity="1.0"><rect x="4" y="8" width="27" height="23" rx="6" fill="url(#gi4_b0)"/><rect x="8" y="12" width="19" height="11" rx="3" fill="url(#gi4_b1)"/><circle cx="35" cy="33" r="11" fill="url(#gi4_b2)"/><rect x="29.8" y="31.4" width="10.4" height="3.2" rx="1.6" fill="url(#gi4_b3)"/><rect x="33.4" y="27.8" width="3.2" height="10.4" rx="1.6" fill="url(#gi4_b4)"/></g>
+<g mask="url(#mki4)"><rect width="48" height="48" fill="url(#tli4)"/><rect width="48" height="48" fill="url(#aoi4)"/><ellipse cx="15" cy="11.5" rx="13" ry="7.5" fill="#fff" opacity="0.7" filter="url(#bli4)"/><g fill="none" stroke="#fff" stroke-width="1.4" opacity="0.38"><rect x="4" y="8" width="27" height="23" rx="6" fill="none"/><rect x="8" y="12" width="19" height="11" rx="3" fill="none"/><circle cx="35" cy="33" r="11" fill="none"/><rect x="29.8" y="31.4" width="10.4" height="3.2" rx="1.6" fill="none"/><rect x="33.4" y="27.8" width="3.2" height="10.4" rx="1.6" fill="none"/></g></g>
+</svg>

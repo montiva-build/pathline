@@ -1,0 +1,35 @@
+<!-- Pathline app icon, material ب (enamel). 100x100 grid, glyph knocked out. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Pathline">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5BE9C0"/>
+      <stop offset="0.55" stop-color="#2FD39C"/>
+      <stop offset="1" stop-color="#1FA87B"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.42"/>
+      <stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.06"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7"/></filter>
+    <mask id="knock">
+      <rect width="100" height="100" rx="24" fill="#fff"/>
+      <g transform="translate(15,15) scale(0.70)" fill="#000">
+        <circle cx="10" cy="50" r="7.5"/>
+        <rect x="21" y="44.5" width="32" height="11" rx="5.5"/>
+        <path d="M50 22 L88 50 L50 78 Z" stroke="#000" stroke-width="12" stroke-linejoin="round"/>
+      </g>
+    </mask>
+    <clipPath id="tileclip"><rect width="100" height="100" rx="24"/></clipPath>
+  </defs>
+  <rect x="4" y="8" width="92" height="92" rx="24" fill="#000" opacity="0.28" filter="url(#soft)"/>
+  <g mask="url(#knock)">
+    <rect width="100" height="100" rx="24" fill="url(#tile)"/>
+  </g>
+  <g clip-path="url(#tileclip)" mask="url(#knock)">
+    <ellipse cx="34" cy="18" rx="46" ry="26" fill="url(#gloss)" filter="url(#soft)"/>
+  </g>
+  <g clip-path="url(#tileclip)">
+    <rect x="1.2" y="1.2" width="97.6" height="97.6" rx="23" fill="none" stroke="#fff" stroke-opacity="0.30" stroke-width="2.4"/>
+  </g>
+</svg>

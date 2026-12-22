@@ -1,0 +1,18 @@
+<!-- Pathline icon. 48x48 grid, transparent background, one light from top-left. -->
+<svg role="img" aria-label="تغيير" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="tli31" x1="0" y1="0" x2="0" y2="1">
+ <stop offset="0" stop-color="#fff" stop-opacity="0.5"/><stop offset="0.55" stop-color="#fff" stop-opacity="0"/>
+</linearGradient>
+<linearGradient id="aoi31" x1="0" y1="0" x2="0" y2="1">
+ <stop offset="0.45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.38"/>
+</linearGradient>
+<filter id="bli31" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4"/></filter>
+<filter id="shi31" x="-70%" y="-70%" width="240%" height="240%"><feGaussianBlur stdDeviation="1.7"/></filter>
+<mask id="mki31"><g><path d="M14 20a11 11 0 0 1 18.5-5.2" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><polygon points="34.5,7.6 35.6,15.8 27.6,16.6" fill="#fff"/><path d="M34 28a11 11 0 0 1-18.5 5.2" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><polygon points="13.5,40.4 12.4,32.2 20.4,31.4" fill="#fff"/></g></mask>
+<linearGradient id="gi31_b0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B9B4AB"/><stop offset="1" stop-color="#7D786F"/></linearGradient><linearGradient id="gi31_b1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B9B4AB"/><stop offset="1" stop-color="#7D786F"/></linearGradient><linearGradient id="gi31_b2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B9B4AB"/><stop offset="1" stop-color="#7D786F"/></linearGradient><linearGradient id="gi31_b3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B9B4AB"/><stop offset="1" stop-color="#7D786F"/></linearGradient>
+</defs>
+<ellipse cx="24" cy="45.6" rx="15" ry="2.8" fill="#000" opacity="0.3" filter="url(#shi31)"/>
+<g opacity="1.0"><path d="M14 20a11 11 0 0 1 18.5-5.2" fill="none" stroke="url(#gi31_b0)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><polygon points="34.5,7.6 35.6,15.8 27.6,16.6" fill="url(#gi31_b1)"/><path d="M34 28a11 11 0 0 1-18.5 5.2" fill="none" stroke="url(#gi31_b2)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><polygon points="13.5,40.4 12.4,32.2 20.4,31.4" fill="url(#gi31_b3)"/></g>
+<g mask="url(#mki31)"><rect width="48" height="48" fill="url(#tli31)"/><rect width="48" height="48" fill="url(#aoi31)"/><ellipse cx="15" cy="11.5" rx="13" ry="7.5" fill="#fff" opacity="0.7" filter="url(#bli31)"/><g fill="none" stroke="#fff" stroke-width="1.4" opacity="0.38"><path d="M14 20a11 11 0 0 1 18.5-5.2" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><polygon points="34.5,7.6 35.6,15.8 27.6,16.6" fill="none"/><path d="M34 28a11 11 0 0 1-18.5 5.2" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><polygon points="13.5,40.4 12.4,32.2 20.4,31.4" fill="none"/></g></g>
+</svg>

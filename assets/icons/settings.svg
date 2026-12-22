@@ -1,0 +1,18 @@
+<!-- Pathline icon. 48x48 grid, transparent background, one light from top-left. -->
+<svg role="img" aria-label="الإعدادات" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="tli18" x1="0" y1="0" x2="0" y2="1">
+ <stop offset="0" stop-color="#fff" stop-opacity="0.5"/><stop offset="0.55" stop-color="#fff" stop-opacity="0"/>
+</linearGradient>
+<linearGradient id="aoi18" x1="0" y1="0" x2="0" y2="1">
+ <stop offset="0.45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.38"/>
+</linearGradient>
+<filter id="bli18" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4"/></filter>
+<filter id="shi18" x="-70%" y="-70%" width="240%" height="240%"><feGaussianBlur stdDeviation="1.7"/></filter>
+<mask id="mki18"><g><polygon points="44.81,21.20 44.81,26.80 39.07,27.62 37.22,32.10 40.69,36.74 36.74,40.69 32.10,37.22 27.62,39.07 26.80,44.81 21.20,44.81 20.38,39.07 15.90,37.22 11.26,40.69 7.31,36.74 10.78,32.10 8.93,27.62 3.19,26.80 3.19,21.20 8.93,20.38 10.78,15.90 7.31,11.26 11.26,7.31 15.90,10.78 20.38,8.93 21.20,3.19 26.80,3.19 27.62,8.93 32.10,10.78 36.74,7.31 40.69,11.26 37.22,15.90 39.07,20.38" fill="#fff"/><circle cx="24" cy="24" r="8.5" fill="#fff"/><circle cx="24" cy="24" r="4.6" fill="#fff"/></g></mask>
+<linearGradient id="gi18_b0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B9B4AB"/><stop offset="1" stop-color="#7D786F"/></linearGradient><linearGradient id="gi18_b1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B1AEA5"/><stop offset="1" stop-color="#757168"/></linearGradient><linearGradient id="gi18_b2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5C5B5A"/><stop offset="1" stop-color="#1B1A19"/></linearGradient>
+</defs>
+<ellipse cx="24" cy="45.6" rx="15" ry="2.8" fill="#000" opacity="0.3" filter="url(#shi18)"/>
+<g opacity="1.0"><polygon points="44.81,21.20 44.81,26.80 39.07,27.62 37.22,32.10 40.69,36.74 36.74,40.69 32.10,37.22 27.62,39.07 26.80,44.81 21.20,44.81 20.38,39.07 15.90,37.22 11.26,40.69 7.31,36.74 10.78,32.10 8.93,27.62 3.19,26.80 3.19,21.20 8.93,20.38 10.78,15.90 7.31,11.26 11.26,7.31 15.90,10.78 20.38,8.93 21.20,3.19 26.80,3.19 27.62,8.93 32.10,10.78 36.74,7.31 40.69,11.26 37.22,15.90 39.07,20.38" fill="url(#gi18_b0)"/><circle cx="24" cy="24" r="8.5" fill="url(#gi18_b1)"/><circle cx="24" cy="24" r="4.6" fill="url(#gi18_b2)"/></g>
+<g mask="url(#mki18)"><rect width="48" height="48" fill="url(#tli18)"/><rect width="48" height="48" fill="url(#aoi18)"/><ellipse cx="15" cy="11.5" rx="13" ry="7.5" fill="#fff" opacity="0.7" filter="url(#bli18)"/><g fill="none" stroke="#fff" stroke-width="1.4" opacity="0.38"><polygon points="44.81,21.20 44.81,26.80 39.07,27.62 37.22,32.10 40.69,36.74 36.74,40.69 32.10,37.22 27.62,39.07 26.80,44.81 21.20,44.81 20.38,39.07 15.90,37.22 11.26,40.69 7.31,36.74 10.78,32.10 8.93,27.62 3.19,26.80 3.19,21.20 8.93,20.38 10.78,15.90 7.31,11.26 11.26,7.31 15.90,10.78 20.38,8.93 21.20,3.19 26.80,3.19 27.62,8.93 32.10,10.78 36.74,7.31 40.69,11.26 37.22,15.90 39.07,20.38" fill="none"/><circle cx="24" cy="24" r="8.5" fill="none"/><circle cx="24" cy="24" r="4.6" fill="none"/></g></g>
+</svg>

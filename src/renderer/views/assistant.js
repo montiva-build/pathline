@@ -1,6 +1,6 @@
 import { S, ctx, esc, errText, daysFor, aiContext, saveDay, api } from '../app.js';
 import Week from '../../shared/week.js';
-import { I } from '../icons.js';
+import { I, ic } from '../icons.js';
 import { openSettings, toast } from './modals.js';
 
 export function resetAssistant() { S.chat = []; renderAssistant(); }
@@ -28,9 +28,9 @@ export function renderAssistant() {
   const pname = providerName();
   const busy = !!S.busy.chat;
   const quick = connected
-    ? ['<button class="qbtn" data-act="ai-quick" data-kind="topic">فكرة ليوم فاضي</button>',
-       '<button class="qbtn" data-act="ai-quick" data-kind="week">اقترح جدول الأسبوع</button>',
-       '<button class="qbtn" data-act="ai-quick" data-kind="times">اقترح مواعيد النشر</button>'].join('')
+    ? ['<button class="qbtn" data-act="ai-quick" data-kind="topic">' + ic('another-idea', 'xs') + 'فكرة ليوم فاضي</button>',
+       '<button class="qbtn" data-act="ai-quick" data-kind="week">' + ic('ai-distribute', 'xs') + 'اقترح جدول الأسبوع</button>',
+       '<button class="qbtn" data-act="ai-quick" data-kind="times">' + ic('publish-time', 'xs') + 'اقترح مواعيد النشر</button>'].join('')
     : '<button class="qbtn" data-act="connect-ai">اربط مفتاح ' + pname + '</button>';
 
   const log = S.chat.length
@@ -38,10 +38,10 @@ export function renderAssistant() {
     : '<div class="msg bot" style="border-style:dashed;color:var(--muted)">اسألني عن أي حاجة في الخطة: فكرة ليوم فاضي، ترتيب الأسبوع، أو مواعيد النشر المناسبة.</div>';
 
   wrap.innerHTML = '<div class="panel asst">' +
-    '<div class="asst-head"><div class="asst-avatar">' + I.spark + '</div>' +
+    '<div class="asst-head"><div class="asst-avatar">' + ic('assistant', 'sm') + '</div>' +
       '<div><div class="asst-name">المساعد</div>' +
       '<div class="asst-status' + (connected ? '' : ' off') + '"><span class="dot"></span>' + (connected ? pname + ' متصل' : 'مش متصل') + '</div></div>' +
-      '<button class="link" data-act="connect-ai">' + (connected ? 'تغيير' : 'اربط') + '</button></div>' +
+      '<button class="link" data-act="connect-ai">' + (connected ? ic('swap', 'xs') + 'تغيير' : 'اربط') + '</button></div>' +
     (connected ? '<div class="asst-note">مفتاح محفوظ على جهازك · الطلبات بتروح لـ ' + esc(pname) + ' مباشرة</div>' : '<div class="asst-note">من غير مفتاح، التخطيط والتعديل شغالين عادي — بس اقتراحات الذكاء الاصطناعي متوقفة.</div>') +
     '<div class="asst-log">' + log + (busy ? '<div class="msg bot"><span class="typing"><i></i><i></i><i></i></span></div>' : '') + '</div>' +
     '<div class="asst-quick">' + quick + '</div>' +

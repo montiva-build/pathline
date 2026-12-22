@@ -1,0 +1,18 @@
+<!-- Pathline icon. 48x48 grid, transparent background, one light from top-left. -->
+<svg role="img" aria-label="الأسبوع التالي" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="tli22" x1="0" y1="0" x2="0" y2="1">
+ <stop offset="0" stop-color="#fff" stop-opacity="0.5"/><stop offset="0.55" stop-color="#fff" stop-opacity="0"/>
+</linearGradient>
+<linearGradient id="aoi22" x1="0" y1="0" x2="0" y2="1">
+ <stop offset="0.45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.38"/>
+</linearGradient>
+<filter id="bli22" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4"/></filter>
+<filter id="shi22" x="-70%" y="-70%" width="240%" height="240%"><feGaussianBlur stdDeviation="1.7"/></filter>
+<mask id="mki22"><g><path d="M30 12L19 24l11 12" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g></mask>
+<linearGradient id="gi22_b0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B9B4AB"/><stop offset="1" stop-color="#7D786F"/></linearGradient>
+</defs>
+<ellipse cx="24" cy="45.6" rx="15" ry="2.8" fill="#000" opacity="0.3" filter="url(#shi22)"/>
+<g opacity="1.0"><path d="M30 12L19 24l11 12" fill="none" stroke="url(#gi22_b0)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g mask="url(#mki22)"><rect width="48" height="48" fill="url(#tli22)"/><rect width="48" height="48" fill="url(#aoi22)"/><ellipse cx="15" cy="11.5" rx="13" ry="7.5" fill="#fff" opacity="0.7" filter="url(#bli22)"/><g fill="none" stroke="#fff" stroke-width="1.4" opacity="0.38"><path d="M30 12L19 24l11 12" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+</svg>

@@ -1,0 +1,18 @@
+<!-- Pathline icon. 48x48 grid, transparent background, one light from top-left. -->
+<svg role="img" aria-label="إضافة منصة" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="tli5" x1="0" y1="0" x2="0" y2="1">
+ <stop offset="0" stop-color="#fff" stop-opacity="0.5"/><stop offset="0.55" stop-color="#fff" stop-opacity="0"/>
+</linearGradient>
+<linearGradient id="aoi5" x1="0" y1="0" x2="0" y2="1">
+ <stop offset="0.45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.38"/>
+</linearGradient>
+<filter id="bli5" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4"/></filter>
+<filter id="shi5" x="-70%" y="-70%" width="240%" height="240%"><feGaussianBlur stdDeviation="1.7"/></filter>
+<mask id="mki5"><g><rect x="19" y="5" width="10" height="38" rx="5" fill="#fff"/><rect x="5" y="19" width="38" height="10" rx="5" fill="#fff"/></g></mask>
+<linearGradient id="gi5_b0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#65DEB6"/><stop offset="1" stop-color="#25A47A"/></linearGradient><linearGradient id="gi5_b1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#65DEB6"/><stop offset="1" stop-color="#25A47A"/></linearGradient>
+</defs>
+<ellipse cx="24" cy="45.6" rx="15" ry="2.8" fill="#000" opacity="0.3" filter="url(#shi5)"/>
+<g opacity="1.0"><rect x="19" y="5" width="10" height="38" rx="5" fill="url(#gi5_b0)"/><rect x="5" y="19" width="38" height="10" rx="5" fill="url(#gi5_b1)"/></g>
+<g mask="url(#mki5)"><rect width="48" height="48" fill="url(#tli5)"/><rect width="48" height="48" fill="url(#aoi5)"/><ellipse cx="15" cy="11.5" rx="13" ry="7.5" fill="#fff" opacity="0.7" filter="url(#bli5)"/><g fill="none" stroke="#fff" stroke-width="1.4" opacity="0.38"><rect x="19" y="5" width="10" height="38" rx="5" fill="none"/><rect x="5" y="19" width="38" height="10" rx="5" fill="none"/></g></g>
+</svg>

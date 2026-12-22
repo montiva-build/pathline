@@ -1,5 +1,5 @@
 import { S, esc, errText, refresh, api, applyTheme } from '../app.js';
-import { I } from '../icons.js';
+import { I, ic } from '../icons.js';
 
 function mount(html, sticky) {
   const wrap = document.createElement('div');
@@ -38,7 +38,7 @@ function aiTab() {
   const row = (p) => '<div class="setting-row"><div class="txt"><b>' + esc(p.name) + (ai.provider === p.id ? ' <span class="badge" style="margin-inline-start:6px">المستخدم</span>' : '') + '</b>' +
     '<span>' + (p.hasKey ? 'مفتاح محفوظ ' + esc(p.keyMask || '') + (p.model ? ' · ' + esc(p.model) : '') : 'مفيش مفتاح') + (p.baseUrl ? '<br>' + esc(p.baseUrl) : '') + '</span></div>' +
     (ai.provider !== p.id ? '<button class="mini-btn plain" data-use="' + esc(p.id) + '">استخدمه</button>' : '') +
-    (p.id !== 'gemini' ? '<button class="icon-mini danger" data-rm="' + esc(p.id) + '">' + I.trash + '</button>' : '') + '</div>';
+    (p.id !== 'gemini' ? '<button class="icon-mini danger" data-rm="' + esc(p.id) + '">' + ic('delete', 'xs') + '</button>' : '') + '</div>';
 
   return '<div class="modal-body">' +
     '<div class="field"><label>المزود الحالي</label><div class="badge' + (ai.connected ? ' wine' : ' off') + '">' + (ai.connected ? esc(ai.active.name) + ' متصل' : 'مفيش مزود متصل') + '</div></div>' +
@@ -103,7 +103,7 @@ export function openSettings(tab) {
   const draw = () => {
     const body = current === 'ai' ? aiTab() : current === 'access' ? accessTab() : current === 'data' ? dataTab() : generalTab();
     el.innerHTML = '<div class="modal wide">' +
-      '<div class="modal-head"><h2>الإعدادات</h2><button class="x" data-close>' + I.x + '</button></div>' +
+      '<div class="modal-head">' + ic('settings', 'sm') + '<h2>الإعدادات</h2><button class="x" data-close>' + ic('close', 'xs') + '</button></div>' +
       '<div class="tabs-line">' + tabs.map(([k, l]) => '<button data-tab="' + k + '" class="' + (k === current ? 'active' : '') + '">' + l + '</button>').join('') + '</div>' +
       body +
       '<div class="modal-foot"><div class="spacer"></div><button class="btn ghost" data-close>إغلاق</button></div></div>';
@@ -212,7 +212,7 @@ export function openSettings(tab) {
 export function openFirstRun() {
   const el = mount('', true);
   el.innerHTML = '<div class="fr-card">' +
-    '<div class="fr-head"><div class="fr-ico">' + I.spark + '</div>' +
+    '<div class="fr-head"><div class="fr-ico">' + ic('assistant', 'lg') + '</div>' +
       '<div><h2>اربط مفتاح Gemini</h2><p>المساعد بيشتغل على Gemini بمفتاحك انت. المفتاح بيتخزن على جهازك بس — مفيش سيرفر بيعدّي عليه.</p></div></div>' +
     '<div class="fr-body">' +
       '<div class="field"><label for="fr-key">مفتاح API</label><div class="key-input">' +

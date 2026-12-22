@@ -1,12 +1,12 @@
 import { S, ctx, daysFor, esc, selectDay, saveDay } from '../app.js';
 import Week from '../../shared/week.js';
-import { I } from '../icons.js';
+import { I, ic, platformIcon, typeIcon, montageIcon } from '../icons.js';
 
 const MONTAGE_LABEL = { none: 'لم يبدأ', progress: 'قيد المونتاج', done: 'تم المونتاج' };
 
 function pillFor(day) {
-  if (!day || !day.topic) return '<span class="pill empty">فاضي</span>';
-  return '<span class="pill ' + day.montage + '">' + MONTAGE_LABEL[day.montage] + '</span>';
+  if (!day || !day.topic) return '<span class="pill empty">' + ic('another-idea', 'xs') + 'فاضي</span>';
+  return '<span class="pill ' + day.montage + '">' + ic(montageIcon(day.montage), 'xs') + MONTAGE_LABEL[day.montage] + '</span>';
 }
 
 export function renderWeek() {
@@ -14,7 +14,7 @@ export function renderWeek() {
   const c = ctx();
   if (!c.channel) {
     wrap.innerHTML = '<div class="panel"><div class="panel-head"><h2>خطة الأسبوع</h2></div>' +
-      '<div class="empty-state"><div class="empty-ico">' + I.calendar + '</div><div class="big">مفيش قناة بعد</div><p>أضف قناة للمنصة دي واختار لوجو، وبعدها الخطة الأسبوعية بتاعتها هتظهر هنا.</p></div></div>';
+      '<div class="empty-state"><div class="empty-ico">' + ic(platformIcon(c.platform), 'lg') + '</div><div class="big">مفيش قناة بعد</div><p>أضف قناة للمنصة دي واختار لوجو، وبعدها الخطة الأسبوعية بتاعتها هتظهر هنا.</p></div></div>';
     return;
   }
   const days = daysFor(c.channel, c.type, S.weekKey);
@@ -29,23 +29,23 @@ export function renderWeek() {
         '<span class="wrow-top"><span class="wday">' + esc(sd.name) + ' ' + sd.date + '</span></span>' +
         '<span class="wtitle' + (d && d.topic ? '' : ' empty') + '">' + (d && d.topic ? esc(d.topic) : 'لسه فاضي — محتاج موضوع') + '</span>' +
         (d && d.topic ? '<span class="wmeta">' + esc((c.type && c.type.name) || '') + (d.duration ? ' · ' + esc(d.duration) : '') + '</span>' : '<span class="wmeta">' + esc((c.type && c.type.name) || '') + '</span>') +
-        '<span class="wrow-side"><span class="wtime">' + I.clock + (d ? esc(Week.formatTime(d.time)) : '—') + '</span>' + pillFor(d) + '</span></button>';
+        '<span class="wrow-side"><span class="wtime">' + ic('publish-time', 'xs') + (d ? esc(Week.formatTime(d.time)) : '—') + '</span>' + pillFor(d) + '</span></button>';
     }).join('') + '</div></div>';
 }
 
 function stepBtn(day, key, label, index) {
   const on = !!(day.steps && day.steps[key]);
   return '<button class="step' + (on ? ' on' : '') + '" data-act="toggle-step" data-step="' + key + '" data-num="' + index + '">' +
-    '<span class="tick">' + I.check + '</span>' + label + '</button>';
+    '<span class="tick">' + I.tick + '</span>' + label + '</button>';
 }
 
 export function renderDay() {
   const wrap = document.getElementById('day-panel');
   const c = ctx();
   if (!c.channel) {
-    wrap.innerHTML = '<div class="panel"><div class="empty-state"><div class="empty-ico">' + I.plus + '</div>' +
+    wrap.innerHTML = '<div class="panel"><div class="empty-state"><div class="empty-ico">' + ic('add-channel', 'lg') + '</div>' +
       '<div class="big">ابدأ بقناة</div><p>كل قناة ليها خطة أسبوعية مستقلة. أضف اسم القناة والوجو بتاعها، وبعدها نقدر نظبط الأسبوع.</p>' +
-      '<button class="btn primary" data-act="add-channel">' + I.plus + ' أضف قناة</button></div></div>';
+      '<button class="btn primary" data-act="add-channel">' + ic('add-channel', 'sm') + ' أضف قناة</button></div></div>';
     return;
   }
   const days = daysFor(c.channel, c.type, S.weekKey);
@@ -59,10 +59,10 @@ export function renderDay() {
     wrap.innerHTML = '<div class="panel day-card">' +
       '<div class="day-head"><div style="flex:1"><div class="day-crumb">' + crumb + '</div>' + dateLine + '</div></div>' +
       '<div class="day-body"><div class="empty-state">' +
-      '<div class="empty-ico">' + I.spark + '</div><div class="big">اليوم ده محتاج موضوع</div>' +
+      '<div class="empty-ico">' + ic('assistant', 'lg') + '</div><div class="big">اليوم ده محتاج موضوع</div>' +
       '<p>اكتب موضوع بنفسك، أو اسأل المساعد يقترح فكرة مناسبة للقناة والنوع ده.</p>' +
-      '<div style="display:flex;gap:8px"><button class="btn primary" data-act="add-day" data-num="' + i + '">' + I.plus + ' أضف موضوع</button>' +
-      '<button class="btn ghost" data-act="ask-ai-topic" data-num="' + i + '">' + I.spark + ' اقترح بالمساعد</button></div>' +
+      '<div style="display:flex;gap:8px"><button class="btn primary" data-act="add-day" data-num="' + i + '">' + ic('add-channel', 'sm') + ' أضف موضوع</button>' +
+      '<button class="btn ghost" data-act="ask-ai-topic" data-num="' + i + '">' + ic('assistant', 'sm') + ' اقترح بالمساعد</button></div>' +
       '</div></div></div>';
     return;
   }
@@ -70,7 +70,7 @@ export function renderDay() {
   const montageClass = d.montage === 'done' ? 'mint' : d.montage === 'progress' ? 'amber' : 'small';
   wrap.innerHTML = '<div class="panel day-card">' +
     '<div class="day-head"><div style="flex:1"><div class="day-crumb">' + crumb + '</div>' + dateLine + '</div>' +
-    '<button class="icon-btn" data-act="edit-day" data-num="' + i + '" title="تعديل">' + I.edit + '</button></div>' +
+    '<button class="icon-btn" data-act="edit-day" data-num="' + i + '" title="تعديل">' + ic('edit', 'sm') + '</button></div>' +
     '<div class="day-body">' +
       '<div class="day-hero">' +
         '<div class="poster"><div class="play">' + I.play + '</div>' + (d.format ? '<span class="fmt">' + esc(d.format) + '</span>' : '') + '</div>' +
@@ -92,10 +92,10 @@ export function renderDay() {
       (d.materials && d.materials.length ? '<div class="section"><h3>الخامات المفتاحية</h3><div class="materials">' + d.materials.map((m) => '<span class="mat">' + esc(m) + '</span>').join('') + '</div></div>' : '') +
     '</div>' +
     '<div class="day-actions">' +
-      (d.montage !== 'done' ? '<button class="btn primary" data-act="set-montage" data-state="done" data-num="' + i + '">' + I.check + ' اعتمد المونتاج</button>' : '<button class="btn" data-act="set-montage" data-state="progress" data-num="' + i + '">رجّع لقيد المونتاج</button>') +
-      '<button class="btn ghost" data-act="edit-day" data-num="' + i + '">' + I.edit + ' عدل الموضوع</button>' +
-      '<button class="btn ghost" data-act="move-day" data-num="' + i + '">' + I.arrow + ' تأجيل ليوم</button>' +
-      '<button class="btn ghost danger" data-act="del-day" data-num="' + i + '">' + I.trash + '</button>' +
+      (d.montage !== 'done' ? '<button class="btn primary" data-act="set-montage" data-state="done" data-num="' + i + '">' + ic('check', 'sm') + ' اعتمد المونتاج</button>' : '<button class="btn" data-act="set-montage" data-state="progress" data-num="' + i + '">رجّع لقيد المونتاج</button>') +
+      '<button class="btn ghost" data-act="edit-day" data-num="' + i + '">' + ic('edit', 'sm') + ' عدل الموضوع</button>' +
+      '<button class="btn ghost" data-act="move-day" data-num="' + i + '">' + ic('postpone', 'sm') + ' تأجيل ليوم</button>' +
+      '<button class="btn ghost danger" data-act="del-day" data-num="' + i + '" title="حذف">' + ic('delete', 'sm') + '</button>' +
       '<span class="hint">' + (d.montage === 'done' ? 'جاهز للنشر' : 'الخطوة الجاية: خلّص المونتاج') + '</span>' +
     '</div></div>';
 }

@@ -1,6 +1,6 @@
 import { S, ctx, esc, errText, refresh, api, daysFor } from '../app.js';
 import Week from '../../shared/week.js';
-import { I } from '../icons.js';
+import { I, ic } from '../icons.js';
 
 export { openSettings, openFirstRun } from './settings.js';
 
@@ -40,17 +40,17 @@ export function openChannelDialog(channel) {
   const platform = ctx().platform;
   let picked = null;
   const el = mount('<div class="modal" style="width:min(460px,100%)">' +
-    '<div class="modal-head"><h2>' + (isEdit ? 'تعديل القناة' : 'أضف قناة') + '</h2><button class="x" data-close>' + I.x + '</button></div>' +
+    '<div class="modal-head"><h2>' + (isEdit ? 'تعديل القناة' : 'أضف قناة') + '</h2><button class="x" data-close>' + ic('close', 'xs') + '</button></div>' +
     '<div class="modal-body">' +
       '<div class="field"><label>المنصة</label><div class="badge">' + esc(platform.name) + '</div></div>' +
       '<div class="field"><label for="ch-name">اسم القناة</label><input class="input" id="ch-name" placeholder="مثال: طريق الإسلام" value="' + esc(isEdit ? channel.name : '') + '"></div>' +
       '<div class="field"><label>لوجو القناة</label><div class="logo-pick">' +
         '<div class="logo-preview" id="ch-logo">' + (isEdit && channel.logo ? '<img src="plogo://local/' + esc(channel.logo) + '" alt="">' : I.image) + '</div>' +
-        '<button class="btn" id="ch-pick">' + I.image + ' اختار صورة</button>' +
+        '<button class="btn" id="ch-pick">' + ic('add-channel', 'sm') + ' اختار صورة</button>' +
         '<button class="btn ghost" id="ch-clear">شيل</button>' +
       '</div><span class="help">صورة من جهازك (PNG أو JPG). هتتقص مربع وتتحفظ محليًا جوه التطبيق.</span></div>' +
     '</div>' +
-    '<div class="modal-foot">' + (isEdit ? '<button class="btn danger" id="ch-del">' + I.trash + ' حذف</button>' : '') +
+    '<div class="modal-foot">' + (isEdit ? '<button class="btn danger" id="ch-del">' + ic('delete', 'xs') + ' حذف</button>' : '') +
     '<div class="spacer"></div><button class="btn ghost" data-close>إلغاء</button><button class="btn primary" id="ch-save">' + (isEdit ? 'احفظ' : 'أضف القناة') + '</button></div></div>');
 
   el.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => el.remove()));
@@ -98,7 +98,7 @@ export function openDayEditor(index, isNew, mode) {
   const day = daysFor(c.channel, c.type, S.weekKey)[index];
   if (mode === 'move') {
     const el = mount('<div class="modal" style="width:min(420px,100%)">' +
-      '<div class="modal-head"><h2>تأجيل ليوم تاني</h2><button class="x" data-close>' + I.x + '</button></div>' +
+      '<div class="modal-head"><h2>تأجيل ليوم تاني</h2><button class="x" data-close>' + ic('close', 'xs') + '</button></div>' +
       '<div class="modal-body"><div class="type-list">' +
       Week.shortDay(S.weekKey, 0) && [0, 1, 2, 3, 4, 5, 6].map((i) => {
         const sd = Week.shortDay(S.weekKey, i);
@@ -119,7 +119,7 @@ export function openDayEditor(index, isNew, mode) {
 
   const d = day || { topic: '', description: '', time: '20:30', duration: '', format: '', montage: 'none', progress: 0, materials: [], steps: {} };
   const el = mount('<div class="modal">' +
-    '<div class="modal-head"><h2>' + (isNew ? 'أضف موضوع' : 'تعديل الموضوع') + ' — ' + esc(Week.shortDay(S.weekKey, index).name) + '</h2><button class="x" data-close>' + I.x + '</button></div>' +
+    '<div class="modal-head"><h2>' + (isNew ? 'أضف موضوع' : 'تعديل الموضوع') + ' — ' + esc(Week.shortDay(S.weekKey, index).name) + '</h2><button class="x" data-close>' + ic('close', 'xs') + '</button></div>' +
     '<div class="modal-body">' +
       '<div class="field"><label for="d-topic">الموضوع</label><input class="input" id="d-topic" value="' + esc(d.topic) + '" placeholder="عنوان المنشور"></div>' +
       '<div class="field"><label for="d-desc">الوصف المختصر</label><textarea class="textarea" id="d-desc" placeholder="سطرين عن الفكرة">' + esc(d.description) + '</textarea></div>' +
@@ -138,7 +138,7 @@ export function openDayEditor(index, isNew, mode) {
           '<button type="button" class="step' + (d.steps && d.steps[k] ? ' on' : '') + '" data-k="' + k + '"><span class="tick">' + I.check + '</span>' + l + '</button>').join('') +
       '</div></div>' +
     '</div>' +
-    '<div class="modal-foot">' + (!isNew ? '<button class="btn danger" id="d-del">' + I.trash + ' حذف اليوم</button>' : '') +
+    '<div class="modal-foot">' + (!isNew ? '<button class="btn danger" id="d-del">' + ic('delete', 'xs') + ' حذف اليوم</button>' : '') +
       '<div class="spacer"></div><button class="btn ghost" data-close>إلغاء</button><button class="btn primary" id="d-save">احفظ</button></div></div>');
 
   let montage = d.montage;
@@ -187,12 +187,12 @@ export function openTypesManager(platformId) {
   const platform = (platformId && S.data.platforms.find((p) => p.id === platformId)) || c.platform;
   const render = (types) => {
     const body = types.map((t, i) => '<div class="type-row"><input class="input" value="' + esc(t.name) + '" data-i="' + i + '">' +
-      '<button class="icon-mini danger" data-del="' + i + '">' + I.trash + '</button></div>').join('');
-    return body + '<button class="ghost-btn" id="ty-add">' + I.plus + ' أضف نوع</button>';
+      '<button class="icon-mini danger" data-del="' + i + '">' + ic('delete', 'xs') + '</button></div>').join('');
+    return body + '<button class="ghost-btn" id="ty-add">' + ic('add-platform', 'xs') + ' أضف نوع</button>';
   };
   let types = platform.types.map((t) => ({ id: t.id, name: t.name }));
   const el = mount('<div class="modal" style="width:min(480px,100%)">' +
-    '<div class="modal-head"><h2>أنواع المحتوى — ' + esc(platform.name) + '</h2><button class="x" data-close>' + I.x + '</button></div>' +
+    '<div class="modal-head"><h2>أنواع المحتوى — ' + esc(platform.name) + '</h2><button class="x" data-close>' + ic('close', 'xs') + '</button></div>' +
     '<div class="modal-body"><div class="type-list" id="ty-list">' + render(types) + '</div>' +
     '<span class="help">أي تعديل هنا بيغيّر التابات اللي تحت المنصة دي. حذف نوع بيشيل خططه.</span></div>' +
     '<div class="modal-foot"><div class="spacer"></div><button class="btn ghost" data-close>إلغاء</button><button class="btn primary" id="ty-save">احفظ</button></div></div>');
@@ -222,9 +222,9 @@ export function openTypesManager(platformId) {
 // ---------------- platforms manager ----------------
 export function openPlatformsManager() {
   const el = mount('<div class="modal" style="width:min(520px,100%)">' +
-    '<div class="modal-head"><h2>المنصات والأنواع</h2><button class="x" data-close>' + I.x + '</button></div>' +
+    '<div class="modal-head"><h2>المنصات والأنواع</h2><button class="x" data-close>' + ic('close', 'xs') + '</button></div>' +
     '<div class="modal-body"><div class="type-list" id="pl-list"></div>' +
-      '<div class="row" style="margin-top:6px"><input class="input" id="pl-new" placeholder="اسم منصة جديدة"><button class="btn" id="pl-add">' + I.plus + ' أضف</button></div>' +
+      '<div class="row" style="margin-top:6px"><input class="input" id="pl-new" placeholder="اسم منصة جديدة"><button class="btn" id="pl-add">' + ic('add-platform', 'xs') + ' أضف</button></div>' +
       '<span class="help">كل منصة ليها أنواع محتوى خاصة بها. حذف منصة بيحذف قنواتها وخططها.</span></div>' +
     '<div class="modal-foot"><div class="spacer"></div><button class="btn ghost" data-close>إغلاق</button></div></div>');
 
@@ -233,7 +233,7 @@ export function openPlatformsManager() {
       const chs = S.data.channels.filter((c) => c.platformId === p.id).length;
       return '<div class="type-row"><input class="input" value="' + esc(p.name) + '" data-pl="' + esc(p.id) + '">' +
         '<button class="mini-btn plain" data-types="' + esc(p.id) + '">الأنواع (' + p.types.length + ')</button>' +
-        '<button class="icon-mini danger" data-delpl="' + esc(p.id) + '" title="حذف">' + I.trash + '</button></div>' +
+        '<button class="icon-mini danger" data-delpl="' + esc(p.id) + '" title="حذف">' + ic('delete', 'xs') + '</button></div>' +
         '<span class="help" style="margin:-2px 0 6px">' + chs + ' قناة</span>';
     }).join('');
     wire();

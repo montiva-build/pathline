@@ -1,4 +1,4 @@
-import { I, MARK } from './icons.js';
+import { I, MARK, ic, platformIcon, typeIcon } from './icons.js';
 import Week from '../shared/week.js';
 import { renderWeek, renderDay } from './views/week.js';
 import { renderAssistant, resetAssistant } from './views/assistant.js';
@@ -66,7 +66,7 @@ function renderPlatformTabs() {
   wrap.innerHTML = d.platforms.map((p) => {
     const n = d.channels.filter((c) => c.platformId === p.id).length;
     return '<button class="ptab' + (p.id === d.settings.activePlatform ? ' active' : '') + '" data-act="platform" data-id="' + esc(p.id) + '">' +
-      '<span class="dot"></span>' + esc(p.name) + (n ? '<span class="pcount">' + n + '</span>' : '') + '</button>';
+      ic(platformIcon(p), 'sm') + '<span class="ptab-name">' + esc(p.name) + '</span>' + (n ? '<span class="pcount">' + n + '</span>' : '') + '</button>';
   }).join('');
 }
 
@@ -74,12 +74,12 @@ function renderToolbar() {
   const c = ctx();
   const chWrap = $('#channel-chips');
   chWrap.innerHTML = c.channels.map((ch) => {
-    const logo = ch.logo ? '<img class="logo" src="' + logoUrl(ch.logo) + '" alt="">' : '<span class="logo-ph">' + esc(ch.name.slice(0, 1)) + '</span>';
+    const logo = ch.logo ? '<img class="logo" src="' + logoUrl(ch.logo) + '" alt="">' : ic(platformIcon(c.platform), 'xs');
     return '<button class="chip' + (c.channel && ch.id === c.channel.id ? ' active' : '') + '" data-act="channel" data-id="' + esc(ch.id) + '">' + logo + '<span>' + esc(ch.name) + '</span></button>';
   }).join('') || '<span class="tb-label" style="color:var(--dim)">مفيش قنوات لسه</span>';
   const typeWrap = $('#type-chips');
   typeWrap.innerHTML = c.types.map((t) =>
-    '<button class="chip' + (c.type && t.id === c.type.id ? ' active' : '') + '" data-act="type" data-id="' + esc(t.id) + '">' + esc(t.name) + '</button>'
+    '<button class="chip' + (c.type && t.id === c.type.id ? ' active' : '') + '" data-act="type" data-id="' + esc(t.id) + '">' + ic(typeIcon(t), 'xs') + esc(t.name) + '</button>'
   ).join('');
   const sub = $('#brand-sub');
   if (sub) sub.textContent = c.channel ? (c.channel.name + ' · ' + (c.type ? c.type.name : '')) : 'خط أسبوعي لكل قناة';

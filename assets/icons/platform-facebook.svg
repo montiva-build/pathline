@@ -1,0 +1,18 @@
+<!-- Pathline icon. 48x48 grid, transparent background, one light from top-left. -->
+<svg role="img" aria-label="فيسبوك" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="tli1" x1="0" y1="0" x2="0" y2="1">
+ <stop offset="0" stop-color="#fff" stop-opacity="0.5"/><stop offset="0.55" stop-color="#fff" stop-opacity="0"/>
+</linearGradient>
+<linearGradient id="aoi1" x1="0" y1="0" x2="0" y2="1">
+ <stop offset="0.45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.38"/>
+</linearGradient>
+<filter id="bli1" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4"/></filter>
+<filter id="shi1" x="-70%" y="-70%" width="240%" height="240%"><feGaussianBlur stdDeviation="1.7"/></filter>
+<mask id="mki1"><g><circle cx="24" cy="24" r="20" fill="#fff"/><path d="M27.6 39V27.4h4.2l.7-4.9h-4.9v-3c0-1.4.4-2.4 2.5-2.4h2.6V12.7c-.5-.1-2.2-.2-4.1-.2-4 0-6.6 2.4-6.6 6.8v3.2h-4.3v4.9h4.3V39z" fill="#fff"/></g></mask>
+<linearGradient id="gi1_b0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#64A0FB"/><stop offset="1" stop-color="#2363C2"/></linearGradient><linearGradient id="gi1_b1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#C7C7C7"/></linearGradient>
+</defs>
+<ellipse cx="24" cy="45.6" rx="15" ry="2.8" fill="#000" opacity="0.3" filter="url(#shi1)"/>
+<g opacity="1.0"><circle cx="24" cy="24" r="20" fill="url(#gi1_b0)"/><path d="M27.6 39V27.4h4.2l.7-4.9h-4.9v-3c0-1.4.4-2.4 2.5-2.4h2.6V12.7c-.5-.1-2.2-.2-4.1-.2-4 0-6.6 2.4-6.6 6.8v3.2h-4.3v4.9h4.3V39z" fill="url(#gi1_b1)"/></g>
+<g mask="url(#mki1)"><rect width="48" height="48" fill="url(#tli1)"/><rect width="48" height="48" fill="url(#aoi1)"/><ellipse cx="15" cy="11.5" rx="13" ry="7.5" fill="#fff" opacity="0.7" filter="url(#bli1)"/><g fill="none" stroke="#fff" stroke-width="1.4" opacity="0.38"><circle cx="24" cy="24" r="20" fill="none"/><path d="M27.6 39V27.4h4.2l.7-4.9h-4.9v-3c0-1.4.4-2.4 2.5-2.4h2.6V12.7c-.5-.1-2.2-.2-4.1-.2-4 0-6.6 2.4-6.6 6.8v3.2h-4.3v4.9h4.3V39z" fill="none"/></g></g>
+</svg>

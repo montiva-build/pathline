@@ -1,0 +1,18 @@
+<!-- Pathline icon. 48x48 grid, transparent background, one light from top-left. -->
+<svg role="img" aria-label="تم المونتاج" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="tli16" x1="0" y1="0" x2="0" y2="1">
+ <stop offset="0" stop-color="#fff" stop-opacity="0.5"/><stop offset="0.55" stop-color="#fff" stop-opacity="0"/>
+</linearGradient>
+<linearGradient id="aoi16" x1="0" y1="0" x2="0" y2="1">
+ <stop offset="0.45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.38"/>
+</linearGradient>
+<filter id="bli16" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4"/></filter>
+<filter id="shi16" x="-70%" y="-70%" width="240%" height="240%"><feGaussianBlur stdDeviation="1.7"/></filter>
+<mask id="mki16"><g><polygon points="4,14.5 40,6 41.6,15 5.6,23.5" fill="#fff"/><polygon points="8.5,13.4 14,12.1 15.6,19.3 10.1,20.6" fill="#fff"/><polygon points="21,10.6 26.5,9.3 28.1,16.5 22.6,17.8" fill="#fff"/><polygon points="33.5,7.8 39,6.5 40.6,13.7 35.1,15" fill="#fff"/><rect x="5" y="19" width="38" height="24" rx="4" fill="#fff"/><path d="M16 30.5l6 6 11-12" fill="none" stroke="#fff" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/></g></mask>
+<linearGradient id="gi16_b0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#928F88"/><stop offset="1" stop-color="#545049"/></linearGradient><linearGradient id="gi16_b1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F3F2EC"/><stop offset="1" stop-color="#BAB9B3"/></linearGradient><linearGradient id="gi16_b2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F3F2EC"/><stop offset="1" stop-color="#BAB9B3"/></linearGradient><linearGradient id="gi16_b3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F3F2EC"/><stop offset="1" stop-color="#BAB9B3"/></linearGradient><linearGradient id="gi16_b4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B9B4AB"/><stop offset="1" stop-color="#7D786F"/></linearGradient><linearGradient id="gi16_b5" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#65DEB6"/><stop offset="1" stop-color="#25A47A"/></linearGradient>
+</defs>
+<ellipse cx="24" cy="45.6" rx="15" ry="2.8" fill="#000" opacity="0.3" filter="url(#shi16)"/>
+<g opacity="1.0"><polygon points="4,14.5 40,6 41.6,15 5.6,23.5" fill="url(#gi16_b0)"/><polygon points="8.5,13.4 14,12.1 15.6,19.3 10.1,20.6" fill="url(#gi16_b1)"/><polygon points="21,10.6 26.5,9.3 28.1,16.5 22.6,17.8" fill="url(#gi16_b2)"/><polygon points="33.5,7.8 39,6.5 40.6,13.7 35.1,15" fill="url(#gi16_b3)"/><rect x="5" y="19" width="38" height="24" rx="4" fill="url(#gi16_b4)"/><path d="M16 30.5l6 6 11-12" fill="none" stroke="url(#gi16_b5)" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g mask="url(#mki16)"><rect width="48" height="48" fill="url(#tli16)"/><rect width="48" height="48" fill="url(#aoi16)"/><ellipse cx="15" cy="11.5" rx="13" ry="7.5" fill="#fff" opacity="0.7" filter="url(#bli16)"/><g fill="none" stroke="#fff" stroke-width="1.4" opacity="0.38"><polygon points="4,14.5 40,6 41.6,15 5.6,23.5" fill="none"/><polygon points="8.5,13.4 14,12.1 15.6,19.3 10.1,20.6" fill="none"/><polygon points="21,10.6 26.5,9.3 28.1,16.5 22.6,17.8" fill="none"/><polygon points="33.5,7.8 39,6.5 40.6,13.7 35.1,15" fill="none"/><rect x="5" y="19" width="38" height="24" rx="4" fill="none"/><path d="M16 30.5l6 6 11-12" fill="none" stroke="#fff" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+</svg>
