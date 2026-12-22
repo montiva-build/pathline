@@ -1,4 +1,6 @@
 node_modules/
 dist/
 .keys.json
+.groq.txt
+.cohere.txt
 *.log

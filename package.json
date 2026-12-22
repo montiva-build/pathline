@@ -52,7 +52,13 @@
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "shortcutName": "Pathline",
-      "artifactName": "Pathline-Setup-${version}.exe"
+      "artifactName": "Pathline-Setup-${version}.exe",
+      "installerLanguages": [
+        "ar_SA"
+      ],
+      "multiLanguageInstaller": false,
+      "unicode": true,
+      "deleteAppDataOnUninstall": false
     }
   }
 }
