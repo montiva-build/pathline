@@ -6,6 +6,7 @@ const crypto = require('crypto');
 const { pathToFileURL } = require('url');
 
 const { Store } = require('./store');
+const { Auth } = require('./auth');
 const { LocalApi } = require('./local-api');
 const ai = require('./ai');
 const aiTasks = require('./ai-tasks');
@@ -15,10 +16,14 @@ const { DEFAULT_PROVIDERS } = require('./defaults');
 let win = null;
 let store = null;
 let localApi = null;
+let auth = null;
+let unlocked = false;
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'plogo', privileges: { standard: true, secure: true, supportFetchAPI: true } }]);
 
 function dataDir() { return app.getPath('userData'); }
+function authPath() { return path.join(dataDir(), 'auth.json'); }
+function profileDir() { return path.join(dataDir(), 'profile'); }
 function logosDir() { return path.join(dataDir(), 'logos'); }
 function storePath() { return path.join(dataDir(), 'pathline.json'); }
 
@@ -34,8 +39,11 @@ function aiStatus() {
   for (const c of s.customs || []) {
     list.push({ id: c.id, kind: 'openai', name: c.name || 'مزود', hasKey: !!c.key, model: c.model || '', baseUrl: c.baseUrl || '', keyMask: c.key ? mask(decrypt(c.key)) : '', verifiedAt: c.verifiedAt || null });
   }
-  const active = list.find((p) => p.id === (s.provider || 'gemini')) || list[0];
-  return { provider: s.provider || 'gemini', active, providers: list, connected: !!(active && active.hasKey) };
+  // Gemini drives the suggestions whenever he has pasted his own key; Groq is the fallback.
+  const geminiReady = !!g.key;
+  const wanted = geminiReady ? 'gemini' : (s.provider || 'groq-default');
+  const active = list.find((p) => p.id === wanted) || list.find((p) => p.hasKey) || list[0];
+  return { provider: wanted, active, providers: list, geminiReady, connected: !!(active && active.hasKey) };
 }
 
 function publicState() {
@@ -45,6 +53,7 @@ function publicState() {
     channels: d.channels,
     plans: d.plans,
     settings: Object.assign({}, d.settings, { ai: undefined }),
+    profile: { photo: (d.settings.profile && d.settings.profile.photo) || null, username: auth ? auth.username() : '' },
     ai: aiStatus(),
     api: localApi ? localApi.status() : { enabled: false, running: false },
     info: { version: app.getVersion(), dataDir: dataDir(), storePath: storePath() }
@@ -64,6 +73,20 @@ function saveLogoFromPath(srcPath) {
   const name = 'logo-' + crypto.randomBytes(8).toString('hex') + '.png';
   fs.writeFileSync(path.join(logosDir(), name), resized.toPNG());
   return 'logos/' + name;
+}
+
+function saveProfilePhoto(srcPath) {
+  const img = nativeImage.createFromPath(srcPath);
+  if (img.isEmpty()) throw new Error('الصورة مش مقروءة — اختار صورة PNG أو JPG.');
+  const size = img.getSize();
+  const side = Math.min(size.width, size.height);
+  const cropped = size.width === size.height ? img : img.crop({
+    x: Math.round((size.width - side) / 2), y: Math.round((size.height - side) / 2), width: side, height: side
+  });
+  const resized = cropped.resize({ width: 256, height: 256, quality: 'best' });
+  fs.mkdirSync(profileDir(), { recursive: true });
+  fs.writeFileSync(path.join(profileDir(), 'avatar.png'), resized.toPNG());
+  return 'profile/avatar.png';
 }
 
 // Ship working providers: encrypt the bundled keys into the user profile once.
@@ -118,6 +141,7 @@ if (process.env.PATHLINE_USERDATA) {
 
 app.whenReady().then(() => {
   store = new Store(storePath());
+  auth = new Auth(authPath());
   seedDefaultKeys(store);
   localApi = new LocalApi(store, { onChange: () => broadcast() });
   if (store.settings.api && store.settings.api.enabled) {
@@ -138,54 +162,121 @@ app.whenReady().then(() => {
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
 
 // ---------- IPC ----------
-ipcMain.handle('state:get', () => publicState());
-ipcMain.handle('settings:set', (e, patch) => { store.setSettings(patch || {}); return { settings: store.settings }; });
+// Everything that reads or writes the board is closed until he signs in.
+function guarded(fn) {
+  return (event, ...args) => {
+    if (!unlocked) throw new Error('LOCKED');
+    return fn(event, ...args);
+  };
+}
+const handle = (channel, fn) => ipcMain.handle(channel, guarded(fn));
 
-ipcMain.handle('platform:types', (e, { platformId, types }) => {
+// ---------- sign-in ----------
+ipcMain.handle('auth:state', () => ({
+  configured: auth.configured(),
+  unlocked,
+  username: auth.username(),
+  hasRecovery: auth.hasRecovery()
+}));
+ipcMain.handle('auth:setup', (e, payload) => {
+  const { username, password } = payload || {};
+  const r = auth.setup({ username, password });
+  unlocked = true;
+  return r;
+});
+ipcMain.handle('auth:unlock', (e, payload) => {
+  const { username, password } = payload || {};
+  const r = auth.unlock({ username, password });
+  unlocked = true;
+  return r;
+});
+ipcMain.handle('auth:recover', (e, payload) => {
+  const { code, password } = payload || {};
+  const r = auth.recover({ code, password });
+  unlocked = true;
+  return r;
+});
+handle('auth:change', (e, payload) => {
+  if (!unlocked) throw new Error('LOCKED');
+  const { current, next } = payload || {};
+  return auth.changePassword({ current, next });
+});
+handle('auth:set-username', (e, payload) => {
+  if (!unlocked) throw new Error('LOCKED');
+  return auth.setUsername((payload || {}).username);
+});
+ipcMain.handle('auth:lock', () => { unlocked = false; return { ok: true }; });
+handle('profile:pick-photo', async () => {
+  if (!unlocked) throw new Error('LOCKED');
+  const r = await dialog.showOpenDialog(win, {
+    title: 'اختار صورتك',
+    properties: ['openFile'],
+    filters: [{ name: 'صور', extensions: ['png', 'jpg', 'jpeg', 'webp', 'bmp'] }]
+  });
+  if (r.canceled || !r.filePaths[0]) return { canceled: true };
+  const photo = saveProfilePhoto(r.filePaths[0]);
+  store.setSettings({ profile: { photo } });
+  return { photo, name: path.basename(r.filePaths[0]) };
+});
+handle('profile:clear-photo', () => {
+  if (!unlocked) throw new Error('LOCKED');
+  try { fs.rmSync(path.join(profileDir(), 'avatar.png'), { force: true }); } catch (err) { /* ignore */ }
+  store.setSettings({ profile: { photo: null } });
+  return { ok: true };
+});
+
+handle('state:get', () => publicState());
+handle('settings:set', (e, patch) => { store.setSettings(patch || {}); return { settings: store.settings }; });
+
+handle('platform:types', (e, { platformId, types }) => {
   const p = store.setTypes(platformId, types);
   return { platform: p };
 });
 
-ipcMain.handle('platform:add', (e, { name }) => ({ platform: store.addPlatform(name) }));
-ipcMain.handle('platform:update', (e, { id, name }) => ({ platform: store.updatePlatform(id, { name }) }));
-ipcMain.handle('platform:delete', (e, { id }) => ({ ok: store.deletePlatform(id) }));
+handle('platform:add', (e, { name }) => ({ platform: store.addPlatform(name) }));
+handle('platform:update', (e, { id, name }) => ({ platform: store.updatePlatform(id, { name }) }));
+handle('platform:delete', (e, { id }) => ({ ok: store.deletePlatform(id) }));
 
-ipcMain.handle('channel:add', (e, payload) => {
-  const { platformId, name, logoPath } = payload || {};
+handle('channel:add', (e, payload) => {
+  const { platformId, name, logoPath, niche, audience, tone } = payload || {};
   const logo = logoPath ? saveLogoFromPath(logoPath) : null;
   const ch = store.addChannel(platformId, name, logo);
-  return { channel: ch };
+  if (niche != null || audience != null || tone != null) store.updateChannel(ch.id, { niche, audience, tone });
+  return { channel: store.data.channels.find((c) => c.id === ch.id) };
 });
 
-ipcMain.handle('channel:update', (e, payload) => {
-  const { id, name, logoPath, clearLogo } = payload || {};
+handle('channel:update', (e, payload) => {
+  const { id, name, logoPath, clearLogo, niche, audience, tone } = payload || {};
   const patch = {};
   if (name != null) patch.name = name;
   if (clearLogo) patch.logo = null;
   if (logoPath) patch.logo = saveLogoFromPath(logoPath);
+  if (niche != null) patch.niche = niche;
+  if (audience != null) patch.audience = audience;
+  if (tone != null) patch.tone = tone;
   const ch = store.updateChannel(id, patch);
   return { channel: ch };
 });
 
-ipcMain.handle('channel:delete', (e, { id }) => { store.deleteChannel(id); return { ok: true }; });
+handle('channel:delete', (e, { id }) => { store.deleteChannel(id); return { ok: true }; });
 
-ipcMain.handle('day:set', (e, payload) => {
+handle('day:set', (e, payload) => {
   const { channelId, typeId, week, day, patch } = payload || {};
   const saved = store.setDay(channelId, typeId, week, Number(day), patch || {});
   return { day: saved };
 });
-ipcMain.handle('day:delete', (e, payload) => {
+handle('day:delete', (e, payload) => {
   const { channelId, typeId, week, day } = payload || {};
   store.deleteDay(channelId, typeId, week, Number(day));
   return { ok: true };
 });
-ipcMain.handle('day:move', (e, payload) => {
+handle('day:move', (e, payload) => {
   const { channelId, typeId, week, from, to } = payload || {};
   const ok = store.moveDay(channelId, typeId, week, Number(from), Number(to));
   return { ok };
 });
 
-ipcMain.handle('dialog:pick-image', async () => {
+handle('dialog:pick-image', async () => {
   const r = await dialog.showOpenDialog(win, {
     title: 'اختار لوجو القناة',
     properties: ['openFile'],
@@ -195,7 +286,7 @@ ipcMain.handle('dialog:pick-image', async () => {
   return { path: r.filePaths[0], name: path.basename(r.filePaths[0]) };
 });
 
-ipcMain.handle('plan:export', async () => {
+handle('plan:export', async () => {
   const r = await dialog.showSaveDialog(win, {
     title: 'تصدير الخطة',
     defaultPath: 'pathline-plan-' + new Date().toISOString().slice(0, 10) + '.json',
@@ -206,7 +297,7 @@ ipcMain.handle('plan:export', async () => {
   return { path: r.filePath };
 });
 
-ipcMain.handle('plan:import', async () => {
+handle('plan:import', async () => {
   const r = await dialog.showOpenDialog(win, {
     title: 'استيراد خطة', properties: ['openFile'], filters: [{ name: 'JSON', extensions: ['json'] }]
   });
@@ -217,9 +308,9 @@ ipcMain.handle('plan:import', async () => {
 });
 
 // ---------- AI ----------
-ipcMain.handle('ai:status', () => aiStatus());
+handle('ai:status', () => aiStatus());
 
-ipcMain.handle('ai:verify', async (e, payload) => {
+handle('ai:verify', async (e, payload) => {
   const { providerId, key, baseUrl, model } = payload || {};
   const tempSettings = JSON.parse(JSON.stringify(store.settings));
   const id = providerId || 'gemini';
@@ -238,7 +329,7 @@ ipcMain.handle('ai:verify', async (e, payload) => {
   return ai.verify(tempSettings, id);
 });
 
-ipcMain.handle('ai:save', (e, payload) => {
+handle('ai:save', (e, payload) => {
   const { providerId, key, baseUrl, name, model } = payload || {};
   const s = store.settings.ai;
   if (!providerId || providerId === 'gemini') {
@@ -262,7 +353,7 @@ ipcMain.handle('ai:save', (e, payload) => {
   return aiStatus();
 });
 
-ipcMain.handle('ai:remove', (e, { providerId }) => {
+handle('ai:remove', (e, { providerId }) => {
   const s = store.settings.ai;
   if (!providerId || providerId === 'gemini') {
     s.gemini = { key: null, model: '' };
@@ -275,14 +366,14 @@ ipcMain.handle('ai:remove', (e, { providerId }) => {
   return aiStatus();
 });
 
-ipcMain.handle('ai:set-active', (e, { providerId }) => {
+handle('ai:set-active', (e, { providerId }) => {
   const s = store.settings.ai;
   s.provider = providerId || 'gemini';
   store.setAI(s);
   return aiStatus();
 });
 
-ipcMain.handle('ai:suggest', async (e, { kind, ctx }) => {
+handle('ai:suggest', async (e, { kind, ctx }) => {
   const settings = store.settings;
   if (kind === 'topic') return aiTasks.suggestTopic(settings, ctx || {});
   if (kind === 'week') return aiTasks.suggestWeek(settings, ctx || {});
@@ -290,19 +381,19 @@ ipcMain.handle('ai:suggest', async (e, { kind, ctx }) => {
   throw new Error('نوع اقتراح غير معروف');
 });
 
-ipcMain.handle('ai:chat', async (e, { ctx, history }) => aiTasks.chat(store.settings, ctx || {}, history || []));
+handle('ai:chat', async (e, { ctx, history }) => aiTasks.chat(store.settings, ctx || {}, history || []));
 
 // ---------- local API ----------
-ipcMain.handle('api:status', () => (localApi ? localApi.status() : { enabled: false, running: false }));
-ipcMain.handle('api:set-enabled', async (e, { enabled }) => (localApi ? localApi.apply(!!enabled) : null));
-ipcMain.handle('api:set-port', async (e, { port }) => {
+handle('api:status', () => (localApi ? localApi.status() : { enabled: false, running: false }));
+handle('api:set-enabled', async (e, { enabled }) => (localApi ? localApi.apply(!!enabled) : null));
+handle('api:set-port', async (e, { port }) => {
   const wasEnabled = store.settings.api.enabled;
   if (wasEnabled && localApi) await localApi.stop();
   store.setSettings({ api: { port } });
   if (wasEnabled && localApi) await localApi.start();
   return localApi.status();
 });
-ipcMain.handle('api:regenerate-token', async () => {
+handle('api:regenerate-token', async () => {
   const wasEnabled = store.settings.api.enabled;
   if (wasEnabled && localApi) await localApi.stop();
   store.settings.api.token = crypto.randomBytes(24).toString('hex');
@@ -312,7 +403,7 @@ ipcMain.handle('api:regenerate-token', async () => {
 });
 
 // ---------- window ----------
-ipcMain.handle('win:minimize', () => { win.minimize(); });
-ipcMain.handle('win:maximize', () => { if (win.isMaximized()) win.unmaximize(); else win.maximize(); return { maximized: win.isMaximized() }; });
-ipcMain.handle('win:close', () => { win.close(); });
-ipcMain.handle('app:info', () => ({ version: app.getVersion(), dataDir: dataDir(), storePath: storePath() }));
+handle('win:minimize', () => { win.minimize(); });
+handle('win:maximize', () => { if (win.isMaximized()) win.unmaximize(); else win.maximize(); return { maximized: win.isMaximized() }; });
+handle('win:close', () => { win.close(); });
+handle('app:info', () => ({ version: app.getVersion(), dataDir: dataDir(), storePath: storePath() }));

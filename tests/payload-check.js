@@ -1,4 +1,5 @@
 const { _electron: electron } = require('playwright-core');
+const { signIn } = require('./helpers');
 const fs = require('fs');
 const ASAR = '/tmp/pathline/dist/win-unpacked/resources/app.asar';
 const UD = '/tmp/pathline-payload';
@@ -13,6 +14,7 @@ const seed = '/tmp/pathline-userdata';
   fs.mkdirSync(UD, { recursive: true });
   const app = await electron.launch({ args: [ASAR, '--no-sandbox'], cwd: '/tmp/pathline', env: Object.assign({}, process.env, { PATHLINE_USERDATA: UD }) });
   const win = await app.firstWindow();
+  await signIn(win);
   const errs = [];
   win.on('pageerror', (e) => errs.push(e.message));
   win.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });

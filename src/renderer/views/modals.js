@@ -44,6 +44,9 @@ export function openChannelDialog(channel) {
     '<div class="modal-body">' +
       '<div class="field"><label>المنصة</label><div class="badge">' + esc(platform.name) + '</div></div>' +
       '<div class="field"><label for="ch-name">اسم القناة</label><input class="input" id="ch-name" placeholder="مثال: طريق الإسلام" value="' + esc(isEdit ? channel.name : '') + '"></div>' +
+      '<div class="field"><label for="ch-niche">تخصص القناة <span style="color:var(--dim);font-weight:400">(اختياري)</span></label><input class="input" id="ch-niche" placeholder="مثال: قصص القرآن والرقائق" value="' + esc(isEdit ? (channel.niche || '') : '') + '"></div>' +
+      '<div class="field"><label for="ch-audience">جمهور القناة <span style="color:var(--dim);font-weight:400">(اختياري)</span></label><input class="input" id="ch-audience" placeholder="مثال: شباب ٢٠–٣٥ مهتم بالدين" value="' + esc(isEdit ? (channel.audience || '') : '') + '"></div>' +
+      '<div class="field"><label for="ch-tone">نبرة القناة <span style="color:var(--dim);font-weight:400">(اختياري)</span></label><input class="input" id="ch-tone" placeholder="مثال: عامية مصرية هادية، من غير خطبة" value="' + esc(isEdit ? (channel.tone || '') : '') + '"></div>' +
       '<div class="field"><label>لوجو القناة</label><div class="logo-pick">' +
         '<div class="logo-preview" id="ch-logo">' + (isEdit && channel.logo ? '<img src="plogo://local/' + esc(channel.logo) + '" alt="">' : I.image) + '</div>' +
         '<button class="btn" id="ch-pick">' + ic('add-channel', 'sm') + ' اختار صورة</button>' +
@@ -77,11 +80,14 @@ export function openChannelDialog(channel) {
     const name = el.querySelector('#ch-name').value.trim();
     if (!name) return toast('اكتب اسم القناة', 'err');
     try {
+      const niche = el.querySelector('#ch-niche').value.trim();
+      const audience = el.querySelector('#ch-audience').value.trim();
+      const tone = el.querySelector('#ch-tone').value.trim();
       if (isEdit) {
-        await api.updateChannel({ id: channel.id, name, logoPath: picked || undefined, clearLogo: el.dataset.cleared === '1' && !picked });
+        await api.updateChannel({ id: channel.id, name, logoPath: picked || undefined, clearLogo: el.dataset.cleared === '1' && !picked, niche, audience, tone });
         toast('اتحفظت التعديلات', 'ok');
       } else {
-        const r = await api.addChannel({ platformId: platform.id, name, logoPath: picked || undefined });
+        const r = await api.addChannel({ platformId: platform.id, name, logoPath: picked || undefined, niche, audience, tone });
         await api.setSettings({ activeChannelId: r.channel.id, activeTypeId: null });
         toast('اتضافت القناة', 'ok');
       }

@@ -42,11 +42,14 @@ export function renderWeek() {
       const sd = Week.shortDay(S.weekKey, i);
       const state = !d || !d.topic ? 'empty' : d.montage;
       return '<div class="wrow' + (i === S.selectedDay ? ' selected' : '') + '" data-act="day" data-num="' + i + '" data-state="' + state + '" data-pub="' + (d && d.published ? '1' : '0') + '">' +
-        '<span class="wrow-top"><span class="wday">' + esc(sd.name) + ' ' + sd.date + '</span></span>' +
+        '<span class="wrow-top"><span class="wday">' + esc(sd.name) + ' ' + sd.date + ' ' + esc(sd.month) + ' ' + sd.year + '</span></span>' +
         '<span class="wtitle' + (d && d.topic ? '' : ' empty') + '">' + (d && d.topic ? esc(d.topic) : 'لسه فاضي — محتاج موضوع') + '</span>' +
-        (d && d.topic ? '<span class="wmeta">' + esc((c.type && c.type.name) || '') + (d.duration ? ' · ' + esc(d.duration) : '') + '</span>' : '<span class="wmeta">' + esc((c.type && c.type.name) || '') + '</span>') +
+        '<span class="wmeta-row">' +
+          (d && d.topic ? '<span class="wmeta">' + esc((c.type && c.type.name) || '') + (d.duration ? ' · ' + esc(d.duration) : '') + '</span>' : '<span class="wmeta">' + esc((c.type && c.type.name) || '') + '</span>') +
+          rowMarks(d, i) +
+        '</span>' +
         '<span class="wrow-side"><span class="wtime">' + ic('publish-time', 'xs') + (d ? esc(Week.formatTime(d.time)) : '—') + '</span>' + pillFor(d) + '</span>' +
-        rowMarks(d, i) + '</div>';
+        '</div>';
     }).join('') + '</div></div>';
 
   // Keep the list where he left it, and only show the "more below" fade while there is more.
@@ -82,7 +85,7 @@ export function renderDay() {
   const i = S.selectedDay;
   const sd = Week.shortDay(S.weekKey, i);
   const crumb = esc(c.platform.name) + ' <span style="opacity:.5">›</span> <b>' + esc(c.channel.name) + '</b> <span style="opacity:.5">›</span> <b>' + esc((c.type && c.type.name) || '') + '</b>';
-  const dateLine = '<div class="day-date">' + esc(sd.name) + ' ' + sd.date + ' ' + esc(sd.month) + '</div>';
+  const dateLine = '<div class="day-date">' + esc(sd.name) + ' ' + sd.date + ' ' + esc(sd.month) + ' ' + sd.year + '</div>';
 
   if (!d || !d.topic) {
     wrap.innerHTML = '<div class="panel day-card">' +

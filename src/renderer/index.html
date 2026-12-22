@@ -39,7 +39,10 @@
         </div>
 
         <nav class="platform-tabs" id="platform-tabs"></nav>
-        <button class="avatar" id="btn-settings" title="الإعدادات">و</button>
+        <div class="who-wrap">
+          <div class="who"><b id="who-name">—</b><span id="who-sub">صاحب الخطة</span></div>
+          <button class="avatar" id="btn-settings" title="الإعدادات"><img id="avatar-img" alt=""><span id="avatar-initial">و</span></button>
+        </div>
       </header>
 
       <div id="toolbar">
@@ -64,6 +67,7 @@
       </div>
     </div>
   </div>
+  <div id="lock-root"></div>
   <div id="overlay-root"></div>
   <div id="toast-root"></div>
   <script src="bundle.js"></script>

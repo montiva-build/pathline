@@ -6,7 +6,7 @@ const DEFAULT_PROVIDERS = [
     "id": "groq-default",
     "name": "Groq",
     "baseUrl": "https://api.groq.com/openai/v1",
-    "model": "openai/gpt-oss-20b",
+    "model": "openai/gpt-oss-120b",
     "kind": "openai",
     "key": "__GROQ_KEY__"
   },

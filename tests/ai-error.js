@@ -1,7 +1,9 @@
 const { _electron: electron } = require('playwright-core');
+const { signIn } = require('./helpers');
 (async () => {
   const app = await electron.launch({ args: ['.', '--no-sandbox'], cwd: '/tmp/pathline', env: Object.assign({}, process.env, { PATHLINE_USERDATA: '/tmp/pathline-userdata' }) });
   const win = await app.firstWindow();
+  await signIn(win);
   await win.waitForTimeout(1200);
   const bad = await win.evaluate(async () => {
     try { await window.pathline.ai.verify({ providerId: 'gemini', key: 'AIzaSyBOGUSKEYFORTESTING1234567890abcdefg' }); return { ok: true }; }

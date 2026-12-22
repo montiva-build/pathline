@@ -1,4 +1,5 @@
 const { _electron: electron } = require('playwright-core');
+const { signIn } = require('./helpers');
 const fs = require('fs');
 const USERDATA = '/tmp/pathline-ai-live';
 fs.rmSync(USERDATA, { recursive: true, force: true });
@@ -10,6 +11,7 @@ const check = (n, c, e) => { results.push({ n, c: !!c }); console.log((c ? 'PASS
 (async () => {
   const app = await electron.launch({ args: ['.', '--no-sandbox'], cwd: '/tmp/pathline', env: Object.assign({}, process.env, { PATHLINE_USERDATA: USERDATA }) });
   const win = await app.firstWindow();
+  await signIn(win);
   const errors = [];
   win.on('pageerror', (e) => errors.push(e.message));
   win.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });

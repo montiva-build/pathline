@@ -11,6 +11,17 @@ function providerName() {
   return 'Gemini';
 }
 
+function activeModel() {
+  const a = (S.ai && S.ai.active) || {};
+  return a.model || '';
+}
+
+function modelLine(r) {
+  const who = (r && r.provider) || providerName();
+  const model = (r && r.model) || (S.ai && S.ai.active && S.ai.active.model) || '';
+  return who + (model ? ' · ' + model : '');
+}
+
 function msgHtml(m, idx) {
   const cls = m.role === 'user' ? 'user' : (m.error ? 'err' : 'bot');
   let extra = '';
@@ -19,7 +30,8 @@ function msgHtml(m, idx) {
       '<button class="mini-btn plain" data-act="dismiss-suggestion" data-idx="' + idx + '">سيبها</button></div>';
   }
   const text = String(m.content || '').replace(/\*\*(.+?)\*\*/g, '$1');
-  return '<div class="msg ' + cls + '" dir="auto">' + esc(text) + extra + '</div>';
+  const who = m.model ? '<div class="msg-model">رد من ' + esc(m.model) + '</div>' : '';
+  return '<div class="msg ' + cls + '" dir="auto">' + esc(text) + who + extra + '</div>';
 }
 
 export function renderAssistant() {
@@ -40,7 +52,8 @@ export function renderAssistant() {
   wrap.innerHTML = '<div class="panel asst">' +
     '<div class="asst-head"><div class="asst-avatar">' + ic('assistant', 'sm') + '</div>' +
       '<div><div class="asst-name">المساعد</div>' +
-      '<div class="asst-status' + (connected ? '' : ' off') + '"><span class="dot"></span>' + (connected ? pname + ' متصل' : 'مش متصل') + '</div></div>' +
+      '<div class="asst-status' + (connected ? '' : ' off') + '"><span class="dot"></span>' + (connected ? pname + ' متصل' : 'مش متصل') + '</div>' +
+      (connected && activeModel() ? '<div class="asst-model" title="الموديل اللي بيرد">' + esc(activeModel()) + '</div>' : '') + '</div>' +
       '<button class="link" data-act="connect-ai">' + (connected ? ic('swap', 'xs') + 'تغيير' : 'اربط') + '</button></div>' +
     (connected ? '<div class="asst-note">مفتاح محفوظ على جهازك · الطلبات بتروح لـ ' + esc(pname) + ' مباشرة</div>' : '<div class="asst-note">من غير مفتاح، التخطيط والتعديل شغالين عادي — بس اقتراحات الذكاء الاصطناعي متوقفة.</div>') +
     '<div class="asst-log">' + log + (busy ? '<div class="msg bot"><span class="typing"><i></i><i></i><i></i></span></div>' : '') + '</div>' +
@@ -68,7 +81,7 @@ export async function sendChat(text) {
   renderAssistant();
   try {
     const r = await api.ai.chat({ ctx: aiContext(), history: S.chat.map((m) => ({ role: m.role, content: m.content })) });
-    S.chat.push({ role: 'assistant', content: r.text });
+    S.chat.push({ role: 'assistant', content: r.text, model: modelLine(r) });
   } catch (e) {
     S.chat.push({ role: 'assistant', content: errText(e) || 'تعذر الوصول للمساعد.', error: true });
   }
@@ -92,17 +105,22 @@ export async function runQuick(kind) {
       const r = await api.ai.suggest({ kind: 'topic', ctx: aiContext({ targetDayName: Week.dayLabel(S.weekKey, emptyIdx) }) });
       S.chat.push({
         role: 'assistant',
-        content: 'فكرة ليوم ' + Week.shortDay(S.weekKey, emptyIdx).name + ':\n' + r.topic + (r.description ? '\n' + r.description : '') + (r.time ? '\nموعد مقترح: ' + Week.formatTime(r.time) : ''),
+        content: 'فكرة ليوم ' + Week.shortDay(S.weekKey, emptyIdx).name + ':\n' + r.topic +
+          (r.hook ? '\nالخطاف: ' + r.hook : '') +
+          (r.description ? '\n' + r.description : '') +
+          (r.why ? '\nليه للقناة دي: ' + r.why : '') +
+          (r.time ? '\nموعد مقترح: ' + Week.formatTime(r.time) : ''),
+        model: modelLine(r),
         apply: { kind: 'topic', index: emptyIdx, data: r }
       });
     } else if (kind === 'week') {
       const r = await api.ai.suggest({ kind: 'week', ctx: aiContext() });
       const lines = r.days.map((d) => Week.shortDay(S.weekKey, d.index).name + ': ' + d.topic + (d.time ? ' — ' + Week.formatTime(d.time) : '')).join('\n');
-      S.chat.push({ role: 'assistant', content: 'خطة مقترحة للأسبوع:\n' + lines, apply: { kind: 'week', data: r } });
+      S.chat.push({ role: 'assistant', content: 'خطة مقترحة للأسبوع:\n' + lines, model: modelLine(r), apply: { kind: 'week', data: r } });
     } else if (kind === 'times') {
       const r = await api.ai.suggest({ kind: 'times', ctx: aiContext() });
       const lines = r.times.map((t) => Week.shortDay(S.weekKey, t.index).name + ': ' + Week.formatTime(t.time)).join('\n');
-      S.chat.push({ role: 'assistant', content: 'مواعيد نشر مقترحة:\n' + lines, apply: { kind: 'times', data: r } });
+      S.chat.push({ role: 'assistant', content: 'مواعيد نشر مقترحة:\n' + lines, model: modelLine(r), apply: { kind: 'times', data: r } });
     }
   } catch (e) {
     S.chat.push({ role: 'assistant', content: errText(e) || 'تعذر الوصول للمساعد.', error: true });
@@ -119,13 +137,14 @@ export async function applySuggestion(idx) {
   const a = m.apply;
   try {
     if (a.kind === 'topic') {
-      await saveDay(a.index, { topic: a.data.topic, description: a.data.description, duration: a.data.duration, time: a.data.time || undefined, materials: a.data.materials });
+      const hook = a.data.hook ? 'الخطاف: ' + a.data.hook + '\n' : '';
+      await saveDay(a.index, { topic: a.data.topic, description: hook + (a.data.description || ''), duration: a.data.duration, time: a.data.time || undefined, materials: a.data.materials });
       S.selectedDay = a.index;
     } else if (a.kind === 'week') {
       for (const d of a.data.days) {
         const existing = daysFor(c.channel, c.type, S.weekKey)[d.index];
         if (existing && existing.topic) continue;
-        await saveDay(d.index, { topic: d.topic, description: d.description, duration: d.duration, time: d.time || undefined, materials: d.materials });
+        await saveDay(d.index, { topic: d.topic, description: (d.hook ? 'الخطاف: ' + d.hook + '\n' : '') + (d.description || ''), duration: d.duration, time: d.time || undefined, materials: d.materials });
       }
     } else if (a.kind === 'times') {
       for (const t of a.data.times) {

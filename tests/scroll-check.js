@@ -1,5 +1,6 @@
 // Does the week list reach all seven days, at a normal and a small window?
 const { _electron: electron } = require('playwright-core');
+const { signIn } = require('./helpers');
 const fs = require('fs');
 const ASAR = '/tmp/pathline/dist/win-unpacked/resources/app.asar';
 const UD = '/tmp/pathline-scroll';
@@ -11,6 +12,7 @@ fs.mkdirSync(OUT, { recursive: true });
 (async () => {
   const app = await electron.launch({ args: [ASAR, '--no-sandbox'], cwd: '/tmp/pathline', env: Object.assign({}, process.env, { PATHLINE_USERDATA: UD }) });
   const win = await app.firstWindow();
+  await signIn(win);
   await win.waitForTimeout(1800);
   // seed a full week
   await win.evaluate(async () => {

@@ -78,11 +78,12 @@ class Store {
           provider: 'groq-default',
           gemini: { key: null, model: '' },
           customs: [
-            { id: 'groq-default', name: 'Groq', baseUrl: 'https://api.groq.com/openai/v1', model: 'openai/gpt-oss-20b', key: null, verifiedAt: null },
+            { id: 'groq-default', name: 'Groq', baseUrl: 'https://api.groq.com/openai/v1', model: 'openai/gpt-oss-120b', key: null, verifiedAt: null },
             { id: 'cohere-default', name: 'Cohere', baseUrl: 'https://api.cohere.com/compatibility/v1', model: 'command-a-03-2025', key: null, verifiedAt: null }
           ]
         },
-        api: { enabled: false, port: 47823, token: null }
+        api: { enabled: false, port: 47823, token: null },
+        profile: { photo: null }
       }
     };
   }
@@ -106,6 +107,7 @@ class Store {
     };
     out.settings.ai = Object.assign({ provider: 'gemini', gemini: { key: null, model: '' }, customs: [] }, raw.settings && raw.settings.ai || {});
     out.settings.api = Object.assign({ enabled: false, port: 47823, token: null }, raw.settings && raw.settings.api || {});
+    out.settings.profile = Object.assign({ photo: null }, raw.settings && raw.settings.profile || {});
     out.platforms = out.platforms.map((p) => ({
       id: String(p.id || uid('p')),
       name: str(p.name, 40) || 'منصة',
@@ -113,7 +115,9 @@ class Store {
     }));
     out.channels = out.channels.filter((c) => c && c.id && c.platformId).map((c) => ({
       id: String(c.id), platformId: String(c.platformId), name: str(c.name, 60) || 'قناة',
-      logo: c.logo ? String(c.logo) : null, createdAt: c.createdAt || new Date().toISOString()
+      logo: c.logo ? String(c.logo) : null,
+      niche: str(c.niche, 120), audience: str(c.audience, 160), tone: str(c.tone, 120),
+      createdAt: c.createdAt || new Date().toISOString()
     }));
     return out;
   }
@@ -135,6 +139,10 @@ class Store {
     if ('activeTypeId' in s) this.data.settings.activeTypeId = s.activeTypeId || null;
     if (Number.isFinite(s.weekOffset)) this.data.settings.weekOffset = Math.max(-520, Math.min(520, Math.round(s.weekOffset)));
     if (typeof s.onboardingDone === 'boolean') this.data.settings.onboardingDone = s.onboardingDone;
+    if (s.profile && typeof s.profile === 'object') {
+      this.data.settings.profile = this.data.settings.profile || { photo: null };
+      if ('photo' in s.profile) this.data.settings.profile.photo = s.profile.photo ? String(s.profile.photo) : null;
+    }
     if (s.api && typeof s.api === 'object') {
       if (typeof s.api.enabled === 'boolean') this.data.settings.api.enabled = s.api.enabled;
       const port = Number(s.api.port);
@@ -207,7 +215,7 @@ class Store {
     if (!this.platform(platformId)) throw new Error('platform not found');
     const cleanName = str(name, 60);
     if (!cleanName) throw new Error('اسم القناة مطلوب');
-    const ch = { id: uid('ch'), platformId, name: cleanName, logo: logo ? String(logo) : null, createdAt: new Date().toISOString() };
+    const ch = { id: uid('ch'), platformId, name: cleanName, logo: logo ? String(logo) : null, niche: '', audience: '', tone: '', createdAt: new Date().toISOString() };
     this.data.channels.push(ch);
     this.save();
     return ch;
@@ -218,6 +226,9 @@ class Store {
     if (!ch) throw new Error('channel not found');
     if (patch && patch.name != null) { const n = str(patch.name, 60); if (!n) throw new Error('اسم القناة مطلوب'); ch.name = n; }
     if (patch && 'logo' in patch) ch.logo = patch.logo ? String(patch.logo) : null;
+    if (patch && 'niche' in patch) ch.niche = str(patch.niche, 120);
+    if (patch && 'audience' in patch) ch.audience = str(patch.audience, 160);
+    if (patch && 'tone' in patch) ch.tone = str(patch.tone, 120);
     this.save();
     return ch;
   }

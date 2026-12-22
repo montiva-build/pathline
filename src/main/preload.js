@@ -4,6 +4,19 @@ const { contextBridge, ipcRenderer } = require('electron');
 const invoke = (channel, payload) => ipcRenderer.invoke(channel, payload);
 
 contextBridge.exposeInMainWorld('pathline', {
+  auth: {
+    state: () => invoke('auth:state'),
+    setup: (payload) => invoke('auth:setup', payload),
+    unlock: (payload) => invoke('auth:unlock', payload),
+    recover: (payload) => invoke('auth:recover', payload),
+    change: (payload) => invoke('auth:change', payload),
+    setUsername: (payload) => invoke('auth:set-username', payload),
+    lock: () => invoke('auth:lock')
+  },
+  profile: {
+    pickPhoto: () => invoke('profile:pick-photo'),
+    clearPhoto: () => invoke('profile:clear-photo')
+  },
   getState: () => invoke('state:get'),
   setSettings: (patch) => invoke('settings:set', patch),
   setTypes: (platformId, types) => invoke('platform:types', { platformId, types }),

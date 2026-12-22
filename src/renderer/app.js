@@ -3,6 +3,7 @@ import Week from '../shared/week.js';
 import { renderWeek, renderDay } from './views/week.js';
 import { renderAssistant, resetAssistant } from './views/assistant.js';
 import { openChannelDialog, openDayEditor, openSettings, openFirstRun, confirmDialog, openTypesManager, openPlatformsManager, toast } from './views/modals.js';
+import { renderAuth } from './views/auth.js';
 
 const api = window.pathline;
 
@@ -85,8 +86,29 @@ function renderToolbar() {
   if (sub) sub.textContent = c.channel ? (c.channel.name + ' · ' + (c.type ? c.type.name : '')) : 'خط أسبوعي لكل قناة';
 }
 
+function renderWho() {
+  const p = (S.data && S.data.profile) || {};
+  const name = String(p.username || '');
+  const who = $('#who-name');
+  if (who) who.textContent = name || '—';
+  const img = $('#avatar-img');
+  const ini = $('#avatar-initial');
+  if (!img || !ini) return;
+  if (p.photo) {
+    img.src = 'plogo://local/' + p.photo;
+    img.style.display = 'block';
+    ini.style.display = 'none';
+  } else {
+    img.removeAttribute('src');
+    img.style.display = 'none';
+    ini.style.display = 'grid';
+    ini.textContent = (name.trim().charAt(0) || 'و');
+  }
+}
+
 export function renderAll() {
   if (!S.data) return;
+  renderWho();
   renderPlatformTabs();
   renderToolbar();
   const label = $('#week-label');
@@ -142,6 +164,9 @@ export function aiContext(extra) {
   return Object.assign({
     platform: c.platform ? c.platform.name : '',
     channel: c.channel ? c.channel.name : '',
+    channelNiche: (c.channel && c.channel.niche) || '',
+    channelAudience: (c.channel && c.channel.audience) || '',
+    channelTone: (c.channel && c.channel.tone) || '',
     type: c.type ? c.type.name : '',
     weekLabel: Week.weekLabel(S.weekKey),
     weekKey: S.weekKey,
@@ -212,6 +237,16 @@ document.addEventListener('click', async (e) => {
       return;
     }
     if (act === 'close-modal') { const b = t.closest('.backdrop'); if (b) b.remove(); return; }
+    if (act === 'lock-now') {
+      await api.auth.lock();
+      S.data = null;
+      ['#week-panel', '#day-panel', '#assistant', '#channel-chips', '#type-chips', '#platform-tabs', '#overlay-root', '#lock-root'].forEach((sel) => {
+        const el = document.querySelector(sel);
+        if (el) el.innerHTML = '';
+      });
+      renderAuth('lock');
+      return;
+    }
   } catch (err) { toast(err.message || 'حصل خطأ', 'err'); }
 });
 
@@ -221,7 +256,10 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowRight' && (e.ctrlKey || e.metaKey)) shiftWeek(-1);
 });
 
+let wired = false;
 function wireWindow() {
+  if (wired) return;
+  wired = true;
   $('#tb-min').onclick = () => api.win.minimize();
   $('#tb-max').onclick = () => api.win.maximize();
   $('#tb-close').onclick = () => api.win.close();
@@ -234,11 +272,13 @@ function wireWindow() {
   api.onDataChanged(() => refresh(true));
 }
 
-async function boot() {
+export async function startApp() {
   const st = await api.getState();
   S.data = st; S.ai = st.ai; S.apiState = st.api; S.info = st.info;
   S.weekOffset = st.settings.weekOffset || 0;
   S.weekKey = S.weekOffset ? Week.shiftWeek(Week.weekKeyOf(new Date()), S.weekOffset) : Week.weekKeyOf(new Date());
+  const lock = document.getElementById('lock-root');
+  if (lock) lock.innerHTML = '';
   applyTheme();
   wireWindow();
   renderAll();
@@ -246,6 +286,12 @@ async function boot() {
     if (st.ai && st.ai.connected) api.setSettings({ onboardingDone: true });
     else openFirstRun();
   }
+}
+
+async function boot() {
+  const a = await api.auth.state();
+  if (!a.configured || !a.unlocked) { renderAuth(a.configured ? 'lock' : 'setup'); return; }
+  await startApp();
 }
 
 boot().catch((e) => { document.body.innerHTML = '<pre style="color:#f88;padding:20px">' + esc(e.stack || e.message) + '</pre>'; });

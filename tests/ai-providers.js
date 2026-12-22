@@ -1,4 +1,5 @@
 const { _electron: electron } = require('playwright-core');
+const { signIn } = require('./helpers');
 const fs = require('fs');
 const USERDATA = '/tmp/pathline-prov';
 fs.rmSync(USERDATA, { recursive: true, force: true });
@@ -6,6 +7,7 @@ const check = (n, c, e) => console.log((c ? 'PASS ' : 'FAIL ') + n + (e ? ' — 
 (async () => {
   const app = await electron.launch({ args: ['.', '--no-sandbox'], cwd: '/tmp/pathline', env: Object.assign({}, process.env, { PATHLINE_USERDATA: USERDATA }) });
   const win = await app.firstWindow();
+  await signIn(win);
   await win.waitForTimeout(1500);
   const st = await win.evaluate(() => window.pathline.getState());
   const names = st.ai.providers.map((p) => p.name + (p.hasKey ? '✓' : '✗'));

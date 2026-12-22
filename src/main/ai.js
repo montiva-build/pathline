@@ -137,6 +137,8 @@ async function openaiVerify(cfg) {
   } finally { t.done(); }
 }
 
+function isReasoningModel(model) { return /gpt-oss|qwen3|deepseek-r|^o[134]/i.test(String(model || '')); }
+
 async function openaiGenerate(cfg, opts) {
   const base = normalizeBase(cfg.baseUrl);
   if (!cfg.model) throw new Error('اسم الموديل مطلوب لهذا المزود');
@@ -145,6 +147,7 @@ async function openaiGenerate(cfg, opts) {
   for (const m of opts.messages || []) messages.push({ role: m.role === 'assistant' ? 'assistant' : 'user', content: m.content });
   const payload = { model: cfg.model, messages, temperature: opts.temperature == null ? 0.7 : opts.temperature, max_tokens: opts.maxTokens || 2048 };
   if (opts.json) payload.response_format = { type: 'json_object' };
+  if (isReasoningModel(cfg.model)) payload.reasoning_effort = 'low';
   const urls = completionUrls(base);
   const t = withTimeout();
   try {
@@ -156,8 +159,10 @@ async function openaiGenerate(cfg, opts) {
         body: JSON.stringify(payload), signal: t.signal
       });
       let { json, text } = await readJson(res);
-      if (!res.ok && payload.response_format && res.status === 400) {
+      if (!res.ok && res.status === 400 && (payload.response_format || payload.reasoning_effort)) {
+        // some OpenAI-compatible servers reject these fields: drop them and retry once
         delete payload.response_format;
+        delete payload.reasoning_effort;
         res = await fetch(url, {
           method: 'POST',
           headers: { 'content-type': 'application/json', authorization: 'Bearer ' + cfg.key },
@@ -208,11 +213,35 @@ async function verify(settings, providerId) {
   return { provider: p.id, models: r.models, model: p.model || r.models[0] || '' };
 }
 
-async function generate(settings, opts) {
-  const p = resolveProvider(settings, opts.providerId);
-  if (!p.hasKey) throw new Error('مفيش مفتاح محفوظ — اربط مزود من الإعدادات.');
-  if (p.kind === 'gemini') return geminiGenerate(p, opts);
-  return openaiGenerate(p, opts);
+// Gemini drives the suggestions whenever he has pasted a key; Groq is the fast
+// fallback when Gemini is missing, rate limited or failing.
+function providerOrder(settings, preferred) {
+  const ai = (settings && settings.ai) || {};
+  const ids = [];
+  const geminiReady = !!(ai.gemini && ai.gemini.key);
+  if (geminiReady) ids.push('gemini');
+  const primary = preferred || ai.provider || 'groq-default';
+  ids.push(primary);
+  for (const c of ai.customs || []) if (c.key) ids.push(c.id);
+  if (!geminiReady) ids.push('gemini');
+  return Array.from(new Set(ids));
 }
 
-module.exports = { verify, generate, resolveProvider, geminiListModels, openaiVerify, normalizeBase, arabicError };
+async function generate(settings, opts) {
+  const order = providerOrder(settings, opts.providerId);
+  const errors = [];
+  for (const id of order) {
+    const p = resolveProvider(settings, id);
+    if (!p.hasKey) continue;
+    try {
+      const r = p.kind === 'gemini' ? await geminiGenerate(p, opts) : await openaiGenerate(p, opts);
+      return Object.assign({}, r, { providerId: p.id, providerName: p.kind === 'gemini' ? 'Gemini' : (p.name || 'Groq') });
+    } catch (e) {
+      errors.push((p.kind === 'gemini' ? 'Gemini' : p.name) + ': ' + e.message);
+    }
+  }
+  if (errors.length) throw new Error(errors[0]);
+  throw new Error('مفيش مفتاح محفوظ — اربط مزود من الإعدادات.');
+}
+
+module.exports = { verify, generate, resolveProvider, providerOrder, geminiListModels, openaiVerify, normalizeBase, arabicError, isReasoningModel };

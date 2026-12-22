@@ -77,19 +77,19 @@
       function weekLabel(key) {
         const dates = weekDates(key);
         const a = dates[0], b = dates[6];
-        if (a.getMonth() === b.getMonth()) return a.getDate() + " \u2013 " + b.getDate() + " " + MONTHS[b.getMonth()];
+        if (a.getMonth() === b.getMonth()) return a.getDate() + " \u2013 " + b.getDate() + " " + MONTHS[b.getMonth()] + " " + b.getFullYear();
         if (a.getFullYear() !== b.getFullYear()) {
           return a.getDate() + " " + MONTHS[a.getMonth()] + " " + a.getFullYear() + " \u2013 " + b.getDate() + " " + MONTHS[b.getMonth()] + " " + b.getFullYear();
         }
-        return a.getDate() + " " + MONTHS[a.getMonth()] + " \u2013 " + b.getDate() + " " + MONTHS[b.getMonth()];
+        return a.getDate() + " " + MONTHS[a.getMonth()] + " \u2013 " + b.getDate() + " " + MONTHS[b.getMonth()] + " " + b.getFullYear();
       }
       function dayLabel(key, i) {
         const d = weekDates(key)[i];
-        return DAY_NAMES[i] + " " + d.getDate() + " " + MONTHS[d.getMonth()];
+        return DAY_NAMES[i] + " " + d.getDate() + " " + MONTHS[d.getMonth()] + " " + d.getFullYear();
       }
       function shortDay(key, i) {
         const d = weekDates(key)[i];
-        return { name: DAY_NAMES[i], date: d.getDate(), month: MONTHS[d.getMonth()], iso: ymd(d) };
+        return { name: DAY_NAMES[i], date: d.getDate(), month: MONTHS[d.getMonth()], year: d.getFullYear(), iso: ymd(d) };
       }
       function formatTime(hhmm) {
         const m = /^(\d{1,2}):(\d{2})$/.exec(String(hhmm || "").trim());
@@ -175,7 +175,7 @@
     wrap.innerHTML = '<div class="panel week-panel"><div class="panel-head"><h2>\u062E\u0637\u0629 \u0627\u0644\u0623\u0633\u0628\u0648\u0639</h2><span class="sub">' + filled + " \u0645\u0646\u0634\u0648\u0631\u0627\u062A" + (empty ? " \xB7 " + empty + " \u0641\u0627\u0636\u064A" : "") + '</span></div><div class="week-list">' + days.map((d, i) => {
       const sd = import_week.default.shortDay(S.weekKey, i);
       const state = !d || !d.topic ? "empty" : d.montage;
-      return '<div class="wrow' + (i === S.selectedDay ? " selected" : "") + '" data-act="day" data-num="' + i + '" data-state="' + state + '" data-pub="' + (d && d.published ? "1" : "0") + '"><span class="wrow-top"><span class="wday">' + esc(sd.name) + " " + sd.date + '</span></span><span class="wtitle' + (d && d.topic ? "" : " empty") + '">' + (d && d.topic ? esc(d.topic) : "\u0644\u0633\u0647 \u0641\u0627\u0636\u064A \u2014 \u0645\u062D\u062A\u0627\u062C \u0645\u0648\u0636\u0648\u0639") + "</span>" + (d && d.topic ? '<span class="wmeta">' + esc(c.type && c.type.name || "") + (d.duration ? " \xB7 " + esc(d.duration) : "") + "</span>" : '<span class="wmeta">' + esc(c.type && c.type.name || "") + "</span>") + '<span class="wrow-side"><span class="wtime">' + ic("publish-time", "xs") + (d ? esc(import_week.default.formatTime(d.time)) : "\u2014") + "</span>" + pillFor(d) + "</span>" + rowMarks(d, i) + "</div>";
+      return '<div class="wrow' + (i === S.selectedDay ? " selected" : "") + '" data-act="day" data-num="' + i + '" data-state="' + state + '" data-pub="' + (d && d.published ? "1" : "0") + '"><span class="wrow-top"><span class="wday">' + esc(sd.name) + " " + sd.date + " " + esc(sd.month) + " " + sd.year + '</span></span><span class="wtitle' + (d && d.topic ? "" : " empty") + '">' + (d && d.topic ? esc(d.topic) : "\u0644\u0633\u0647 \u0641\u0627\u0636\u064A \u2014 \u0645\u062D\u062A\u0627\u062C \u0645\u0648\u0636\u0648\u0639") + '</span><span class="wmeta-row">' + (d && d.topic ? '<span class="wmeta">' + esc(c.type && c.type.name || "") + (d.duration ? " \xB7 " + esc(d.duration) : "") + "</span>" : '<span class="wmeta">' + esc(c.type && c.type.name || "") + "</span>") + rowMarks(d, i) + '</span><span class="wrow-side"><span class="wtime">' + ic("publish-time", "xs") + (d ? esc(import_week.default.formatTime(d.time)) : "\u2014") + "</span>" + pillFor(d) + "</span></div>";
     }).join("") + "</div></div>";
     const list = wrap.querySelector(".week-list");
     const panel = wrap.querySelector(".week-panel");
@@ -204,7 +204,7 @@
     const i = S.selectedDay;
     const sd = import_week.default.shortDay(S.weekKey, i);
     const crumb = esc(c.platform.name) + ' <span style="opacity:.5">\u203A</span> <b>' + esc(c.channel.name) + '</b> <span style="opacity:.5">\u203A</span> <b>' + esc(c.type && c.type.name || "") + "</b>";
-    const dateLine = '<div class="day-date">' + esc(sd.name) + " " + sd.date + " " + esc(sd.month) + "</div>";
+    const dateLine = '<div class="day-date">' + esc(sd.name) + " " + sd.date + " " + esc(sd.month) + " " + sd.year + "</div>";
     if (!d || !d.topic) {
       wrap.innerHTML = '<div class="panel day-card"><div class="day-head"><div style="flex:1"><div class="day-crumb">' + crumb + "</div>" + dateLine + '</div></div><div class="day-body"><div class="empty-state"><div class="empty-ico">' + ic("assistant", "lg") + '</div><div class="big">\u0627\u0644\u064A\u0648\u0645 \u062F\u0647 \u0645\u062D\u062A\u0627\u062C \u0645\u0648\u0636\u0648\u0639</div><p>\u0627\u0643\u062A\u0628 \u0645\u0648\u0636\u0648\u0639 \u0628\u0646\u0641\u0633\u0643\u060C \u0623\u0648 \u0627\u0633\u0623\u0644 \u0627\u0644\u0645\u0633\u0627\u0639\u062F \u064A\u0642\u062A\u0631\u062D \u0641\u0643\u0631\u0629 \u0645\u0646\u0627\u0633\u0628\u0629 \u0644\u0644\u0642\u0646\u0627\u0629 \u0648\u0627\u0644\u0646\u0648\u0639 \u062F\u0647.</p><div style="display:flex;gap:8px"><button class="btn primary" data-act="add-day" data-num="' + i + '">' + ic("add-channel", "sm") + ' \u0623\u0636\u0641 \u0645\u0648\u0636\u0648\u0639</button><button class="btn ghost" data-act="ask-ai-topic" data-num="' + i + '">' + ic("assistant", "sm") + " \u0627\u0642\u062A\u0631\u062D \u0628\u0627\u0644\u0645\u0633\u0627\u0639\u062F</button></div></div></div></div>";
       return;
@@ -258,11 +258,11 @@
     const gem = ai.providers.find((p) => p.id === "gemini") || {};
     const customs = ai.providers.filter((p) => p.id !== "gemini");
     const row = (p) => '<div class="setting-row"><div class="txt"><b>' + esc(p.name) + (ai.provider === p.id ? ' <span class="badge" style="margin-inline-start:6px">\u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645</span>' : "") + "</b><span>" + (p.hasKey ? "\u0645\u0641\u062A\u0627\u062D \u0645\u062D\u0641\u0648\u0638 " + esc(p.keyMask || "") + (p.model ? " \xB7 " + esc(p.model) : "") : "\u0645\u0641\u064A\u0634 \u0645\u0641\u062A\u0627\u062D") + (p.baseUrl ? "<br>" + esc(p.baseUrl) : "") + "</span></div>" + (ai.provider !== p.id ? '<button class="mini-btn plain" data-use="' + esc(p.id) + '">\u0627\u0633\u062A\u062E\u062F\u0645\u0647</button>' : "") + (p.id !== "gemini" ? '<button class="icon-mini danger" data-rm="' + esc(p.id) + '">' + ic("delete", "xs") + "</button>" : "") + "</div>";
-    return '<div class="modal-body"><div class="field"><label>\u0627\u0644\u0645\u0632\u0648\u062F \u0627\u0644\u062D\u0627\u0644\u064A</label><div class="badge' + (ai.connected ? " wine" : " off") + '">' + (ai.connected ? esc(ai.active.name) + " \u0645\u062A\u0635\u0644" : "\u0645\u0641\u064A\u0634 \u0645\u0632\u0648\u062F \u0645\u062A\u0635\u0644") + '</div></div><div class="section"><h3>Gemini (\u0627\u0644\u0627\u0641\u062A\u0631\u0627\u0636\u064A)</h3>' + row(gem) + '</div><div class="field"><label for="set-gkey">\u0645\u0641\u062A\u0627\u062D Gemini</label><div class="key-input"><input class="input" id="set-gkey" placeholder="AIza..." autocomplete="off" spellcheck="false"><button class="btn" id="set-gverify">\u0627\u062A\u0623\u0643\u062F</button></div><span class="help" id="set-gmsg">\u0627\u0644\u0645\u0641\u062A\u0627\u062D \u0628\u064A\u062A\u062E\u0632\u0646 \u0645\u0634\u0641\u0631 \u0639\u0644\u0649 \u062C\u0647\u0627\u0632\u0643\u060C \u0648\u0645\u0634 \u0628\u064A\u062A\u0628\u0639\u062A \u0644\u0623\u064A \u062D\u062F \u063A\u064A\u0631 Google.</span></div>' + (customs.length ? '<div class="section"><h3>\u0645\u0632\u0648\u062F\u064A\u0646 \u0645\u062A\u0648\u0627\u0641\u0642\u064A\u0646 \u0645\u0639 OpenAI</h3>' + customs.map(row).join("") + "</div>" : "") + '<div class="section"><h3>\u0623\u0636\u0641 \u0645\u0632\u0648\u062F</h3><div class="row"><div class="field"><label>\u0646\u0648\u0639 \u0627\u0644\u0645\u0632\u0648\u062F</label><select class="select" id="set-preset">' + PRESETS.map((p) => '<option value="' + p.id + '">' + p.name + "</option>").join("") + '</select></div><div class="field"><label>\u0627\u0644\u0627\u0633\u0645</label><input class="input" id="set-name" placeholder="Groq"></div></div><div class="field"><label>\u0639\u0646\u0648\u0627\u0646 \u0627\u0644\u0640 API (Base URL)</label><input class="input mono" id="set-base" placeholder="https://api.groq.com/openai/v1"></div><div class="field"><label>\u0627\u0633\u0645 \u0627\u0644\u0645\u0648\u062F\u064A\u0644</label><input class="input mono" id="set-model" placeholder="llama-3.3-70b-versatile"></div><div class="field"><label>\u0627\u0644\u0645\u0641\u062A\u0627\u062D</label><input class="input mono" id="set-key" placeholder="gsk_..." autocomplete="off" spellcheck="false"></div><div style="display:flex;gap:8px"><button class="btn" id="set-verify">\u062A\u062D\u0642\u0642</button><button class="btn primary" id="set-save">\u0627\u062D\u0641\u0638 \u0648\u0631\u0628\u0637</button></div><span class="help" id="set-msg">\u0623\u064A \u0645\u0632\u0648\u062F \u0628\u064A\u0634\u062A\u063A\u0644 \u0628\u0640 OpenAI-compatible API: Groq\u060C OpenRouter\u060C NVIDIA NIM\u060C Together\u060C DeepSeek\u060C Mistral\u060C Cohere \u0648\u063A\u064A\u0631\u0647\u0645.</span></div></div>';
+    return '<div class="modal-body"><div class="field"><label>\u0627\u0644\u0645\u0632\u0648\u062F \u0627\u0644\u062D\u0627\u0644\u064A</label><div class="badge' + (ai.connected ? " wine" : " off") + '">' + (ai.connected ? esc(ai.active.name) + " \u0645\u062A\u0635\u0644" : "\u0645\u0641\u064A\u0634 \u0645\u0632\u0648\u062F \u0645\u062A\u0635\u0644") + '</div></div><div class="section"><h3>Gemini</h3><div class="setting-row"><div class="txt"><b>' + (ai.geminiReady ? "Gemini \u0634\u063A\u0627\u0644 \u0648\u0647\u0648 \u0627\u0644\u0645\u0632\u0648\u062F \u0627\u0644\u0623\u0633\u0627\u0633\u064A" : "\u0627\u0644\u0635\u0642 \u0645\u0641\u062A\u0627\u062D Gemini \u0647\u0646\u0627") + "</b><span>" + (ai.geminiReady ? "\u0627\u0644\u0627\u0642\u062A\u0631\u0627\u062D\u0627\u062A \u0648\u0627\u0644\u0645\u0633\u0627\u0639\u062F \u0628\u064A\u0634\u062A\u063A\u0644\u0648\u0627 \u0639\u0644\u0649 Gemini\u060C \u0648Groq \u0627\u062D\u062A\u064A\u0627\u0637\u064A \u0644\u0648 \u062D\u0635\u0644 \u062E\u0637\u0623 \u0623\u0648 \u062A\u062C\u0627\u0648\u0632 \u062D\u062F." : "Groq \u0634\u063A\u0627\u0644 \u062F\u0644\u0648\u0642\u062A\u064A \u0643\u0627\u062D\u062A\u064A\u0627\u0637\u064A. \u0644\u0645\u0627 \u062A\u062D\u0637 \u0645\u0641\u062A\u0627\u062D Gemini \u0628\u064A\u0628\u0642\u0649 \u0647\u0648 \u0627\u0644\u0623\u0633\u0627\u0633\u064A \u0623\u0648\u062A\u0648\u0645\u0627\u062A\u064A\u0643.") + '</span></div><div class="badge' + (ai.geminiReady ? " wine" : " off") + '">' + (ai.geminiReady ? "Gemini" : "Groq") + "</div></div>" + row(gem) + '</div><div class="field"><label for="set-gkey">\u0645\u0641\u062A\u0627\u062D Gemini</label><div class="key-input"><input class="input" id="set-gkey" placeholder="AIza..." autocomplete="off" spellcheck="false"><button class="btn" id="set-gverify">\u0627\u062A\u0623\u0643\u062F</button></div><span class="help" id="set-gmsg">\u0645\u0641\u062A\u0627\u062D \u0645\u062C\u0627\u0646\u064A \u0645\u0646 https://aistudio.google.com/apikey \u2014 \u0627\u0644\u0635\u0642\u0647 \u0647\u0646\u0627 \u0645\u0631\u0629 \u0648\u0627\u062D\u062F\u0629\u060C \u0628\u064A\u062A\u062E\u0632\u0646 \u0645\u0634\u0641\u0631 \u0639\u0644\u0649 \u062C\u0647\u0627\u0632\u0643\u060C \u0648\u0645\u0634 \u0628\u064A\u062A\u0628\u0639\u062A \u0644\u0623\u064A \u062D\u062F \u063A\u064A\u0631 Google.</span></div>' + (customs.length ? '<div class="section"><h3>\u0645\u0632\u0648\u062F\u064A\u0646 \u0645\u062A\u0648\u0627\u0641\u0642\u064A\u0646 \u0645\u0639 OpenAI</h3>' + customs.map(row).join("") + "</div>" : "") + '<div class="section"><h3>\u0623\u0636\u0641 \u0645\u0632\u0648\u062F</h3><div class="row"><div class="field"><label>\u0646\u0648\u0639 \u0627\u0644\u0645\u0632\u0648\u062F</label><select class="select" id="set-preset">' + PRESETS.map((p) => '<option value="' + p.id + '">' + p.name + "</option>").join("") + '</select></div><div class="field"><label>\u0627\u0644\u0627\u0633\u0645</label><input class="input" id="set-name" placeholder="Groq"></div></div><div class="field"><label>\u0639\u0646\u0648\u0627\u0646 \u0627\u0644\u0640 API (Base URL)</label><input class="input mono" id="set-base" placeholder="https://api.groq.com/openai/v1"></div><div class="field"><label>\u0627\u0633\u0645 \u0627\u0644\u0645\u0648\u062F\u064A\u0644</label><input class="input mono" id="set-model" placeholder="llama-3.3-70b-versatile"></div><div class="field"><label>\u0627\u0644\u0645\u0641\u062A\u0627\u062D</label><input class="input mono" id="set-key" placeholder="gsk_..." autocomplete="off" spellcheck="false"></div><div style="display:flex;gap:8px"><button class="btn" id="set-verify">\u062A\u062D\u0642\u0642</button><button class="btn primary" id="set-save">\u0627\u062D\u0641\u0638 \u0648\u0631\u0628\u0637</button></div><span class="help" id="set-msg">\u0623\u064A \u0645\u0632\u0648\u062F \u0628\u064A\u0634\u062A\u063A\u0644 \u0628\u0640 OpenAI-compatible API: Groq\u060C OpenRouter\u060C NVIDIA NIM\u060C Together\u060C DeepSeek\u060C Mistral\u060C Cohere \u0648\u063A\u064A\u0631\u0647\u0645.</span></div></div>';
   }
   function generalTab() {
     const s = S.data.settings;
-    return '<div class="modal-body"><div class="setting-row"><div class="txt"><b>\u0627\u0644\u0645\u0638\u0647\u0631</b><span>\u062F\u0627\u0643\u0646 \u0641\u062D\u0645\u064A \u0627\u0641\u062A\u0631\u0627\u0636\u064A\u064B\u0627\u060C \u0648\u0627\u0644\u0641\u0627\u062A\u062D \u062B\u064A\u0645 \u0643\u0627\u0645\u0644 \u0645\u0646\u0641\u0635\u0644.</span></div><div class="seg" id="set-theme"><button data-t="dark" class="' + (s.theme === "dark" ? "active" : "") + '">\u062F\u0627\u0643\u0646</button><button data-t="light" class="' + (s.theme === "light" ? "active" : "") + '">\u0641\u0627\u062A\u062D</button></div></div><div class="setting-row"><div class="txt"><b>\u0628\u062F\u0627\u064A\u0629 \u0627\u0644\u0623\u0633\u0628\u0648\u0639</b><span>\u0627\u0644\u0623\u0633\u0628\u0648\u0639 \u0628\u064A\u0628\u062F\u0623 \u0627\u0644\u0633\u0628\u062A \u0648\u064A\u0646\u062A\u0647\u064A \u0627\u0644\u062C\u0645\u0639\u0629.</span></div><div class="badge">\u0627\u0644\u0633\u0628\u062A</div></div><div class="setting-row"><div class="txt"><b>\u0623\u0646\u0648\u0627\u0639 \u0627\u0644\u0645\u062D\u062A\u0648\u0649</b><span>\u0639\u062F\u0651\u0644 \u0627\u0644\u0623\u0646\u0648\u0627\u0639 \u0644\u0643\u0644 \u0645\u0646\u0635\u0629 \u0645\u0646 \u0632\u0631 "\u0627\u0644\u0623\u0646\u0648\u0627\u0639" \u0641\u064A \u0627\u0644\u0634\u0631\u064A\u0637.</span></div><div class="badge">' + S.data.platforms.reduce((n, p) => n + p.types.length, 0) + ' \u0646\u0648\u0639</div></div><div class="setting-row"><div class="txt"><b>\u0645\u0643\u0627\u0646 \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A</b><span class="mono" style="direction:ltr;display:block;word-break:break-all">' + esc(S.info && S.info.storePath || "") + '</span></div></div><div class="setting-row"><div class="txt"><b>\u0627\u0644\u0625\u0635\u062F\u0627\u0631</b><span>Pathline ' + esc(S.info && S.info.version || "1.0.0") + "</span></div></div></div>";
+    return '<div class="modal-body"><div class="setting-row"><div class="txt"><b>\u0627\u0644\u0645\u0638\u0647\u0631</b><span>\u062F\u0627\u0643\u0646 \u0641\u062D\u0645\u064A \u0627\u0641\u062A\u0631\u0627\u0636\u064A\u064B\u0627\u060C \u0648\u0627\u0644\u0641\u0627\u062A\u062D \u062B\u064A\u0645 \u0643\u0627\u0645\u0644 \u0645\u0646\u0641\u0635\u0644.</span></div><div class="seg" id="set-theme"><button data-t="dark" class="' + (s.theme === "dark" ? "active" : "") + '">\u062F\u0627\u0643\u0646</button><button data-t="light" class="' + (s.theme === "light" ? "active" : "") + '">\u0641\u0627\u062A\u062D</button></div></div><div class="setting-row"><div class="txt"><b>\u0628\u062F\u0627\u064A\u0629 \u0627\u0644\u0623\u0633\u0628\u0648\u0639</b><span>\u0627\u0644\u0623\u0633\u0628\u0648\u0639 \u0628\u064A\u0628\u062F\u0623 \u0627\u0644\u0633\u0628\u062A \u0648\u064A\u0646\u062A\u0647\u064A \u0627\u0644\u062C\u0645\u0639\u0629.</span></div><div class="badge">\u0627\u0644\u0633\u0628\u062A</div></div><div class="setting-row"><div class="txt"><b>\u0623\u0646\u0648\u0627\u0639 \u0627\u0644\u0645\u062D\u062A\u0648\u0649</b><span>\u0639\u062F\u0651\u0644 \u0627\u0644\u0623\u0646\u0648\u0627\u0639 \u0644\u0643\u0644 \u0645\u0646\u0635\u0629 \u0645\u0646 \u0632\u0631 "\u0627\u0644\u0623\u0646\u0648\u0627\u0639" \u0641\u064A \u0627\u0644\u0634\u0631\u064A\u0637.</span></div><div class="badge">' + S.data.platforms.reduce((n, p) => n + p.types.length, 0) + ' \u0646\u0648\u0639</div></div><div class="section"><h3>\u0635\u0648\u0631\u062A\u0643 \u0648\u0627\u0633\u0645\u0643</h3><div class="setting-row"><div class="txt"><b>\u0627\u0644\u0635\u0648\u0631\u0629</b><span>\u0635\u0648\u0631\u0629 \u0645\u0646 \u062C\u0647\u0627\u0632\u0643 \u062A\u0638\u0647\u0631 \u0641\u064A \u0627\u0644\u0647\u064A\u062F\u0631 \u062C\u0627\u0646\u0628 \u0627\u0633\u0645\u0643. \u0645\u062D\u0644\u064A\u0629 \u0628\u0627\u0644\u0643\u0627\u0645\u0644\u060C \u0645\u0634 \u0628\u062A\u062A\u0631\u0641\u0639 \u0644\u0623\u064A \u0645\u0643\u0627\u0646.</span></div><div style="display:flex;gap:6px"><button class="btn" id="set-photo">' + (S.profile && S.profile.photo ? "\u063A\u064A\u0651\u0631 \u0627\u0644\u0635\u0648\u0631\u0629" : "\u0627\u062E\u062A\u0627\u0631 \u0635\u0648\u0631\u0629") + "</button>" + (S.profile && S.profile.photo ? '<button class="btn ghost" id="set-photo-clear">\u0634\u064A\u0644\u0647\u0627</button>' : "") + '</div></div><div class="setting-row"><div class="txt"><b>\u0627\u0644\u0627\u0633\u0645</b><span>\u0627\u0644\u0627\u0633\u0645 \u0627\u0644\u0644\u064A \u0628\u064A\u0638\u0647\u0631 \u0641\u064A \u0627\u0644\u0647\u064A\u062F\u0631.</span></div><div style="display:flex;gap:6px"><input class="input" id="set-uname" style="width:150px" value="' + esc(S.profile && S.profile.username || "") + '"><button class="btn" id="set-uname-save">\u0627\u062D\u0641\u0638</button></div></div></div><div class="section"><h3>\u0627\u0644\u0642\u0641\u0644</h3><div class="field"><label for="set-cur">\u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631 \u0627\u0644\u062D\u0627\u0644\u064A\u0629</label><input class="input" id="set-cur" type="password" autocomplete="current-password"></div><div class="row"><div class="field"><label for="set-new">\u0643\u0644\u0645\u0629 \u0633\u0631 \u062C\u062F\u064A\u062F\u0629</label><input class="input" id="set-new" type="password" autocomplete="new-password"></div><div class="field"><label for="set-new2">\u062A\u0623\u0643\u064A\u062F</label><input class="input" id="set-new2" type="password" autocomplete="new-password"></div></div><div style="display:flex;gap:8px"><button class="btn" id="set-pass-save">\u063A\u064A\u0651\u0631 \u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631</button><button class="btn ghost" data-act="lock-now">\u0627\u0642\u0641\u0644 \u0627\u0644\u0628\u0631\u0646\u0627\u0645\u062C \u062F\u0644\u0648\u0642\u062A\u064A</button></div><span class="help">\u0644\u0648 \u0646\u0633\u064A\u062A \u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631: \u0643\u0648\u062F \u0627\u0644\u0627\u0633\u062A\u0631\u062C\u0627\u0639 \u0627\u0644\u0644\u064A \u0623\u062E\u062F\u062A\u0647 \u0623\u0648\u0644 \u0645\u0631\u0629\u060C \u0623\u0648 \u0627\u0645\u0633\u062D auth.json \u0645\u0646 \u0645\u062C\u0644\u062F \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A. \u062E\u0637\u062A\u0643 \u0645\u0634 \u0628\u062A\u062A\u0623\u062B\u0631.</span></div><div class="setting-row"><div class="txt"><b>\u0645\u0643\u0627\u0646 \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A</b><span class="mono" style="direction:ltr;display:block;word-break:break-all">' + esc(S.info && S.info.storePath || "") + '</span></div></div><div class="setting-row"><div class="txt"><b>\u0627\u0644\u0625\u0635\u062F\u0627\u0631</b><span>Pathline ' + esc(S.info && S.info.version || "1.0.0") + "</span></div></div></div>";
   }
   function accessTab() {
     const a = S.apiState || { enabled: false, running: false };
@@ -290,6 +290,50 @@
         draw();
       }));
       if (current === "general") {
+        const photoBtn = el.querySelector("#set-photo");
+        if (photoBtn) photoBtn.addEventListener("click", async () => {
+          try {
+            const r = await api.profile.pickPhoto();
+            if (r && r.canceled) return;
+            await refresh();
+            draw();
+            toast("\u0627\u0644\u0635\u0648\u0631\u0629 \u0627\u062A\u0638\u0628\u0637\u062A");
+          } catch (e) {
+            toast(errText(e), "err");
+          }
+        });
+        const clearBtn = el.querySelector("#set-photo-clear");
+        if (clearBtn) clearBtn.addEventListener("click", async () => {
+          await api.profile.clearPhoto();
+          await refresh();
+          draw();
+          toast("\u0627\u062A\u0634\u0627\u0644\u062A");
+        });
+        const nameSave = el.querySelector("#set-uname-save");
+        if (nameSave) nameSave.addEventListener("click", async () => {
+          try {
+            await api.auth.setUsername({ username: el.querySelector("#set-uname").value });
+            await refresh();
+            draw();
+            toast("\u0627\u0644\u0627\u0633\u0645 \u0627\u062A\u063A\u064A\u0631");
+          } catch (e) {
+            toast(errText(e), "err");
+          }
+        });
+        const passSave = el.querySelector("#set-pass-save");
+        if (passSave) passSave.addEventListener("click", async () => {
+          const next = el.querySelector("#set-new").value;
+          if (next !== el.querySelector("#set-new2").value) return toast("\u0643\u0644\u0645\u062A\u064A\u0646 \u0627\u0644\u0633\u0631 \u0645\u0634 \u0632\u064A \u0628\u0639\u0636", "err");
+          try {
+            await api.auth.change({ current: el.querySelector("#set-cur").value, next });
+            el.querySelector("#set-cur").value = "";
+            el.querySelector("#set-new").value = "";
+            el.querySelector("#set-new2").value = "";
+            toast("\u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631 \u0627\u062A\u063A\u064A\u0631\u062A");
+          } catch (e) {
+            toast(errText(e), "err");
+          }
+        });
         el.querySelectorAll("#set-theme [data-t]").forEach((b) => b.addEventListener("click", async () => {
           await api.setSettings({ theme: b.dataset.t });
           S.data.settings.theme = b.dataset.t;
@@ -507,7 +551,7 @@
     const isEdit = !!channel;
     const platform = ctx().platform;
     let picked = null;
-    const el = mount2('<div class="modal" style="width:min(460px,100%)"><div class="modal-head"><h2>' + (isEdit ? "\u062A\u0639\u062F\u064A\u0644 \u0627\u0644\u0642\u0646\u0627\u0629" : "\u0623\u0636\u0641 \u0642\u0646\u0627\u0629") + '</h2><button class="x" data-close>' + ic("close", "xs") + '</button></div><div class="modal-body"><div class="field"><label>\u0627\u0644\u0645\u0646\u0635\u0629</label><div class="badge">' + esc(platform.name) + '</div></div><div class="field"><label for="ch-name">\u0627\u0633\u0645 \u0627\u0644\u0642\u0646\u0627\u0629</label><input class="input" id="ch-name" placeholder="\u0645\u062B\u0627\u0644: \u0637\u0631\u064A\u0642 \u0627\u0644\u0625\u0633\u0644\u0627\u0645" value="' + esc(isEdit ? channel.name : "") + '"></div><div class="field"><label>\u0644\u0648\u062C\u0648 \u0627\u0644\u0642\u0646\u0627\u0629</label><div class="logo-pick"><div class="logo-preview" id="ch-logo">' + (isEdit && channel.logo ? '<img src="plogo://local/' + esc(channel.logo) + '" alt="">' : I.image) + '</div><button class="btn" id="ch-pick">' + ic("add-channel", "sm") + ' \u0627\u062E\u062A\u0627\u0631 \u0635\u0648\u0631\u0629</button><button class="btn ghost" id="ch-clear">\u0634\u064A\u0644</button></div><span class="help">\u0635\u0648\u0631\u0629 \u0645\u0646 \u062C\u0647\u0627\u0632\u0643 (PNG \u0623\u0648 JPG). \u0647\u062A\u062A\u0642\u0635 \u0645\u0631\u0628\u0639 \u0648\u062A\u062A\u062D\u0641\u0638 \u0645\u062D\u0644\u064A\u064B\u0627 \u062C\u0648\u0647 \u0627\u0644\u062A\u0637\u0628\u064A\u0642.</span></div></div><div class="modal-foot">' + (isEdit ? '<button class="btn danger" id="ch-del">' + ic("delete", "xs") + " \u062D\u0630\u0641</button>" : "") + '<div class="spacer"></div><button class="btn ghost" data-close>\u0625\u0644\u063A\u0627\u0621</button><button class="btn primary" id="ch-save">' + (isEdit ? "\u0627\u062D\u0641\u0638" : "\u0623\u0636\u0641 \u0627\u0644\u0642\u0646\u0627\u0629") + "</button></div></div>");
+    const el = mount2('<div class="modal" style="width:min(460px,100%)"><div class="modal-head"><h2>' + (isEdit ? "\u062A\u0639\u062F\u064A\u0644 \u0627\u0644\u0642\u0646\u0627\u0629" : "\u0623\u0636\u0641 \u0642\u0646\u0627\u0629") + '</h2><button class="x" data-close>' + ic("close", "xs") + '</button></div><div class="modal-body"><div class="field"><label>\u0627\u0644\u0645\u0646\u0635\u0629</label><div class="badge">' + esc(platform.name) + '</div></div><div class="field"><label for="ch-name">\u0627\u0633\u0645 \u0627\u0644\u0642\u0646\u0627\u0629</label><input class="input" id="ch-name" placeholder="\u0645\u062B\u0627\u0644: \u0637\u0631\u064A\u0642 \u0627\u0644\u0625\u0633\u0644\u0627\u0645" value="' + esc(isEdit ? channel.name : "") + '"></div><div class="field"><label for="ch-niche">\u062A\u062E\u0635\u0635 \u0627\u0644\u0642\u0646\u0627\u0629 <span style="color:var(--dim);font-weight:400">(\u0627\u062E\u062A\u064A\u0627\u0631\u064A)</span></label><input class="input" id="ch-niche" placeholder="\u0645\u062B\u0627\u0644: \u0642\u0635\u0635 \u0627\u0644\u0642\u0631\u0622\u0646 \u0648\u0627\u0644\u0631\u0642\u0627\u0626\u0642" value="' + esc(isEdit ? channel.niche || "" : "") + '"></div><div class="field"><label for="ch-audience">\u062C\u0645\u0647\u0648\u0631 \u0627\u0644\u0642\u0646\u0627\u0629 <span style="color:var(--dim);font-weight:400">(\u0627\u062E\u062A\u064A\u0627\u0631\u064A)</span></label><input class="input" id="ch-audience" placeholder="\u0645\u062B\u0627\u0644: \u0634\u0628\u0627\u0628 \u0662\u0660\u2013\u0663\u0665 \u0645\u0647\u062A\u0645 \u0628\u0627\u0644\u062F\u064A\u0646" value="' + esc(isEdit ? channel.audience || "" : "") + '"></div><div class="field"><label for="ch-tone">\u0646\u0628\u0631\u0629 \u0627\u0644\u0642\u0646\u0627\u0629 <span style="color:var(--dim);font-weight:400">(\u0627\u062E\u062A\u064A\u0627\u0631\u064A)</span></label><input class="input" id="ch-tone" placeholder="\u0645\u062B\u0627\u0644: \u0639\u0627\u0645\u064A\u0629 \u0645\u0635\u0631\u064A\u0629 \u0647\u0627\u062F\u064A\u0629\u060C \u0645\u0646 \u063A\u064A\u0631 \u062E\u0637\u0628\u0629" value="' + esc(isEdit ? channel.tone || "" : "") + '"></div><div class="field"><label>\u0644\u0648\u062C\u0648 \u0627\u0644\u0642\u0646\u0627\u0629</label><div class="logo-pick"><div class="logo-preview" id="ch-logo">' + (isEdit && channel.logo ? '<img src="plogo://local/' + esc(channel.logo) + '" alt="">' : I.image) + '</div><button class="btn" id="ch-pick">' + ic("add-channel", "sm") + ' \u0627\u062E\u062A\u0627\u0631 \u0635\u0648\u0631\u0629</button><button class="btn ghost" id="ch-clear">\u0634\u064A\u0644</button></div><span class="help">\u0635\u0648\u0631\u0629 \u0645\u0646 \u062C\u0647\u0627\u0632\u0643 (PNG \u0623\u0648 JPG). \u0647\u062A\u062A\u0642\u0635 \u0645\u0631\u0628\u0639 \u0648\u062A\u062A\u062D\u0641\u0638 \u0645\u062D\u0644\u064A\u064B\u0627 \u062C\u0648\u0647 \u0627\u0644\u062A\u0637\u0628\u064A\u0642.</span></div></div><div class="modal-foot">' + (isEdit ? '<button class="btn danger" id="ch-del">' + ic("delete", "xs") + " \u062D\u0630\u0641</button>" : "") + '<div class="spacer"></div><button class="btn ghost" data-close>\u0625\u0644\u063A\u0627\u0621</button><button class="btn primary" id="ch-save">' + (isEdit ? "\u0627\u062D\u0641\u0638" : "\u0623\u0636\u0641 \u0627\u0644\u0642\u0646\u0627\u0629") + "</button></div></div>");
     el.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", () => el.remove()));
     el.querySelector("#ch-pick").addEventListener("click", async () => {
       const r = await api.pickImage();
@@ -536,11 +580,14 @@
       const name = el.querySelector("#ch-name").value.trim();
       if (!name) return toast2("\u0627\u0643\u062A\u0628 \u0627\u0633\u0645 \u0627\u0644\u0642\u0646\u0627\u0629", "err");
       try {
+        const niche = el.querySelector("#ch-niche").value.trim();
+        const audience = el.querySelector("#ch-audience").value.trim();
+        const tone = el.querySelector("#ch-tone").value.trim();
         if (isEdit) {
-          await api.updateChannel({ id: channel.id, name, logoPath: picked || void 0, clearLogo: el.dataset.cleared === "1" && !picked });
+          await api.updateChannel({ id: channel.id, name, logoPath: picked || void 0, clearLogo: el.dataset.cleared === "1" && !picked, niche, audience, tone });
           toast2("\u0627\u062A\u062D\u0641\u0638\u062A \u0627\u0644\u062A\u0639\u062F\u064A\u0644\u0627\u062A", "ok");
         } else {
-          const r = await api.addChannel({ platformId: platform.id, name, logoPath: picked || void 0 });
+          const r = await api.addChannel({ platformId: platform.id, name, logoPath: picked || void 0, niche, audience, tone });
           await api.setSettings({ activeChannelId: r.channel.id, activeTypeId: null });
           toast2("\u0627\u062A\u0636\u0627\u0641\u062A \u0627\u0644\u0642\u0646\u0627\u0629", "ok");
         }
@@ -735,6 +782,15 @@
     if (a.active) return a.active.kind === "gemini" ? "Gemini" : a.active.name || "\u0627\u0644\u0645\u0632\u0648\u062F";
     return "Gemini";
   }
+  function activeModel() {
+    const a = S.ai && S.ai.active || {};
+    return a.model || "";
+  }
+  function modelLine(r) {
+    const who = r && r.provider || providerName();
+    const model = r && r.model || S.ai && S.ai.active && S.ai.active.model || "";
+    return who + (model ? " \xB7 " + model : "");
+  }
   function msgHtml(m, idx) {
     const cls = m.role === "user" ? "user" : m.error ? "err" : "bot";
     let extra = "";
@@ -742,7 +798,8 @@
       extra = '<div class="apply"><button class="mini-btn" data-act="apply-suggestion" data-idx="' + idx + '">\u0637\u0628\u0651\u0642\u0647 \u0639\u0644\u0649 \u0627\u0644\u062E\u0637\u0629</button><button class="mini-btn plain" data-act="dismiss-suggestion" data-idx="' + idx + '">\u0633\u064A\u0628\u0647\u0627</button></div>';
     }
     const text = String(m.content || "").replace(/\*\*(.+?)\*\*/g, "$1");
-    return '<div class="msg ' + cls + '" dir="auto">' + esc(text) + extra + "</div>";
+    const who = m.model ? '<div class="msg-model">\u0631\u062F \u0645\u0646 ' + esc(m.model) + "</div>" : "";
+    return '<div class="msg ' + cls + '" dir="auto">' + esc(text) + who + extra + "</div>";
   }
   function renderAssistant() {
     const wrap = document.getElementById("assistant");
@@ -755,7 +812,7 @@
       '<button class="qbtn" data-act="ai-quick" data-kind="times">' + ic("publish-time", "xs") + "\u0627\u0642\u062A\u0631\u062D \u0645\u0648\u0627\u0639\u064A\u062F \u0627\u0644\u0646\u0634\u0631</button>"
     ].join("") : '<button class="qbtn" data-act="connect-ai">\u0627\u0631\u0628\u0637 \u0645\u0641\u062A\u0627\u062D ' + pname + "</button>";
     const log = S.chat.length ? S.chat.map(msgHtml).join("") : '<div class="msg bot" style="border-style:dashed;color:var(--muted)">\u0627\u0633\u0623\u0644\u0646\u064A \u0639\u0646 \u0623\u064A \u062D\u0627\u062C\u0629 \u0641\u064A \u0627\u0644\u062E\u0637\u0629: \u0641\u0643\u0631\u0629 \u0644\u064A\u0648\u0645 \u0641\u0627\u0636\u064A\u060C \u062A\u0631\u062A\u064A\u0628 \u0627\u0644\u0623\u0633\u0628\u0648\u0639\u060C \u0623\u0648 \u0645\u0648\u0627\u0639\u064A\u062F \u0627\u0644\u0646\u0634\u0631 \u0627\u0644\u0645\u0646\u0627\u0633\u0628\u0629.</div>';
-    wrap.innerHTML = '<div class="panel asst"><div class="asst-head"><div class="asst-avatar">' + ic("assistant", "sm") + '</div><div><div class="asst-name">\u0627\u0644\u0645\u0633\u0627\u0639\u062F</div><div class="asst-status' + (connected ? "" : " off") + '"><span class="dot"></span>' + (connected ? pname + " \u0645\u062A\u0635\u0644" : "\u0645\u0634 \u0645\u062A\u0635\u0644") + '</div></div><button class="link" data-act="connect-ai">' + (connected ? ic("swap", "xs") + "\u062A\u063A\u064A\u064A\u0631" : "\u0627\u0631\u0628\u0637") + "</button></div>" + (connected ? '<div class="asst-note">\u0645\u0641\u062A\u0627\u062D \u0645\u062D\u0641\u0648\u0638 \u0639\u0644\u0649 \u062C\u0647\u0627\u0632\u0643 \xB7 \u0627\u0644\u0637\u0644\u0628\u0627\u062A \u0628\u062A\u0631\u0648\u062D \u0644\u0640 ' + esc(pname) + " \u0645\u0628\u0627\u0634\u0631\u0629</div>" : '<div class="asst-note">\u0645\u0646 \u063A\u064A\u0631 \u0645\u0641\u062A\u0627\u062D\u060C \u0627\u0644\u062A\u062E\u0637\u064A\u0637 \u0648\u0627\u0644\u062A\u0639\u062F\u064A\u0644 \u0634\u063A\u0627\u0644\u064A\u0646 \u0639\u0627\u062F\u064A \u2014 \u0628\u0633 \u0627\u0642\u062A\u0631\u0627\u062D\u0627\u062A \u0627\u0644\u0630\u0643\u0627\u0621 \u0627\u0644\u0627\u0635\u0637\u0646\u0627\u0639\u064A \u0645\u062A\u0648\u0642\u0641\u0629.</div>') + '<div class="asst-log">' + log + (busy ? '<div class="msg bot"><span class="typing"><i></i><i></i><i></i></span></div>' : "") + '</div><div class="asst-quick">' + quick + '</div><form class="asst-form" id="asst-form"><div class="asst-input"><textarea id="asst-text" rows="1" placeholder="\u0627\u0633\u0623\u0644 \u0639\u0646 \u0627\u0644\u062E\u0637\u0629..." ' + (connected ? "" : "disabled") + '></textarea><button class="send" type="submit" ' + (connected && !busy ? "" : "disabled") + ">" + I.send + "</button></div></form></div>";
+    wrap.innerHTML = '<div class="panel asst"><div class="asst-head"><div class="asst-avatar">' + ic("assistant", "sm") + '</div><div><div class="asst-name">\u0627\u0644\u0645\u0633\u0627\u0639\u062F</div><div class="asst-status' + (connected ? "" : " off") + '"><span class="dot"></span>' + (connected ? pname + " \u0645\u062A\u0635\u0644" : "\u0645\u0634 \u0645\u062A\u0635\u0644") + "</div>" + (connected && activeModel() ? '<div class="asst-model" title="\u0627\u0644\u0645\u0648\u062F\u064A\u0644 \u0627\u0644\u0644\u064A \u0628\u064A\u0631\u062F">' + esc(activeModel()) + "</div>" : "") + '</div><button class="link" data-act="connect-ai">' + (connected ? ic("swap", "xs") + "\u062A\u063A\u064A\u064A\u0631" : "\u0627\u0631\u0628\u0637") + "</button></div>" + (connected ? '<div class="asst-note">\u0645\u0641\u062A\u0627\u062D \u0645\u062D\u0641\u0648\u0638 \u0639\u0644\u0649 \u062C\u0647\u0627\u0632\u0643 \xB7 \u0627\u0644\u0637\u0644\u0628\u0627\u062A \u0628\u062A\u0631\u0648\u062D \u0644\u0640 ' + esc(pname) + " \u0645\u0628\u0627\u0634\u0631\u0629</div>" : '<div class="asst-note">\u0645\u0646 \u063A\u064A\u0631 \u0645\u0641\u062A\u0627\u062D\u060C \u0627\u0644\u062A\u062E\u0637\u064A\u0637 \u0648\u0627\u0644\u062A\u0639\u062F\u064A\u0644 \u0634\u063A\u0627\u0644\u064A\u0646 \u0639\u0627\u062F\u064A \u2014 \u0628\u0633 \u0627\u0642\u062A\u0631\u0627\u062D\u0627\u062A \u0627\u0644\u0630\u0643\u0627\u0621 \u0627\u0644\u0627\u0635\u0637\u0646\u0627\u0639\u064A \u0645\u062A\u0648\u0642\u0641\u0629.</div>') + '<div class="asst-log">' + log + (busy ? '<div class="msg bot"><span class="typing"><i></i><i></i><i></i></span></div>' : "") + '</div><div class="asst-quick">' + quick + '</div><form class="asst-form" id="asst-form"><div class="asst-input"><textarea id="asst-text" rows="1" placeholder="\u0627\u0633\u0623\u0644 \u0639\u0646 \u0627\u0644\u062E\u0637\u0629..." ' + (connected ? "" : "disabled") + '></textarea><button class="send" type="submit" ' + (connected && !busy ? "" : "disabled") + ">" + I.send + "</button></div></form></div>";
     const form = document.getElementById("asst-form");
     if (form) {
       form.addEventListener("submit", (e) => {
@@ -789,7 +846,7 @@
     renderAssistant();
     try {
       const r = await api.ai.chat({ ctx: aiContext(), history: S.chat.map((m) => ({ role: m.role, content: m.content })) });
-      S.chat.push({ role: "assistant", content: r.text });
+      S.chat.push({ role: "assistant", content: r.text, model: modelLine(r) });
     } catch (e) {
       S.chat.push({ role: "assistant", content: errText(e) || "\u062A\u0639\u0630\u0631 \u0627\u0644\u0648\u0635\u0648\u0644 \u0644\u0644\u0645\u0633\u0627\u0639\u062F.", error: true });
     }
@@ -812,17 +869,18 @@
         const r = await api.ai.suggest({ kind: "topic", ctx: aiContext({ targetDayName: import_week3.default.dayLabel(S.weekKey, emptyIdx) }) });
         S.chat.push({
           role: "assistant",
-          content: "\u0641\u0643\u0631\u0629 \u0644\u064A\u0648\u0645 " + import_week3.default.shortDay(S.weekKey, emptyIdx).name + ":\n" + r.topic + (r.description ? "\n" + r.description : "") + (r.time ? "\n\u0645\u0648\u0639\u062F \u0645\u0642\u062A\u0631\u062D: " + import_week3.default.formatTime(r.time) : ""),
+          content: "\u0641\u0643\u0631\u0629 \u0644\u064A\u0648\u0645 " + import_week3.default.shortDay(S.weekKey, emptyIdx).name + ":\n" + r.topic + (r.hook ? "\n\u0627\u0644\u062E\u0637\u0627\u0641: " + r.hook : "") + (r.description ? "\n" + r.description : "") + (r.why ? "\n\u0644\u064A\u0647 \u0644\u0644\u0642\u0646\u0627\u0629 \u062F\u064A: " + r.why : "") + (r.time ? "\n\u0645\u0648\u0639\u062F \u0645\u0642\u062A\u0631\u062D: " + import_week3.default.formatTime(r.time) : ""),
+          model: modelLine(r),
           apply: { kind: "topic", index: emptyIdx, data: r }
         });
       } else if (kind === "week") {
         const r = await api.ai.suggest({ kind: "week", ctx: aiContext() });
         const lines = r.days.map((d) => import_week3.default.shortDay(S.weekKey, d.index).name + ": " + d.topic + (d.time ? " \u2014 " + import_week3.default.formatTime(d.time) : "")).join("\n");
-        S.chat.push({ role: "assistant", content: "\u062E\u0637\u0629 \u0645\u0642\u062A\u0631\u062D\u0629 \u0644\u0644\u0623\u0633\u0628\u0648\u0639:\n" + lines, apply: { kind: "week", data: r } });
+        S.chat.push({ role: "assistant", content: "\u062E\u0637\u0629 \u0645\u0642\u062A\u0631\u062D\u0629 \u0644\u0644\u0623\u0633\u0628\u0648\u0639:\n" + lines, model: modelLine(r), apply: { kind: "week", data: r } });
       } else if (kind === "times") {
         const r = await api.ai.suggest({ kind: "times", ctx: aiContext() });
         const lines = r.times.map((t) => import_week3.default.shortDay(S.weekKey, t.index).name + ": " + import_week3.default.formatTime(t.time)).join("\n");
-        S.chat.push({ role: "assistant", content: "\u0645\u0648\u0627\u0639\u064A\u062F \u0646\u0634\u0631 \u0645\u0642\u062A\u0631\u062D\u0629:\n" + lines, apply: { kind: "times", data: r } });
+        S.chat.push({ role: "assistant", content: "\u0645\u0648\u0627\u0639\u064A\u062F \u0646\u0634\u0631 \u0645\u0642\u062A\u0631\u062D\u0629:\n" + lines, model: modelLine(r), apply: { kind: "times", data: r } });
       }
     } catch (e) {
       S.chat.push({ role: "assistant", content: errText(e) || "\u062A\u0639\u0630\u0631 \u0627\u0644\u0648\u0635\u0648\u0644 \u0644\u0644\u0645\u0633\u0627\u0639\u062F.", error: true });
@@ -838,13 +896,14 @@
     const a = m.apply;
     try {
       if (a.kind === "topic") {
-        await saveDay(a.index, { topic: a.data.topic, description: a.data.description, duration: a.data.duration, time: a.data.time || void 0, materials: a.data.materials });
+        const hook = a.data.hook ? "\u0627\u0644\u062E\u0637\u0627\u0641: " + a.data.hook + "\n" : "";
+        await saveDay(a.index, { topic: a.data.topic, description: hook + (a.data.description || ""), duration: a.data.duration, time: a.data.time || void 0, materials: a.data.materials });
         S.selectedDay = a.index;
       } else if (a.kind === "week") {
         for (const d of a.data.days) {
           const existing = daysFor(c.channel, c.type, S.weekKey)[d.index];
           if (existing && existing.topic) continue;
-          await saveDay(d.index, { topic: d.topic, description: d.description, duration: d.duration, time: d.time || void 0, materials: d.materials });
+          await saveDay(d.index, { topic: d.topic, description: (d.hook ? "\u0627\u0644\u062E\u0637\u0627\u0641: " + d.hook + "\n" : "") + (d.description || ""), duration: d.duration, time: d.time || void 0, materials: d.materials });
         }
       } else if (a.kind === "times") {
         for (const t of a.data.times) {
@@ -874,6 +933,118 @@
     if (t.dataset.act === "connect-ai") openSettings("ai");
     if (t.dataset.act === "ask-ai-topic") runQuick("topic");
   });
+
+  // src/renderer/views/auth.js
+  function mount3() {
+    const root = document.getElementById("lock-root");
+    root.innerHTML = "";
+    const el = document.createElement("div");
+    el.className = "lock-screen";
+    root.appendChild(el);
+    return el;
+  }
+  function shell(inner, note) {
+    return '<div class="lock-card"><div class="lock-mark">' + MARK + '</div><h2 class="lock-title">Pathline</h2>' + (note ? '<p class="lock-note">' + note + "</p>" : "") + inner + "</div>";
+  }
+  function footer() {
+    return '<div class="lock-foot">\u062A\u062E\u0637\u064A\u0637 \u0627\u0644\u0645\u062D\u062A\u0648\u0649 \xB7 \u0646\u0633\u062E\u0629 \u0645\u062D\u0644\u064A\u0629 \u0639\u0644\u0649 \u062C\u0647\u0627\u0632\u0643</div>';
+  }
+  function renderAuth(mode) {
+    if (mode === "setup") return renderSetup();
+    return renderLock();
+  }
+  function renderSetup() {
+    const el = mount3();
+    el.innerHTML = shell(
+      '<div class="lock-body"><div class="field"><label for="lk-user">\u0627\u0633\u0645 \u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645</label><input class="input" id="lk-user" autocomplete="username" placeholder="\u0627\u0633\u0645\u0643"></div><div class="field"><label for="lk-pass">\u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631</label><input class="input" id="lk-pass" type="password" autocomplete="new-password" placeholder="\u0666 \u062D\u0631\u0648\u0641 \u0623\u0648 \u0623\u0631\u0642\u0627\u0645 \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644"></div><div class="field"><label for="lk-pass2">\u062A\u0623\u0643\u064A\u062F \u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631</label><input class="input" id="lk-pass2" type="password" autocomplete="new-password"></div><div class="lock-err" id="lk-err"></div><button class="btn primary lock-btn" id="lk-go">\u0627\u0641\u062A\u062D \u0627\u0644\u0628\u0631\u0646\u0627\u0645\u062C</button><p class="lock-help">\u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631 \u0628\u062A\u062A\u062E\u0632\u0646 \u0645\u0634\u0641\u0631\u0629 (\u0647\u0627\u0634) \u0639\u0644\u0649 \u062C\u0647\u0627\u0632\u0643\u060C \u0648\u0645\u0641\u064A\u0634 \u062D\u062F \u064A\u0642\u062F\u0631 \u064A\u0642\u0631\u0627\u0647\u0627. \u0628\u064A\u0627\u0646\u0627\u062A \u062E\u0637\u062A\u0643 \u0645\u0634 \u0628\u062A\u062A\u0642\u0641\u0644 \u0628\u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631\u060C \u0641\u0644\u0648 \u0646\u0633\u064A\u062A\u0647\u0627 \u0645\u0641\u064A\u0634 \u064A\u0648\u0645 \u0628\u064A\u0636\u064A\u0639.</p></div>',
+      "\u0623\u0648\u0644 \u0645\u0631\u0629 \u062A\u0641\u062A\u062D \u0627\u0644\u0628\u0631\u0646\u0627\u0645\u062C. \u0627\u0639\u0645\u0644 \u0627\u0633\u0645 \u0648\u0643\u0644\u0645\u0629 \u0633\u0631 \u0644\u0646\u0641\u0633\u0643."
+    ) + footer();
+    const err = el.querySelector("#lk-err");
+    const go = async () => {
+      const username = el.querySelector("#lk-user").value.trim();
+      const password = el.querySelector("#lk-pass").value;
+      const again = el.querySelector("#lk-pass2").value;
+      err.textContent = "";
+      if (password !== again) {
+        err.textContent = "\u0643\u0644\u0645\u062A\u064A\u0646 \u0627\u0644\u0633\u0631 \u0645\u0634 \u0632\u064A \u0628\u0639\u0636.";
+        return;
+      }
+      try {
+        const r = await api.auth.setup({ username, password });
+        showRecoveryCode(r.recoveryCode);
+      } catch (e) {
+        err.textContent = errText(e);
+      }
+    };
+    el.querySelector("#lk-go").addEventListener("click", go);
+    el.querySelectorAll("#lk-user,#lk-pass,#lk-pass2").forEach((i) => i.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") go();
+    }));
+    el.querySelector("#lk-user").focus();
+  }
+  function showRecoveryCode(code) {
+    const el = mount3();
+    el.innerHTML = shell(
+      '<div class="lock-body"><div class="lock-note-strong">\u0643\u0648\u062F \u0627\u0644\u0627\u0633\u062A\u0631\u062C\u0627\u0639</div><div class="recovery-code" id="rc-code">' + esc(code) + '</div><p class="lock-help">\u0627\u0643\u062A\u0628 \u0627\u0644\u0643\u0648\u062F \u062F\u0647 \u0641\u064A \u0645\u0643\u0627\u0646 \u0622\u0645\u0646 (\u0648\u0631\u0642\u0629 \u0623\u0648 \u0645\u062F\u064A\u0631 \u0643\u0644\u0645\u0627\u062A \u0633\u0631). \u0644\u0648 \u0646\u0633\u064A\u062A \u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631\u060C \u0627\u0644\u0643\u0648\u062F \u062F\u0647 \u0628\u064A\u0631\u062C\u0639\u0643 \u0644\u0644\u0628\u0631\u0646\u0627\u0645\u062C \u0645\u0646 \u063A\u064A\u0631 \u0645\u0627 \u062A\u0644\u0645\u0633 \u0623\u064A \u064A\u0648\u0645 \u0645\u0646 \u062E\u0637\u062A\u0643.</p><button class="btn" id="rc-copy">\u0627\u0646\u0633\u062E \u0627\u0644\u0643\u0648\u062F</button><button class="btn primary lock-btn" id="rc-done">\u062F\u062E\u0644\u0646\u064A \u0639\u0644\u0649 \u0627\u0644\u0628\u0631\u0646\u0627\u0645\u062C</button></div>',
+      "\u0627\u0644\u062E\u0637\u0648\u0629 \u0627\u0644\u0623\u062E\u064A\u0631\u0629"
+    ) + footer();
+    el.querySelector("#rc-copy").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(code);
+        el.querySelector("#rc-copy").textContent = "\u0627\u062A\u0646\u0633\u062E";
+      } catch (e) {
+      }
+    });
+    el.querySelector("#rc-done").addEventListener("click", () => startApp());
+  }
+  function renderLock(info) {
+    const el = mount3();
+    el.innerHTML = shell(
+      '<div class="lock-body"><div class="field"><label for="lk-user">\u0627\u0633\u0645 \u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645</label><input class="input" id="lk-user" autocomplete="username" placeholder="\u0627\u0633\u0645 \u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645"></div><div class="field"><label for="lk-pass">\u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631</label><input class="input" id="lk-pass" type="password" autocomplete="current-password" placeholder="\u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631"></div><div class="lock-err" id="lk-err"></div><button class="btn primary lock-btn" id="lk-go">\u0627\u0641\u062A\u062D</button><button class="link-btn" id="lk-forgot">\u0646\u0633\u064A\u062A \u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631\u061F</button></div>',
+      "\u0627\u0644\u0628\u0631\u0646\u0627\u0645\u062C \u0645\u0642\u0641\u0648\u0644. \u0627\u062F\u062E\u0644 \u0627\u0633\u0645\u0643 \u0648\u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631."
+    ) + footer();
+    const err = el.querySelector("#lk-err");
+    const go = async () => {
+      err.textContent = "";
+      try {
+        await api.auth.unlock({ username: el.querySelector("#lk-user").value.trim(), password: el.querySelector("#lk-pass").value });
+        startApp();
+      } catch (e) {
+        err.textContent = errText(e);
+      }
+    };
+    el.querySelector("#lk-go").addEventListener("click", go);
+    el.querySelectorAll("#lk-user,#lk-pass").forEach((i) => i.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") go();
+    }));
+    el.querySelector("#lk-forgot").addEventListener("click", () => renderRecover());
+    el.querySelector("#lk-pass").focus();
+  }
+  function renderRecover() {
+    const el = mount3();
+    el.innerHTML = shell(
+      '<div class="lock-body"><div class="field"><label for="lk-code">\u0643\u0648\u062F \u0627\u0644\u0627\u0633\u062A\u0631\u062C\u0627\u0639</label><input class="input mono" id="lk-code" placeholder="XXXX-XXXX-XXXX-XXXX" spellcheck="false"></div><div class="field"><label for="lk-pass">\u0643\u0644\u0645\u0629 \u0633\u0631 \u062C\u062F\u064A\u062F\u0629</label><input class="input" id="lk-pass" type="password" autocomplete="new-password" placeholder="\u0666 \u062D\u0631\u0648\u0641 \u0623\u0648 \u0623\u0631\u0642\u0627\u0645 \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644"></div><div class="field"><label for="lk-pass2">\u062A\u0623\u0643\u064A\u062F \u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631</label><input class="input" id="lk-pass2" type="password" autocomplete="new-password"></div><div class="lock-err" id="lk-err"></div><button class="btn primary lock-btn" id="lk-go">\u0631\u062C\u0651\u0639\u0646\u064A \u0644\u0644\u0628\u0631\u0646\u0627\u0645\u062C</button><button class="link-btn" id="lk-back">\u0631\u062C\u0648\u0639</button><p class="lock-help">\u0644\u0648 \u0627\u0644\u0643\u0648\u062F \u0646\u0641\u0633\u0647 \u0636\u0627\u0639 \u0645\u0646\u0643: \u0627\u0642\u0641\u0644 \u0627\u0644\u0628\u0631\u0646\u0627\u0645\u062C\u060C \u0648\u0641\u064A \u0645\u062C\u0644\u062F \u0628\u064A\u0627\u0646\u0627\u062A\u0647 \u0627\u0645\u0633\u062D \u0645\u0644\u0641 <span class="mono">auth.json</span> \u0628\u0633\u060C \u0648\u0647\u064A\u0641\u062A\u062D\u0644\u0643 \u0634\u0627\u0634\u0629 \u0643\u0644\u0645\u0629 \u0633\u0631 \u062C\u062F\u064A\u062F\u0629. \u0645\u0644\u0641 \u062E\u0637\u062A\u0643 <span class="mono">pathline.json</span> \u0645\u0634 \u0628\u064A\u062A\u0644\u0645\u0633.</p></div>',
+      "\u0627\u0644\u0627\u0633\u062A\u0631\u062C\u0627\u0639 \u0628\u0643\u0648\u062F \u0627\u0644\u0627\u0633\u062A\u0631\u062C\u0627\u0639 \u0627\u0644\u0644\u064A \u0623\u062E\u062F\u062A\u0647 \u0623\u0648\u0644 \u0645\u0631\u0629"
+    ) + footer();
+    const err = el.querySelector("#lk-err");
+    const go = async () => {
+      err.textContent = "";
+      const password = el.querySelector("#lk-pass").value;
+      if (password !== el.querySelector("#lk-pass2").value) {
+        err.textContent = "\u0643\u0644\u0645\u062A\u064A\u0646 \u0627\u0644\u0633\u0631 \u0645\u0634 \u0632\u064A \u0628\u0639\u0636.";
+        return;
+      }
+      try {
+        await api.auth.recover({ code: el.querySelector("#lk-code").value, password });
+        startApp();
+      } catch (e) {
+        err.textContent = errText(e);
+      }
+    };
+    el.querySelector("#lk-go").addEventListener("click", go);
+    el.querySelector("#lk-back").addEventListener("click", () => renderLock());
+    el.querySelector("#lk-code").focus();
+  }
 
   // src/renderer/app.js
   var api = window.pathline;
@@ -961,8 +1132,28 @@
     const sub = $("#brand-sub");
     if (sub) sub.textContent = c.channel ? c.channel.name + " \xB7 " + (c.type ? c.type.name : "") : "\u062E\u0637 \u0623\u0633\u0628\u0648\u0639\u064A \u0644\u0643\u0644 \u0642\u0646\u0627\u0629";
   }
+  function renderWho() {
+    const p = S.data && S.data.profile || {};
+    const name = String(p.username || "");
+    const who = $("#who-name");
+    if (who) who.textContent = name || "\u2014";
+    const img = $("#avatar-img");
+    const ini = $("#avatar-initial");
+    if (!img || !ini) return;
+    if (p.photo) {
+      img.src = "plogo://local/" + p.photo;
+      img.style.display = "block";
+      ini.style.display = "none";
+    } else {
+      img.removeAttribute("src");
+      img.style.display = "none";
+      ini.style.display = "grid";
+      ini.textContent = name.trim().charAt(0) || "\u0648";
+    }
+  }
   function renderAll() {
     if (!S.data) return;
+    renderWho();
     renderPlatformTabs();
     renderToolbar();
     const label = $("#week-label");
@@ -1022,6 +1213,9 @@
     return Object.assign({
       platform: c.platform ? c.platform.name : "",
       channel: c.channel ? c.channel.name : "",
+      channelNiche: c.channel && c.channel.niche || "",
+      channelAudience: c.channel && c.channel.audience || "",
+      channelTone: c.channel && c.channel.tone || "",
       type: c.type ? c.type.name : "",
       weekLabel: import_week4.default.weekLabel(S.weekKey),
       weekKey: S.weekKey,
@@ -1118,6 +1312,16 @@
         if (b) b.remove();
         return;
       }
+      if (act === "lock-now") {
+        await api.auth.lock();
+        S.data = null;
+        ["#week-panel", "#day-panel", "#assistant", "#channel-chips", "#type-chips", "#platform-tabs", "#overlay-root", "#lock-root"].forEach((sel) => {
+          const el = document.querySelector(sel);
+          if (el) el.innerHTML = "";
+        });
+        renderAuth("lock");
+        return;
+      }
     } catch (err) {
       toast2(err.message || "\u062D\u0635\u0644 \u062E\u0637\u0623", "err");
     }
@@ -1130,7 +1334,10 @@
     if (e.key === "ArrowLeft" && (e.ctrlKey || e.metaKey)) shiftWeek(1);
     if (e.key === "ArrowRight" && (e.ctrlKey || e.metaKey)) shiftWeek(-1);
   });
+  var wired = false;
   function wireWindow() {
+    if (wired) return;
+    wired = true;
     $("#tb-min").onclick = () => api.win.minimize();
     $("#tb-max").onclick = () => api.win.maximize();
     $("#tb-close").onclick = () => api.win.close();
@@ -1147,7 +1354,7 @@
     $("#btn-manage-types").onclick = () => openPlatformsManager();
     api.onDataChanged(() => refresh(true));
   }
-  async function boot() {
+  async function startApp() {
     const st = await api.getState();
     S.data = st;
     S.ai = st.ai;
@@ -1155,6 +1362,8 @@
     S.info = st.info;
     S.weekOffset = st.settings.weekOffset || 0;
     S.weekKey = S.weekOffset ? import_week4.default.shiftWeek(import_week4.default.weekKeyOf(/* @__PURE__ */ new Date()), S.weekOffset) : import_week4.default.weekKeyOf(/* @__PURE__ */ new Date());
+    const lock = document.getElementById("lock-root");
+    if (lock) lock.innerHTML = "";
     applyTheme();
     wireWindow();
     renderAll();
@@ -1162,6 +1371,14 @@
       if (st.ai && st.ai.connected) api.setSettings({ onboardingDone: true });
       else openFirstRun();
     }
+  }
+  async function boot() {
+    const a = await api.auth.state();
+    if (!a.configured || !a.unlocked) {
+      renderAuth(a.configured ? "lock" : "setup");
+      return;
+    }
+    await startApp();
   }
   boot().catch((e) => {
     document.body.innerHTML = '<pre style="color:#f88;padding:20px">' + esc(e.stack || e.message) + "</pre>";

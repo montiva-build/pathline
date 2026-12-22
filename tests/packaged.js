@@ -1,4 +1,5 @@
 const { _electron: electron } = require('playwright-core');
+const { signIn } = require('./helpers');
 const path = require('path');
 (async () => {
   const app = await electron.launch({
@@ -7,6 +8,7 @@ const path = require('path');
     env: Object.assign({}, process.env, { PATHLINE_USERDATA: '/tmp/pathline-userdata' })
   });
   const win = await app.firstWindow();
+  await signIn(win);
   const errors = [];
   win.on('pageerror', (e) => errors.push(e.message));
   win.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });

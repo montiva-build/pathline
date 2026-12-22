@@ -39,19 +39,19 @@ function shiftWeek(key, delta) {
 function weekLabel(key) {
   const dates = weekDates(key);
   const a = dates[0], b = dates[6];
-  if (a.getMonth() === b.getMonth()) return a.getDate() + ' – ' + b.getDate() + ' ' + MONTHS[b.getMonth()];
+  if (a.getMonth() === b.getMonth()) return a.getDate() + ' – ' + b.getDate() + ' ' + MONTHS[b.getMonth()] + ' ' + b.getFullYear();
   if (a.getFullYear() !== b.getFullYear()) {
     return a.getDate() + ' ' + MONTHS[a.getMonth()] + ' ' + a.getFullYear() + ' – ' + b.getDate() + ' ' + MONTHS[b.getMonth()] + ' ' + b.getFullYear();
   }
-  return a.getDate() + ' ' + MONTHS[a.getMonth()] + ' – ' + b.getDate() + ' ' + MONTHS[b.getMonth()];
+  return a.getDate() + ' ' + MONTHS[a.getMonth()] + ' – ' + b.getDate() + ' ' + MONTHS[b.getMonth()] + ' ' + b.getFullYear();
 }
 function dayLabel(key, i) {
   const d = weekDates(key)[i];
-  return DAY_NAMES[i] + ' ' + d.getDate() + ' ' + MONTHS[d.getMonth()];
+  return DAY_NAMES[i] + ' ' + d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear();
 }
 function shortDay(key, i) {
   const d = weekDates(key)[i];
-  return { name: DAY_NAMES[i], date: d.getDate(), month: MONTHS[d.getMonth()], iso: ymd(d) };
+  return { name: DAY_NAMES[i], date: d.getDate(), month: MONTHS[d.getMonth()], year: d.getFullYear(), iso: ymd(d) };
 }
 // "20:30" -> "8:30 م"
 function formatTime(hhmm) {

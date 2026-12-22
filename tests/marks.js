@@ -1,5 +1,6 @@
 // The two one-tap marks in front of every topic: "تم المونتاج" and "تم النشر".
 const { _electron: electron } = require('playwright-core');
+const { signIn } = require('./helpers');
 const path = require('path');
 const fs = require('fs');
 
@@ -21,6 +22,7 @@ function check(name, cond, extra) {
     env: Object.assign({}, process.env, { PATHLINE_USERDATA: USERDATA })
   });
   const win = await app.firstWindow();
+  await signIn(win);
   const errors = [];
   win.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
   win.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + m.text()); });

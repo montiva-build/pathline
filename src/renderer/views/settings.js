@@ -42,11 +42,15 @@ function aiTab() {
 
   return '<div class="modal-body">' +
     '<div class="field"><label>المزود الحالي</label><div class="badge' + (ai.connected ? ' wine' : ' off') + '">' + (ai.connected ? esc(ai.active.name) + ' متصل' : 'مفيش مزود متصل') + '</div></div>' +
-    '<div class="section"><h3>Gemini (الافتراضي)</h3>' + row(gem) + '</div>' +
+    '<div class="section"><h3>Gemini</h3>' +
+      '<div class="setting-row"><div class="txt"><b>' + (ai.geminiReady ? 'Gemini شغال وهو المزود الأساسي' : 'الصق مفتاح Gemini هنا') + '</b>' +
+        '<span>' + (ai.geminiReady ? 'الاقتراحات والمساعد بيشتغلوا على Gemini، وGroq احتياطي لو حصل خطأ أو تجاوز حد.' : 'Groq شغال دلوقتي كاحتياطي. لما تحط مفتاح Gemini بيبقى هو الأساسي أوتوماتيك.') + '</span></div>' +
+        '<div class="badge' + (ai.geminiReady ? ' wine' : ' off') + '">' + (ai.geminiReady ? 'Gemini' : 'Groq') + '</div></div>' +
+      row(gem) + '</div>' +
     '<div class="field"><label for="set-gkey">مفتاح Gemini</label><div class="key-input">' +
       '<input class="input" id="set-gkey" placeholder="AIza..." autocomplete="off" spellcheck="false">' +
       '<button class="btn" id="set-gverify">اتأكد</button></div>' +
-      '<span class="help" id="set-gmsg">المفتاح بيتخزن مشفر على جهازك، ومش بيتبعت لأي حد غير Google.</span></div>' +
+      '<span class="help" id="set-gmsg">مفتاح مجاني من https://aistudio.google.com/apikey — الصقه هنا مرة واحدة، بيتخزن مشفر على جهازك، ومش بيتبعت لأي حد غير Google.</span></div>' +
     (customs.length ? '<div class="section"><h3>مزودين متوافقين مع OpenAI</h3>' + customs.map(row).join('') + '</div>' : '') +
     '<div class="section"><h3>أضف مزود</h3>' +
       '<div class="row"><div class="field"><label>نوع المزود</label><select class="select" id="set-preset">' +
@@ -67,6 +71,24 @@ function generalTab() {
       '<div class="seg" id="set-theme"><button data-t="dark" class="' + (s.theme === 'dark' ? 'active' : '') + '">داكن</button><button data-t="light" class="' + (s.theme === 'light' ? 'active' : '') + '">فاتح</button></div></div>' +
     '<div class="setting-row"><div class="txt"><b>بداية الأسبوع</b><span>الأسبوع بيبدأ السبت وينتهي الجمعة.</span></div><div class="badge">السبت</div></div>' +
     '<div class="setting-row"><div class="txt"><b>أنواع المحتوى</b><span>عدّل الأنواع لكل منصة من زر "الأنواع" في الشريط.</span></div><div class="badge">' + S.data.platforms.reduce((n, p) => n + p.types.length, 0) + ' نوع</div></div>' +
+    '<div class="section"><h3>صورتك واسمك</h3>' +
+      '<div class="setting-row"><div class="txt"><b>الصورة</b><span>صورة من جهازك تظهر في الهيدر جانب اسمك. محلية بالكامل، مش بتترفع لأي مكان.</span></div>' +
+        '<div style="display:flex;gap:6px">' +
+        '<button class="btn" id="set-photo">' + (S.profile && S.profile.photo ? 'غيّر الصورة' : 'اختار صورة') + '</button>' +
+        (S.profile && S.profile.photo ? '<button class="btn ghost" id="set-photo-clear">شيلها</button>' : '') +
+        '</div></div>' +
+      '<div class="setting-row"><div class="txt"><b>الاسم</b><span>الاسم اللي بيظهر في الهيدر.</span></div>' +
+        '<div style="display:flex;gap:6px"><input class="input" id="set-uname" style="width:150px" value="' + esc((S.profile && S.profile.username) || '') + '">' +
+        '<button class="btn" id="set-uname-save">احفظ</button></div></div>' +
+    '</div>' +
+    '<div class="section"><h3>القفل</h3>' +
+      '<div class="field"><label for="set-cur">كلمة السر الحالية</label><input class="input" id="set-cur" type="password" autocomplete="current-password"></div>' +
+      '<div class="row"><div class="field"><label for="set-new">كلمة سر جديدة</label><input class="input" id="set-new" type="password" autocomplete="new-password"></div>' +
+        '<div class="field"><label for="set-new2">تأكيد</label><input class="input" id="set-new2" type="password" autocomplete="new-password"></div></div>' +
+      '<div style="display:flex;gap:8px"><button class="btn" id="set-pass-save">غيّر كلمة السر</button>' +
+        '<button class="btn ghost" data-act="lock-now">اقفل البرنامج دلوقتي</button></div>' +
+      '<span class="help">لو نسيت كلمة السر: كود الاسترجاع اللي أخدته أول مرة، أو امسح auth.json من مجلد البيانات. خطتك مش بتتأثر.</span>' +
+    '</div>' +
     '<div class="setting-row"><div class="txt"><b>مكان البيانات</b><span class="mono" style="direction:ltr;display:block;word-break:break-all">' + esc((S.info && S.info.storePath) || '') + '</span></div></div>' +
     '<div class="setting-row"><div class="txt"><b>الإصدار</b><span>Pathline ' + esc((S.info && S.info.version) || '1.0.0') + '</span></div></div>' +
   '</div>';
@@ -115,6 +137,44 @@ export function openSettings(tab) {
     el.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { current = b.dataset.tab; draw(); }));
 
     if (current === 'general') {
+      const photoBtn = el.querySelector('#set-photo');
+      if (photoBtn) photoBtn.addEventListener('click', async () => {
+        try {
+          const r = await api.profile.pickPhoto();
+          if (r && r.canceled) return;
+          await refresh();
+          draw();
+          toast('الصورة اتظبطت');
+        } catch (e) { toast(errText(e), 'err'); }
+      });
+      const clearBtn = el.querySelector('#set-photo-clear');
+      if (clearBtn) clearBtn.addEventListener('click', async () => {
+        await api.profile.clearPhoto();
+        await refresh();
+        draw();
+        toast('اتشالت');
+      });
+      const nameSave = el.querySelector('#set-uname-save');
+      if (nameSave) nameSave.addEventListener('click', async () => {
+        try {
+          await api.auth.setUsername({ username: el.querySelector('#set-uname').value });
+          await refresh();
+          draw();
+          toast('الاسم اتغير');
+        } catch (e) { toast(errText(e), 'err'); }
+      });
+      const passSave = el.querySelector('#set-pass-save');
+      if (passSave) passSave.addEventListener('click', async () => {
+        const next = el.querySelector('#set-new').value;
+        if (next !== el.querySelector('#set-new2').value) return toast('كلمتين السر مش زي بعض', 'err');
+        try {
+          await api.auth.change({ current: el.querySelector('#set-cur').value, next });
+          el.querySelector('#set-cur').value = '';
+          el.querySelector('#set-new').value = '';
+          el.querySelector('#set-new2').value = '';
+          toast('كلمة السر اتغيرت');
+        } catch (e) { toast(errText(e), 'err'); }
+      });
       el.querySelectorAll('#set-theme [data-t]').forEach((b) => b.addEventListener('click', async () => {
         await api.setSettings({ theme: b.dataset.t });
         S.data.settings.theme = b.dataset.t;
