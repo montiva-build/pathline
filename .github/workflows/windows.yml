@@ -45,7 +45,7 @@ jobs:
           grep -c 'MUI_LANGUAGE' scripts/installer.nsi
           sed -e 's#\.\./build/icon\.ico#..\\build\\icon.ico#g' \
               -e 's#\.\./dist/win-unpacked/\*\.\*#..\\dist\\win-unpacked\\*.*#g' \
-              -e 's#\.\./dist/Pathline-Setup-1\.0\.0\.exe#..\\dist\\Pathline-Setup-1.0.0.exe#g' \
+              -e 's#\.\./dist/Pathline-Setup-\${APPVER}\.exe#..\\dist\\Pathline-Setup-${APPVER}.exe#g' \
               -e 's#\$LOCALAPPDATA/Programs/Pathline#$LOCALAPPDATA\\Programs\\Pathline#g' \
               -e 's#\$INSTDIR/Pathline\.exe#$INSTDIR\\Pathline.exe#g' \
               -e 's#\$INSTDIR/Uninstall\.exe#$INSTDIR\\Uninstall.exe#g' \
@@ -73,7 +73,7 @@ jobs:
           Write-Host "installer version: $ver"
           & $mk /V2 /DAPPVER=$ver scripts/installer-win.nsi
           if ($LASTEXITCODE -ne 0) { throw "makensis failed" }
-          Get-Item dist/Pathline-Setup-1.0.0.exe | Format-List Name,Length
+          Get-ChildItem dist/Pathline-Setup-*.exe | Format-List Name,Length
 
       - name: Show artifact
         shell: bash
