@@ -145,7 +145,10 @@ export function openDayEditor(index, isNew, mode, extraIndex) {
             '</select></div>' +
           '</div>'
         : '') +
-      '<div class="field"><label for="d-time">وقت النشر</label><input class="input" id="d-time" type="time" value="' + esc(d.time || '20:30') + '"></div>' +
+      '<div class="row">' +
+        '<div class="field"><label for="d-date">التاريخ</label><input class="input" id="d-date" type="date" value="' + esc(Week.shortDay(S.weekKey, index).iso) + '"></div>' +
+        '<div class="field"><label for="d-time">وقت النشر</label><input class="input" id="d-time" type="time" value="' + esc(d.time || '20:30') + '"></div>' +
+      '</div>' +
       '<div class="field"><label for="d-desc">' + scriptLabel + '</label><textarea class="textarea script-box" id="d-desc" rows="10" placeholder="' + (isVideo ? 'اكتب الإسكريبت كامل: الخطاف والبداية والنهاية' : 'اكتب نص المنشور كامل') + '">' + esc(d.script || '') + '</textarea></div>' +
       (!isVideo
         ? '<div class="field"><label>صورة المنشور</label><div class="logo-pick">' +
@@ -157,8 +160,8 @@ export function openDayEditor(index, isNew, mode, extraIndex) {
       '<div class="field"><label>العناوين المقترحة <span style="color:var(--dim);font-weight:400">(اختياري)</span></label><div id="d-titles">' +
         (d.titles && d.titles.length ? d.titles : ['']).map((t) => '<div class="title-row"><input class="input" value="' + esc(t) + '" placeholder="عنوان بديل"><button type="button" class="icon-mini danger" data-title-del>' + ic('close', 'xs') + '</button></div>').join('') +
       '</div><button type="button" class="ghost-btn small" id="d-title-add">' + ic('add-channel', 'xs') + ' أضف عنوان</button></div>' +
-      '<div class="field"><label for="d-desc-short">الوصف</label><textarea class="textarea" id="d-desc-short" rows="3" placeholder="سطرين وصف للموضوع">' + esc(d.description || '') + '</textarea></div>' +
-      '<div class="field"><label for="d-tags">التاجز / الكلمات المفتاحية</label><input class="input" id="d-tags" placeholder="افصل بينهم بفاصلة" value="' + esc((d.tags || []).join('، ')) + '"></div>' +
+      '<div class="field"><label for="d-desc-short">الوصف</label><textarea class="textarea desc-box" id="d-desc-short" rows="4" maxlength="5000" placeholder="وصف الموضوع (لحد ٥٠٠٠ حرف)">' + esc(d.description || '') + '</textarea><span class="count" id="d-desc-count"></span></div>' +
+      '<div class="field"><label for="d-tags">التاجز / الكلمات المفتاحية</label><textarea class="textarea tags-box" id="d-tags" rows="2" maxlength="600" placeholder="افصل بينهم بفاصلة (لحد ٦٠٠ حرف)">' + esc((d.tags || []).join('، ')) + '</textarea><span class="count" id="d-tags-count"></span></div>' +
       '<div class="field"><label>حالة المونتاج</label><div class="seg" id="d-montage">' +
         [['none', 'لم يبدأ'], ['progress', 'قيد المونتاج'], ['done', 'تم المونتاج']].map(([v, l]) => '<button type="button" data-v="' + v + '" class="' + (d.montage === v ? 'active' : '') + '">' + l + '</button>').join('') +
       '</div></div>' +
@@ -198,6 +201,15 @@ export function openDayEditor(index, isNew, mode, extraIndex) {
     else b.closest('.title-row').querySelector('input').value = '';
   }));
   el.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => el.remove()));
+  // live character counters, so he sees the limit before the field stops taking text
+  [['#d-desc-short', '#d-desc-count', 5000], ['#d-tags', '#d-tags-count', 600]].forEach(([sel, outSel, max]) => {
+    const box = el.querySelector(sel);
+    const out = el.querySelector(outSel);
+    if (!box || !out) return;
+    const paint = () => { out.textContent = box.value.length + ' / ' + max; out.classList.toggle('full', box.value.length >= max); };
+    box.addEventListener('input', paint);
+    paint();
+  });
   // choosing the video type sets the matching format, and he can still change it himself
   const vtypeEl = el.querySelector('#d-vtype');
   if (vtypeEl) vtypeEl.addEventListener('change', () => {
@@ -245,9 +257,10 @@ export function openDayEditor(index, isNew, mode, extraIndex) {
     const steps = {};
     el.querySelectorAll('#d-steps [data-k]').forEach((b) => { steps[b.dataset.k] = b.classList.contains('on'); });
     const titles = Array.from(el.querySelectorAll('#d-titles input')).map((i) => i.value.trim()).filter(Boolean);
-    const tags = el.querySelector('#d-tags').value.split(/[,،]/).map((x) => x.trim()).filter(Boolean);
+    const tags = el.querySelector('#d-tags').value.split(/[,،\n]/).map((x) => x.trim()).filter(Boolean);
     const copiesEl = el.querySelector('#d-copies');
     const mirrors = copiesEl ? Array.from(copiesEl.querySelectorAll('input[data-platform]')).filter((i) => i.checked).map((i) => i.dataset.platform) : (d.mirrors || []);
+    const dateVal = el.querySelector('#d-date').value;
     const patch = {
       topic,
       script: el.querySelector('#d-desc').value,
@@ -255,6 +268,7 @@ export function openDayEditor(index, isNew, mode, extraIndex) {
       tags,
       mirrors,
       description: el.querySelector('#d-desc-short').value.trim(),
+      date: dateVal,
       time: el.querySelector('#d-time').value || '20:30',
       image,
       montage,
@@ -269,7 +283,20 @@ export function openDayEditor(index, isNew, mode, extraIndex) {
     try {
       await api.setDay({ channelId: c.channel.id, typeId: c.type.id, week: S.weekKey, day: index, patch, extraIndex });
       el.remove();
-      S.selectedDay = index;
+      // follow the topic to the date he picked, so it shows up in the week straight away
+      const picked = Week.parseYmd(dateVal);
+      if (picked) {
+        const wk = Week.weekKeyOf(picked);
+        S.selectedDay = Week.dayIndex(picked);
+        if (wk !== S.weekKey) {
+          const off = Math.round((Week.parseYmd(wk) - Week.parseYmd(Week.weekKeyOf(new Date()))) / 604800000);
+          S.weekOffset = off;
+          S.weekKey = wk;
+          api.setSettings({ weekOffset: off });
+        }
+      } else {
+        S.selectedDay = index;
+      }
       await refresh(true);
       toast(isNew ? 'اتضاف الموضوع' : 'اتحفظ', 'ok');
     } catch (e) { toast(errText(e) || 'حصل خطأ', 'err'); }

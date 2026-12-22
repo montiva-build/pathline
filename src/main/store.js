@@ -1,7 +1,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const { weekKeyOf, normalizeTime } = require('../shared/week');
+const { weekKeyOf, parseYmd, dayIndex, normalizeTime } = require('../shared/week');
 
 const DEFAULT_PLATFORMS = [
   { id: 'youtube', name: 'يوتيوب', types: [
@@ -25,6 +25,24 @@ function uid(prefix) {
 }
 function str(v, max) { return String(v == null ? '' : v).slice(0, max || 400).trim(); }
 
+// Tags hold up to 600 characters in total; nothing is cut mid-word, extra items are dropped.
+const TAGS_MAX = 600;
+function cleanTags(input) {
+  const list = Array.isArray(input) ? input : String(input || '').split(/[,،\n]/);
+  const out = [];
+  let total = 0;
+  for (const raw of list) {
+    const t = str(raw, 60);
+    if (!t) continue;
+    const add = t.length + (out.length ? 2 : 0);
+    if (total + add > TAGS_MAX) break;
+    total += add;
+    out.push(t);
+    if (out.length >= 60) break;
+  }
+  return out;
+}
+
 function cleanOne(input) {
   const d = input || {};
   const steps = d.steps || {};
@@ -42,8 +60,8 @@ function cleanOne(input) {
     topic: str(d.topic, 200),
     script: str(d.script, 8000),
     titles: Array.isArray(d.titles) ? d.titles.map((t) => str(t, 200)).filter(Boolean).slice(0, 6) : [],
-    tags: Array.isArray(d.tags) ? d.tags.map((t) => str(t, 40)).filter(Boolean).slice(0, 12) : [],
-    description: str(d.description, 2000),
+    tags: cleanTags(d.tags),
+    description: str(d.description, 5000),
     time: normalizeTime(d.time) || '20:30',
     duration: str(d.duration, 40),
     format,
@@ -353,22 +371,68 @@ class Store {
   setDay(channelId, typeId, weekKey, index, patch, extraIndex) {
     const i = Number(index);
     if (!(i >= 0 && i <= 6)) throw new Error('day index out of range');
+    // A date picked in the modal wins over the slot the modal was opened from:
+    // the topic goes to that day, even in another week, and its copies follow it.
+    const p = Object.assign({}, patch || {});
+    const wanted = p.date ? parseYmd(p.date) : null;
+    delete p.date;
+    if (wanted) {
+      const toWeek = weekKeyOf(wanted);
+      const toIndex = dayIndex(wanted);
+      if (toWeek !== weekKey || toIndex !== i) {
+        return this.relocate({ channelId, typeId, fromWeek: weekKey, fromIndex: i, extraIndex, toWeek, toIndex, patch: p });
+      }
+    }
     const week = this._week(channelId, typeId, weekKey);
     if (extraIndex != null) {
       const host = week[String(i)];
       if (!host || !Array.isArray(host.more) || !host.more[Number(extraIndex)]) throw new Error('day item not found');
       const n = Number(extraIndex);
-      const mergedExtra = cleanOne(Object.assign({}, host.more[n], patch || {}));
+      const mergedExtra = cleanOne(Object.assign({}, host.more[n], p));
       if (!mergedExtra.topic) host.more.splice(n, 1);
       else host.more[n] = mergedExtra;
       this.save();
       return mergedExtra.topic ? mergedExtra : null;
     }
     const current = week[String(i)] || null;
-    const merged = cleanDay(Object.assign({}, current || {}, patch || {}));
+    const merged = cleanDay(Object.assign({}, current || {}, p));
     if (!merged.topic) { delete week[String(i)]; this.syncMirrors(channelId, typeId, weekKey, i); this.save(); return null; }
     week[String(i)] = merged;
     this.syncMirrors(channelId, typeId, weekKey, i);
+    this.save();
+    return merged;
+  }
+
+  // Move a topic to another day (any week). The old slot is emptied, its copies go,
+  // and the topic lands on the chosen date with fresh copies there.
+  relocate({ channelId, typeId, fromWeek, fromIndex, extraIndex, toWeek, toIndex, patch }) {
+    const srcWeek = this._week(channelId, typeId, fromWeek);
+    let base = {};
+    if (extraIndex != null) {
+      const host = srcWeek[String(fromIndex)];
+      base = (host && Array.isArray(host.more) && host.more[Number(extraIndex)]) ? Object.assign({}, host.more[Number(extraIndex)]) : {};
+    } else if (srcWeek[String(fromIndex)]) {
+      base = Object.assign({}, srcWeek[String(fromIndex)]);
+    }
+    const merged = cleanOne(Object.assign({}, base, patch || {}));
+    if (!merged.topic) return null;
+    if (extraIndex != null) {
+      const host = srcWeek[String(fromIndex)];
+      if (host && Array.isArray(host.more)) host.more.splice(Number(extraIndex), 1);
+    } else {
+      this.deleteMirrors(channelId, typeId, fromWeek, fromIndex);
+      delete srcWeek[String(fromIndex)];
+    }
+    const tWeek = this._week(channelId, typeId, toWeek);
+    const host = tWeek[String(toIndex)];
+    if (host && host.topic) {
+      // the chosen day already has a topic: this one stacks under it, nothing is replaced
+      host.more = Array.isArray(host.more) ? host.more : [];
+      host.more.push(merged);
+    } else {
+      tWeek[String(toIndex)] = cleanDay(Object.assign({}, merged, { more: [] }));
+    }
+    this.syncMirrors(channelId, typeId, toWeek, toIndex);
     this.save();
     return merged;
   }
