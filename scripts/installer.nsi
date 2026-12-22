@@ -1,11 +1,13 @@
 ﻿Unicode true
 !include "MUI2.nsh"
 !define APPNAME "Pathline"
-!define APPVER "1.0.0"
+!ifndef APPVER
+  !define APPVER "1.1.0"
+!endif
 !define PUBLISHER "Pathline"
 
 Name "${APPNAME}"
-OutFile "../dist/Pathline-Setup-1.0.0.exe"
+OutFile "../dist/Pathline-Setup-${APPVER}.exe"
 InstallDir "$LOCALAPPDATA/Programs/Pathline"
 InstallDirRegKey HKCU "Software/Pathline" "InstallDir"
 RequestExecutionLevel user
