@@ -30,7 +30,6 @@ ShowUninstDetails show
 !insertmacro MUI_UNPAGE_INSTFILES
 
 !insertmacro MUI_LANGUAGE "Arabic"
-!insertmacro MUI_LANGUAGE "English"
 
 Section "Pathline" SecMain
   SetOutPath "$INSTDIR"
