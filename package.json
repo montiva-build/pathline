@@ -56,7 +56,6 @@
       "installerLanguages": [
         "ar_SA"
       ],
-      "multiLanguageInstaller": false,
       "unicode": true,
       "deleteAppDataOnUninstall": false
     }

@@ -27,6 +27,10 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Bundle renderer
         run: npm run bundle
+      - name: Verify installer language is Arabic
+        run: |
+          node -e "const {LangConfigurator}=require('app-builder-lib/out/targets/nsis/nsisLang.js');const c=new LangConfigurator(require('./package.json').build.nsis);console.log('resolved installer languages:',JSON.stringify(c.langs));if(c.langs.length!==1||c.langs[0]!=='ar_SA'){console.error('installer is NOT Arabic-only');process.exit(1)}"
+
       - name: Build NSIS installer
         run: npx electron-builder --win nsis --x64 --publish never
       - name: Show artifact
