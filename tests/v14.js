@@ -4,8 +4,8 @@ const path = require('path');
 const fs = require('fs');
 const { signIn } = require('./helpers');
 
-const UD = '/tmp/pathline-v14';
-const OUT = '/tmp/shots-v14';
+const UD = process.env.PATHLINE_ASAR ? '/tmp/pathline-v14-pub' : '/tmp/pathline-v14';
+const OUT = process.env.PATHLINE_ASAR ? '/tmp/shots-v14-pub' : '/tmp/shots-v14';
 fs.rmSync(UD, { recursive: true, force: true });
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
@@ -16,7 +16,8 @@ const check = (n, c, e) => { results.push({ n, ok: !!c }); console.log((c ? 'PAS
 const SCRIPT = 'الخطاف: إنت عمرك حسيت إن دعوتك اتأخرت؟\n\nأول حاجة: الدعاء مش بيضيع، وده وعد.\nتاني حاجة: الاستعجال بيقطع الأثر.\nتالت حاجة: الدعاء اللي بتسيبه بيترجع لك في وقته.\n\nالخاتمة: استنى وخليك واثق، والخير في التوقيت مش في السرعة.';
 
 (async () => {
-  const app = await electron.launch({ args: ['.', '--no-sandbox'], cwd: path.join(__dirname, '..'), env: Object.assign({}, process.env, { PATHLINE_USERDATA: UD }) });
+  const target = process.env.PATHLINE_ASAR || '.';
+  const app = await electron.launch({ args: [target, '--no-sandbox'], cwd: path.join(__dirname, '..'), env: Object.assign({}, process.env, { PATHLINE_USERDATA: UD }) });
   const win = await app.firstWindow();
   await signIn(win);
   await win.waitForTimeout(900);
@@ -163,6 +164,8 @@ const SCRIPT = 'الخطاف: إنت عمرك حسيت إن دعوتك اتأخ�
   await win.fill('#d-topic', 'موضوع بيتنسخ');
   await win.fill('#d-desc', 'نص المنشور اللي هيتنسخ');
   await win.check('#d-copies input[data-platform="instagram"]');
+  await win.check('#d-copies input[data-platform="tiktok"]');
+  await shot('08-copies-modal');
   await win.click('#d-save');
   await win.waitForTimeout(1200);
   const copied = await win.evaluate(async () => {
@@ -227,17 +230,49 @@ const SCRIPT = 'الخطاف: إنت عمرك حسيت إن دعوتك اتأخ�
   }
   check('كل منصة فيها طريقة تضيف قناة', added.every((x) => !x.endsWith('none')), JSON.stringify(added));
 
-  // ---- 6) stacked topics on the same day survive the merge ----
-  const stacked = await win.evaluate(async () => {
-    const st = await window.pathline.getState();
-    const ch = st.channels.find((c) => c.platformId === 'youtube');
-    const wk = Object.keys(st.plans[ch.id].videos)[0];
-    await window.pathline.setDay({ channelId: ch.id, typeId: 'videos', week: wk, day: 2, patch: { topic: 'الموضوع الأول', videoType: 'shorts', description: 'سكريبت أول' } });
-    const cur = (await window.pathline.getState()).plans[ch.id].videos[wk]['2'];
-    cur.more = [{ topic: 'الموضوع التاني', videoType: 'long', description: 'سكريبت تاني', time: '21:00', format: '16:9', steps: {}, materials: [], mirrors: [] }];
-    return { wk, ch: ch.id, has: cur.more.length };
-  });
-  check('الإضافة على نفس اليوم بتتخزن كموضوع تاني', stacked.has === 1);
+  // ---- 6) two topics on the same day: the legacy merge stacks them, it never moves them ----
+  await app.close();
+  const legacy = {
+    version: 1,
+    platforms: [
+      { id: 'youtube', name: 'يوتيوب', types: [{ id: 'shorts', name: 'شورتس' }, { id: 'long', name: 'فيديوهات طويلة' }, { id: 'community', name: 'بوستات تفاعل' }] },
+      { id: 'facebook', name: 'فيسبوك', types: [{ id: 'reels', name: 'ريلز' }, { id: 'posts', name: 'بوستات' }] },
+      { id: 'instagram', name: 'إنستجرام', types: [{ id: 'reels', name: 'ريلز' }, { id: 'posts', name: 'بوستات' }] },
+      { id: 'tiktok', name: 'تيك توك', types: [{ id: 'videos', name: 'فيديوهات' }] }
+    ],
+    channels: [{ id: 'chY', platformId: 'youtube', name: 'قناة قديمة' }],
+    plans: { chY: {
+      shorts: { '2026-12-19': { '2': { topic: 'موضوع الشورت', time: '20:30', description: 'إسكريبت الشورت', montage: 'progress', progress: 40 } } },
+      long: { '2026-12-19': { '2': { topic: 'موضوع الفيديو الطويل', time: '21:00', description: 'إسكريبت الفيديو الطويل', montage: 'none' } } },
+      community: {}
+    } },
+    settings: { theme: 'dark', activePlatform: 'youtube', activeChannelId: 'chY', activeTypeId: 'shorts', onboardingDone: true }
+  };
+  fs.writeFileSync(path.join(UD, 'pathline.json'), JSON.stringify(legacy, null, 2));
+  const app2 = await electron.launch({ args: [target, '--no-sandbox'], cwd: path.join(__dirname, '..'), env: Object.assign({}, process.env, { PATHLINE_USERDATA: UD }) });
+  const win2 = await app2.firstWindow();
+  await win2.waitForTimeout(1500);
+  await signIn(win2);
+  await win2.waitForTimeout(1000);
+  await win2.click('[data-act="day"][data-num="2"]');
+  await win2.waitForTimeout(800);
+  const stackedUi = await win2.evaluate(() => ({
+    extras: document.querySelectorAll('.day-extra').length,
+    rowExtras: document.querySelectorAll('.wtitle.extra').length,
+    titles: Array.from(document.querySelectorAll('.day-title,.extra-title')).map((t) => t.textContent),
+    types: Array.from(document.querySelectorAll('.day-extra .tag')).map((t) => t.textContent),
+    text: (document.querySelector('.day-extra') || {}).innerText || ''
+  }));
+  check('الموضوعين بيظهروا تحت بعض في نفس اليوم', stackedUi.extras === 1 && stackedUi.titles.length === 2, JSON.stringify(stackedUi));
+  check('الموضوع التاني بيعرض الإسكريبت بتاعه', /إسكريبت الفيديو الطويل/.test(stackedUi.text || ''), (stackedUi.text || '').slice(0, 80));
+  check('كل موضوع محتفظ بنوعه', (stackedUi.types[0] || '') === 'فيديو طويل', JSON.stringify(stackedUi.types));
+  check('مفيش موضوع اتنقل ليوم تاني', stackedUi.rowExtras >= 1, String(stackedUi.rowExtras));
+  await win2.evaluate(() => { const b = document.querySelector('.day-body'); if (b) b.scrollTop = b.scrollHeight; });
+  await win2.waitForTimeout(500);
+  await win2.screenshot({ path: path.join(OUT, '09-stacked.png') });
+  const migrated = JSON.parse(fs.readFileSync(path.join(UD, 'pathline.json'), 'utf8'));
+  check('الأنواع القديمة اتشالت من البيانات', !migrated.plans.chY.shorts && !migrated.plans.chY.long && !!migrated.plans.chY.videos, Object.keys(migrated.plans.chY).join(','));
+  await app2.close();
 
   const errs = [];
   win.on('pageerror', (e) => errs.push(e.message));

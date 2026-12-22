@@ -155,7 +155,7 @@ function extraCard(m, i, n) {
         '<button class="icon-btn" data-act="edit-extra" data-num="' + i + '" data-extra="' + n + '" title="تعديل">' + ic('edit', 'xs') + '</button>' +
         '<button class="icon-btn danger" data-act="del-extra" data-num="' + i + '" data-extra="' + n + '" title="حذف">' + ic('delete', 'xs') + '</button>' +
       '</span></div>' +
-    '<div class="extra-script">' + (m.description ? esc(m.description) : '<span class="script-empty">مفيش إسكريبت لسه.</span>') + '</div>' +
+    '<div class="extra-script">' + (m.script ? esc(m.script) : '<span class="script-empty">مفيش إسكريبت لسه.</span>') + '</div>' +
     '<div class="extra-marks">' +
       '<button class="wact' + (m.montage === 'done' ? ' on' : '') + '" data-act="toggle-extra-montage" data-num="' + i + '" data-extra="' + n + '"><span class="tick">' + I.tick + '</span>تم المونتاج</button>' +
       '<button class="wact' + (m.published ? ' on' : '') + '" data-act="toggle-extra-publish" data-num="' + i + '" data-extra="' + n + '"><span class="tick">' + I.tick + '</span>تم النشر</button>' +
