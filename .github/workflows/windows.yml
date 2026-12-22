@@ -34,12 +34,24 @@ jobs:
       - name: Package app directory
         run: npx electron-builder --win dir --x64 --publish never
 
-      - name: Check the installer script is Arabic
+      - name: Prepare Arabic installer script for Windows paths
         shell: bash
         run: |
           grep -q 'MUI_LANGUAGE "Arabic"' scripts/installer.nsi
-          echo "installer script language: Arabic only"
           grep -c 'MUI_LANGUAGE' scripts/installer.nsi
+          sed -e 's#\.\./build/icon\.ico#..\\build\\icon.ico#g' \
+              -e 's#\.\./dist/win-unpacked/\*\.\*#..\\dist\\win-unpacked\\*.*#g' \
+              -e 's#\.\./dist/Pathline-Setup-1\.0\.0\.exe#..\\dist\\Pathline-Setup-1.0.0.exe#g' \
+              -e 's#\$LOCALAPPDATA/Programs/Pathline#$LOCALAPPDATA\\Programs\\Pathline#g' \
+              -e 's#\$INSTDIR/Pathline\.exe#$INSTDIR\\Pathline.exe#g' \
+              -e 's#\$INSTDIR/Uninstall\.exe#$INSTDIR\\Uninstall.exe#g' \
+              -e 's#\$DESKTOP/Pathline\.lnk#$DESKTOP\\Pathline.lnk#g' \
+              -e 's#\$SMPROGRAMS/Pathline#$SMPROGRAMS\\Pathline#g' \
+              -e 's#Software/Pathline#Software\\Pathline#g' \
+              -e 's#Software/Microsoft/Windows/CurrentVersion/Uninstall/Pathline#Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Pathline#g' \
+              scripts/installer.nsi > scripts/installer-win.nsi
+          echo '--- windows script paths ---'
+          grep -nE 'OutFile|File /r|MUI_ICON|InstallDir |CreateShortcut|WriteRegStr HKCU "Software' scripts/installer-win.nsi | head -20
 
       - name: Compile Arabic installer with NSIS
         shell: pwsh
@@ -53,7 +65,7 @@ jobs:
           if (-not $mk) { choco install nsis -y --no-progress; $mk = "${env:ProgramFiles(x86)}\NSIS\makensis.exe" }
           if (-not (Test-Path $mk)) { throw "makensis not found" }
           Write-Host "using $mk"
-          & $mk /V2 scripts/installer.nsi
+          & $mk /V2 scripts/installer-win.nsi
           if ($LASTEXITCODE -ne 0) { throw "makensis failed" }
           Get-Item dist/Pathline-Setup-1.0.0.exe | Format-List Name,Length
 
