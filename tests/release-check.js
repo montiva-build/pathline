@@ -3,7 +3,7 @@ const fs = require('fs');
 const UD = '/tmp/pathline-release';
 fs.rmSync(UD, { recursive: true, force: true });
 (async () => {
-  const app = await electron.launch({ args: ['/tmp/rel2/app/resources/app.asar', '--no-sandbox'], cwd: '/tmp/pathline', env: Object.assign({}, process.env, { PATHLINE_USERDATA: UD }) });
+  const app = await electron.launch({ args: ['/tmp/rel5/app/resources/app.asar', '--no-sandbox'], cwd: '/tmp/pathline', env: Object.assign({}, process.env, { PATHLINE_USERDATA: UD }) });
   const win = await app.firstWindow();
   const errs = [];
   win.on('pageerror', (e) => errs.push(e.message));

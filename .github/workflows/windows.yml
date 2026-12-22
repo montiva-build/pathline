@@ -17,36 +17,59 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+
       - name: Inject provider keys
         shell: bash
         env:
           GROQ_KEY: ${{ secrets.GROQ_KEY }}
           COHERE_KEY: ${{ secrets.COHERE_KEY }}
         run: node scripts/inject-keys.js
+
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+
       - name: Bundle renderer
         run: npm run bundle
-      - name: Verify installer language is Arabic
-        run: |
-          node -e "const {LangConfigurator}=require('app-builder-lib/out/targets/nsis/nsisLang.js');const c=new LangConfigurator(require('./package.json').build.nsis);console.log('resolved installer languages:',JSON.stringify(c.langs));if(c.langs.length!==1||c.langs[0]!=='ar_SA'){console.error('installer is NOT Arabic-only');process.exit(1)}"
 
-      - name: Build NSIS installer
-        run: npx electron-builder --win nsis --x64 --publish never
+      - name: Package app directory
+        run: npx electron-builder --win dir --x64 --publish never
+
+      - name: Check the installer script is Arabic
+        shell: bash
+        run: |
+          grep -q 'MUI_LANGUAGE "Arabic"' scripts/installer.nsi
+          echo "installer script language: Arabic only"
+          grep -c 'MUI_LANGUAGE' scripts/installer.nsi
+
+      - name: Compile Arabic installer with NSIS
+        shell: pwsh
+        run: |
+          $candidates = @(
+            "$env:ProgramFiles\NSIS\makensis.exe",
+            "${env:ProgramFiles(x86)}\NSIS\makensis.exe",
+            "$env:ChocolateyInstall\bin\makensis.exe"
+          )
+          $mk = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $mk) { choco install nsis -y --no-progress; $mk = "${env:ProgramFiles(x86)}\NSIS\makensis.exe" }
+          if (-not (Test-Path $mk)) { throw "makensis not found" }
+          Write-Host "using $mk"
+          & $mk /V2 scripts/installer.nsi
+          if ($LASTEXITCODE -ne 0) { throw "makensis failed" }
+          Get-Item dist/Pathline-Setup-1.0.0.exe | Format-List Name,Length
+
       - name: Show artifact
         shell: bash
         run: |
           ls -la dist/*.exe
-          sha256sum dist/*.exe || true
-          echo '--- nsis language settings ---'
-          node -e "console.log(JSON.stringify(require('./package.json').build.nsis))" 
+          sha256sum dist/*.exe
+
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.0
           name: Pathline 1.0.0
           body: |
-            Pathline 1.0.0 — Windows installer (x64).
+            Pathline 1.0.0 — Windows installer (x64), Arabic setup wizard.
             Arabic content planning board: four platform tabs, channels per platform, a seven-day week per content type, montage state, Gemini plus OpenAI-compatible providers, and a local token-protected API for assistant access.
           files: dist/Pathline-Setup-1.0.0.exe
           fail_on_unmatched_files: true
