@@ -41,7 +41,8 @@ const seed = '/tmp/pathline-userdata';
   await win.reload(); await win.waitForTimeout(1600);
 
   const st = await win.evaluate(() => window.pathline.getState());
-  check('packaged version 1.2.0', st.info.version === '1.2.0', st.info.version);
+  const expected = require('../package.json').version;
+  check('packaged version ' + expected, st.info.version === expected, st.info.version);
   check('both providers carry keys', st.ai.providers.filter((p) => p.id !== 'gemini').every((p) => p.hasKey), st.ai.providers.map((p) => p.name + (p.hasKey ? '+' : '-')).join(','));
   check('Groq active', st.ai.provider === 'groq-default', st.ai.provider);
 

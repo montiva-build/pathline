@@ -34,7 +34,9 @@ export function renderWeek() {
   const days = daysFor(c.channel, c.type, S.weekKey);
   const filled = days.filter((d) => d && d.topic).length;
   const empty = 7 - filled;
-  wrap.innerHTML = '<div class="panel">' +
+  const prevList = wrap.querySelector('.week-list');
+  const keepTop = prevList ? prevList.scrollTop : 0;
+  wrap.innerHTML = '<div class="panel week-panel">' +
     '<div class="panel-head"><h2>خطة الأسبوع</h2><span class="sub">' + filled + ' منشورات' + (empty ? ' · ' + empty + ' فاضي' : '') + '</span></div>' +
     '<div class="week-list">' + days.map((d, i) => {
       const sd = Week.shortDay(S.weekKey, i);
@@ -46,6 +48,18 @@ export function renderWeek() {
         '<span class="wrow-side"><span class="wtime">' + ic('publish-time', 'xs') + (d ? esc(Week.formatTime(d.time)) : '—') + '</span>' + pillFor(d) + '</span>' +
         rowMarks(d, i) + '</div>';
     }).join('') + '</div></div>';
+
+  // Keep the list where he left it, and only show the "more below" fade while there is more.
+  const list = wrap.querySelector('.week-list');
+  const panel = wrap.querySelector('.week-panel');
+  if (list && panel) {
+    list.scrollTop = keepTop;
+    const upd = () => panel.classList.toggle('at-end', list.scrollTop + list.clientHeight >= list.scrollHeight - 4);
+    list.addEventListener('scroll', upd, { passive: true });
+    window.addEventListener('resize', upd);
+    upd();
+    requestAnimationFrame(upd);
+  }
 }
 
 function stepBtn(day, key, label, index) {

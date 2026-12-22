@@ -170,11 +170,23 @@
     const days = daysFor(c.channel, c.type, S.weekKey);
     const filled = days.filter((d) => d && d.topic).length;
     const empty = 7 - filled;
-    wrap.innerHTML = '<div class="panel"><div class="panel-head"><h2>\u062E\u0637\u0629 \u0627\u0644\u0623\u0633\u0628\u0648\u0639</h2><span class="sub">' + filled + " \u0645\u0646\u0634\u0648\u0631\u0627\u062A" + (empty ? " \xB7 " + empty + " \u0641\u0627\u0636\u064A" : "") + '</span></div><div class="week-list">' + days.map((d, i) => {
+    const prevList = wrap.querySelector(".week-list");
+    const keepTop = prevList ? prevList.scrollTop : 0;
+    wrap.innerHTML = '<div class="panel week-panel"><div class="panel-head"><h2>\u062E\u0637\u0629 \u0627\u0644\u0623\u0633\u0628\u0648\u0639</h2><span class="sub">' + filled + " \u0645\u0646\u0634\u0648\u0631\u0627\u062A" + (empty ? " \xB7 " + empty + " \u0641\u0627\u0636\u064A" : "") + '</span></div><div class="week-list">' + days.map((d, i) => {
       const sd = import_week.default.shortDay(S.weekKey, i);
       const state = !d || !d.topic ? "empty" : d.montage;
       return '<div class="wrow' + (i === S.selectedDay ? " selected" : "") + '" data-act="day" data-num="' + i + '" data-state="' + state + '" data-pub="' + (d && d.published ? "1" : "0") + '"><span class="wrow-top"><span class="wday">' + esc(sd.name) + " " + sd.date + '</span></span><span class="wtitle' + (d && d.topic ? "" : " empty") + '">' + (d && d.topic ? esc(d.topic) : "\u0644\u0633\u0647 \u0641\u0627\u0636\u064A \u2014 \u0645\u062D\u062A\u0627\u062C \u0645\u0648\u0636\u0648\u0639") + "</span>" + (d && d.topic ? '<span class="wmeta">' + esc(c.type && c.type.name || "") + (d.duration ? " \xB7 " + esc(d.duration) : "") + "</span>" : '<span class="wmeta">' + esc(c.type && c.type.name || "") + "</span>") + '<span class="wrow-side"><span class="wtime">' + ic("publish-time", "xs") + (d ? esc(import_week.default.formatTime(d.time)) : "\u2014") + "</span>" + pillFor(d) + "</span>" + rowMarks(d, i) + "</div>";
     }).join("") + "</div></div>";
+    const list = wrap.querySelector(".week-list");
+    const panel = wrap.querySelector(".week-panel");
+    if (list && panel) {
+      list.scrollTop = keepTop;
+      const upd = () => panel.classList.toggle("at-end", list.scrollTop + list.clientHeight >= list.scrollHeight - 4);
+      list.addEventListener("scroll", upd, { passive: true });
+      window.addEventListener("resize", upd);
+      upd();
+      requestAnimationFrame(upd);
+    }
   }
   function stepBtn(day, key, label, index) {
     const on = !!(day.steps && day.steps[key]);
