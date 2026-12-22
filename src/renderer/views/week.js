@@ -110,7 +110,7 @@ export function renderDay() {
     '</div>' +
     '<div class="day-actions">' +
       (d.montage !== 'done' ? '<button class="btn' + (d.published ? '' : ' primary') + '" data-act="set-montage" data-state="done" data-num="' + i + '">' + ic('check', 'sm') + ' اعتمد المونتاج</button>' : '<button class="btn ghost" data-act="set-montage" data-state="progress" data-num="' + i + '">رجّع لقيد المونتاج</button>') +
-      '<button class="btn' + (d.published ? '' : d.montage === 'done' ? ' primary' : ' ghost') + '" data-act="set-publish" data-state="' + (d.published ? 'false' : 'true') + '" data-num="' + i + '">' + ic(d.published ? 'check' : 'publish-time', 'sm') + (d.published ? ' اتشير للنشر' : ' تم النشر') + '</button>' +
+      '<button class="btn' + (d.published ? ' on' : d.montage === 'done' ? ' primary' : ' ghost') + '" data-act="set-publish" data-state="' + (d.published ? 'false' : 'true') + '" data-num="' + i + '" title="' + (d.published ? 'الغي علامة النشر' : 'علّم إن المنشور اتنشر') + '">' + ic(d.published ? 'check' : 'publish-time', 'sm') + ' تم النشر</button>' +
       '<button class="btn ghost" data-act="edit-day" data-num="' + i + '">' + ic('edit', 'sm') + ' تعديل</button>' +
       '<button class="btn ghost" data-act="move-day" data-num="' + i + '">' + ic('postpone', 'sm') + ' تأجيل</button>' +
     '</div></div>';

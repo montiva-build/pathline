@@ -41,7 +41,7 @@ const seed = '/tmp/pathline-userdata';
   await win.reload(); await win.waitForTimeout(1600);
 
   const st = await win.evaluate(() => window.pathline.getState());
-  check('packaged version 1.1.0', st.info.version === '1.1.0', st.info.version);
+  check('packaged version 1.2.0', st.info.version === '1.2.0', st.info.version);
   check('both providers carry keys', st.ai.providers.filter((p) => p.id !== 'gemini').every((p) => p.hasKey), st.ai.providers.map((p) => p.name + (p.hasKey ? '+' : '-')).join(','));
   check('Groq active', st.ai.provider === 'groq-default', st.ai.provider);
 
@@ -57,6 +57,29 @@ const seed = '/tmp/pathline-userdata';
   await scan('board dark');
   await win.screenshot({ path: OUT + '/dark.png' });
 
+  // the two one-tap marks in front of every topic
+  const marks = await win.evaluate(() => {
+    const rows = Array.from(document.querySelectorAll('.wrow')).filter((r) => r.querySelector('.wtitle') && !r.querySelector('.wtitle.empty'));
+    return {
+      topics: rows.length,
+      marks: document.querySelectorAll('.wact').length,
+      labels: Array.from(document.querySelectorAll('.wacts')).map((e) => e.innerText.replace(/\s+/g, ' ').trim())
+    };
+  });
+  check('every topic carries both marks', marks.marks === marks.topics * 2 && marks.topics > 3, JSON.stringify({ topics: marks.topics, marks: marks.marks }));
+  check('marks read تم المونتاج and تم النشر', marks.labels.every((l) => l.includes('تم المونتاج') && l.includes('تم النشر')), marks.labels[0]);
+  await win.click('[data-act="toggle-publish"][data-num="0"]');
+  await win.waitForTimeout(700);
+  const after = await win.evaluate(async () => {
+    const s2 = await window.pathline.getState();
+    const ch = s2.channels.find((c) => c.id === s2.settings.activeChannelId);
+    const wk = Object.keys(s2.plans[ch.id].shorts)[0];
+    const d = s2.plans[ch.id].shorts[wk]['0'];
+    return { published: d.published, montage: d.montage, text: document.body.innerText.includes('تم النشر') };
+  });
+  check('publish mark sticks in the packaged app', after.published === true && after.montage === 'done', JSON.stringify(after));
+  await win.screenshot({ path: OUT + '/marks.png' });
+
   // check clipping: every icon fully inside its nearest positioned ancestor's box
   const clipped = await win.evaluate(() => {
     const out = [];
@@ -68,6 +91,8 @@ const seed = '/tmp/pathline-userdata';
         const pr = p.getBoundingClientRect();
         const cs = getComputedStyle(p);
         if (cs.overflow !== 'visible') {
+          // a scrolling list is not a clipping container: rows below the fold are reachable by scrolling
+          if (p.scrollHeight > p.clientHeight + 1 || p.scrollWidth > p.clientWidth + 1) break;
           if (r.left < pr.left - 1 || r.right > pr.right + 1 || r.top < pr.top - 1 || r.bottom > pr.bottom + 1) {
             out.push(img.getAttribute('src') + ' clipped by ' + p.className);
           }

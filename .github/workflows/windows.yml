@@ -49,7 +49,7 @@ jobs:
           tag_name: ${{ github.event.inputs.version }}
           name: Pathline ${{ github.event.inputs.version }}
           body: |
-            Pathline 1.0.0 — Windows installer (x64).
+            Pathline ${{ github.event.inputs.version }} — Windows installer (x64).
             Arabic content planning board: four platform tabs, channels per platform, a seven-day week per content type, montage state, Gemini plus OpenAI-compatible providers, and a local token-protected API for assistant access.
           files: dist/Pathline-Setup-*.exe
           fail_on_unmatched_files: true

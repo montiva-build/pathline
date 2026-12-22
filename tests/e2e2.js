@@ -13,8 +13,9 @@ const check = (n, c, e) => { results.push({ n, c: !!c }); console.log((c ? 'PASS
   win.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   const body = () => win.evaluate(() => document.body.innerText);
   const wait = (ms) => win.waitForTimeout(ms);
-  await win.waitForSelector('#fr-skip');
-  await win.click('#fr-skip'); await wait(400);
+  // The bundled provider means the first-run card only shows when no provider is configured.
+  await win.waitForSelector('#fr-skip', { timeout: 4000 }).catch(() => {});
+  if (await win.isVisible('#fr-skip')) { await win.click('#fr-skip'); await wait(400); }
 
   // week navigation
   const l0 = await win.textContent('#week-label');

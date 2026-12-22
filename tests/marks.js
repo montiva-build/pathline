@@ -101,7 +101,11 @@ function check(name, cond, extra) {
   const wk = Object.keys(s4.plans[ch][ty])[0];
   check('publish from the card is stored', s4.plans[ch][ty][wk]['1'].published === true);
   t = await body();
-  check('day card shows the published state', t.includes('اتشير للنشر') || t.includes('تم النشر'));
+  const pubBtn = await win.evaluate(() => {
+    const b = document.querySelector('[data-act="set-publish"]');
+    return { cls: b.className, label: b.innerText.trim(), state: b.dataset.state };
+  });
+  check('day card marks itself as published', pubBtn.cls.includes('on') && pubBtn.state === 'false' && pubBtn.label === 'تم النشر', JSON.stringify(pubBtn));
   await shot('03-day-published');
 
   // light theme
