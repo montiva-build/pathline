@@ -175,7 +175,7 @@
     wrap.innerHTML = '<div class="panel week-panel"><div class="panel-head"><h2>\u062E\u0637\u0629 \u0627\u0644\u0623\u0633\u0628\u0648\u0639</h2><span class="sub">' + filled + " \u0645\u0646\u0634\u0648\u0631\u0627\u062A" + (empty ? " \xB7 " + empty + " \u0641\u0627\u0636\u064A" : "") + '</span></div><div class="week-list">' + days.map((d, i) => {
       const sd = import_week.default.shortDay(S.weekKey, i);
       const state = !d || !d.topic ? "empty" : d.montage;
-      return '<div class="wrow' + (i === S.selectedDay ? " selected" : "") + '" data-act="day" data-num="' + i + '" data-state="' + state + '" data-pub="' + (d && d.published ? "1" : "0") + '"><span class="wrow-top"><span class="wday">' + esc(sd.name) + " " + sd.date + " " + esc(sd.month) + " " + sd.year + '</span></span><span class="wtitle' + (d && d.topic ? "" : " empty") + '">' + (d && d.topic ? esc(d.topic) : "\u0644\u0633\u0647 \u0641\u0627\u0636\u064A \u2014 \u0645\u062D\u062A\u0627\u062C \u0645\u0648\u0636\u0648\u0639") + '</span><span class="wmeta-row">' + (d && d.topic ? '<span class="wmeta">' + esc(c.type && c.type.name || "") + (d.duration ? " \xB7 " + esc(d.duration) : "") + "</span>" : '<span class="wmeta">' + esc(c.type && c.type.name || "") + "</span>") + rowMarks(d, i) + '</span><span class="wrow-side"><span class="wtime">' + ic("publish-time", "xs") + (d ? esc(import_week.default.formatTime(d.time)) : "\u2014") + "</span>" + pillFor(d) + "</span></div>";
+      return '<div class="wrow' + (i === S.selectedDay ? " selected" : "") + '" data-act="day" data-num="' + i + '" data-state="' + state + '" data-pub="' + (d && d.published ? "1" : "0") + '"><span class="wrow-top"><span class="wday">' + esc(sd.name) + " " + sd.date + " " + esc(sd.month) + " " + sd.year + '</span></span><span class="wtitle' + (d && d.topic ? "" : " empty") + '">' + (d && d.topic ? esc(d.topic) : "\u0644\u0633\u0647 \u0641\u0627\u0636\u064A \u2014 \u0645\u062D\u062A\u0627\u062C \u0645\u0648\u0636\u0648\u0639") + "</span>" + (d && d.more && d.more.length ? d.more.map((m) => '<span class="wtitle extra">+ ' + esc(m.topic) + "</span>").join("") : "") + '<span class="wmeta-row">' + (d && d.topic ? '<span class="wmeta">' + esc(kindTag(c.platform, c.type)) + (d.videoType ? " \xB7 " + esc(videoTypeName(d.videoType)) : "") + (d.duration ? " \xB7 " + esc(d.duration) : "") + "</span>" : '<span class="wmeta">' + esc(kindTag(c.platform, c.type)) + "</span>") + rowMarks(d, i) + '</span><span class="wrow-side"><span class="wtime">' + ic("publish-time", "xs") + (d ? esc(import_week.default.formatTime(d.time)) : "\u2014") + "</span>" + pillFor(d) + "</span></div>";
     }).join("") + "</div></div>";
     const list = wrap.querySelector(".week-list");
     const panel = wrap.querySelector(".week-panel");
@@ -187,6 +187,10 @@
       upd();
       requestAnimationFrame(upd);
     }
+  }
+  var VT_LABEL = { shorts: "\u0634\u0648\u0631\u062A\u0633", reels: "\u0631\u064A\u0644\u0632", long: "\u0641\u064A\u062F\u064A\u0648 \u0637\u0648\u064A\u0644" };
+  function videoTypeName(v) {
+    return VT_LABEL[v] || "";
   }
   function stepBtn(day, key, label, index) {
     const on = !!(day.steps && day.steps[key]);
@@ -209,8 +213,14 @@
       wrap.innerHTML = '<div class="panel day-card"><div class="day-head"><div style="flex:1"><div class="day-crumb">' + crumb + "</div>" + dateLine + '</div></div><div class="day-body"><div class="empty-state"><div class="empty-ico">' + ic("assistant", "lg") + '</div><div class="big">\u0627\u0644\u064A\u0648\u0645 \u062F\u0647 \u0645\u062D\u062A\u0627\u062C \u0645\u0648\u0636\u0648\u0639</div><p>\u0627\u0643\u062A\u0628 \u0645\u0648\u0636\u0648\u0639 \u0628\u0646\u0641\u0633\u0643\u060C \u0623\u0648 \u0627\u0633\u0623\u0644 \u0627\u0644\u0645\u0633\u0627\u0639\u062F \u064A\u0642\u062A\u0631\u062D \u0641\u0643\u0631\u0629 \u0645\u0646\u0627\u0633\u0628\u0629 \u0644\u0644\u0642\u0646\u0627\u0629 \u0648\u0627\u0644\u0646\u0648\u0639 \u062F\u0647.</p><div style="display:flex;gap:8px"><button class="btn primary" data-act="add-day" data-num="' + i + '">' + ic("add-channel", "sm") + ' \u0623\u0636\u0641 \u0645\u0648\u0636\u0648\u0639</button><button class="btn ghost" data-act="ask-ai-topic" data-num="' + i + '">' + ic("assistant", "sm") + " \u0627\u0642\u062A\u0631\u062D \u0628\u0627\u0644\u0645\u0633\u0627\u0639\u062F</button></div></div></div></div>";
       return;
     }
+    const kind = dayKind(c.platform, c.type);
+    const scriptLabel = kind === "video" ? "\u0627\u0644\u0625\u0633\u0643\u0631\u064A\u0628\u062A" : "\u0627\u0644\u0646\u0635 \u0627\u0644\u062E\u0627\u0635 \u0628\u0627\u0644\u0645\u0646\u0634\u0648\u0631";
     const montageClass = d.montage === "done" ? "mint" : d.montage === "progress" ? "amber" : "small";
-    wrap.innerHTML = '<div class="panel day-card"><div class="day-head"><div style="flex:1"><div class="day-crumb">' + crumb + "</div>" + dateLine + '</div><span class="day-head-tools"><button class="icon-btn" data-act="edit-day" data-num="' + i + '" title="\u062A\u0639\u062F\u064A\u0644">' + ic("edit", "sm") + '</button><button class="icon-btn danger" data-act="del-day" data-num="' + i + '" title="\u062D\u0630\u0641">' + ic("delete", "sm") + '</button></span></div><div class="day-body"><div class="day-hero"><div class="poster"><div class="play">' + I.play + "</div>" + (d.format ? '<span class="fmt">' + esc(d.format) + "</span>" : "") + '</div><div class="day-title-wrap"><h2 class="day-title">' + esc(d.topic) + '</h2><p class="day-desc">' + esc(d.description || "\u0645\u0641\u064A\u0634 \u0648\u0635\u0641 \u0644\u0633\u0647 \u2014 \u062A\u0642\u062F\u0631 \u062A\u0636\u064A\u0641 \u0648\u0635\u0641 \u0645\u062E\u062A\u0635\u0631 \u0645\u0646 \u062A\u0639\u062F\u064A\u0644 \u0627\u0644\u0645\u0648\u0636\u0648\u0639.") + '</p></div></div><div class="meta-grid"><div class="meta"><div class="k">\u0648\u0642\u062A \u0627\u0644\u0646\u0634\u0631</div><div class="v">' + esc(import_week.default.formatTime(d.time)) + '</div></div><div class="meta"><div class="k">\u0627\u0644\u062D\u0627\u0644\u0629</div><div class="v state ' + (d.published ? "mint" : montageClass) + '">' + (d.published ? "\u062A\u0645 \u0627\u0644\u0646\u0634\u0631" : MONTAGE_LABEL[d.montage] + (d.montage === "progress" ? " " + d.progress + "%" : "")) + '</div></div><div class="meta"><div class="k">\u0627\u0644\u0645\u062F\u0629</div><div class="v small">' + esc(d.duration || "\u2014") + '</div></div></div><div class="progress-wrap"><div class="progress-top"><span>\u062A\u0642\u062F\u0645 \u0627\u0644\u0645\u0648\u0646\u062A\u0627\u062C</span><b>' + d.progress + '%</b></div><div class="bar"><i style="width:' + d.progress + '%"></i></div></div>' + (d.description ? '<div class="section"><h3>\u0627\u0644\u0648\u0635\u0641</h3><div class="desc-box">' + esc(d.description) + "</div></div>" : "") + '<div class="section"><h3>\u0627\u0644\u062E\u0637\u0648\u0627\u062A</h3><div class="pipeline">' + stepBtn(d, "script", "\u0627\u0644\u0633\u0643\u0631\u064A\u0628\u062A", i) + '<span class="step-sep"></span>' + stepBtn(d, "voice", "\u0627\u0644\u0635\u0648\u062A", i) + '<span class="step-sep"></span>' + stepBtn(d, "montage", "\u0627\u0644\u0645\u0648\u0646\u062A\u0627\u062C", i) + '<span class="step-sep"></span>' + stepBtn(d, "schedule", "\u0627\u0644\u062C\u062F\u0648\u0644\u0629", i) + "</div></div>" + (d.materials && d.materials.length ? '<div class="section"><h3>\u0627\u0644\u062E\u0627\u0645\u0627\u062A \u0627\u0644\u0645\u0641\u062A\u0627\u062D\u064A\u0629</h3><div class="materials">' + d.materials.map((m) => '<span class="mat">' + esc(m) + "</span>").join("") + "</div></div>" : "") + '</div><div class="day-actions">' + (d.montage !== "done" ? '<button class="btn' + (d.published ? "" : " primary") + '" data-act="set-montage" data-state="done" data-num="' + i + '">' + ic("check", "sm") + " \u0627\u0639\u062A\u0645\u062F \u0627\u0644\u0645\u0648\u0646\u062A\u0627\u062C</button>" : '<button class="btn ghost" data-act="set-montage" data-state="progress" data-num="' + i + '">\u0631\u062C\u0651\u0639 \u0644\u0642\u064A\u062F \u0627\u0644\u0645\u0648\u0646\u062A\u0627\u062C</button>') + '<button class="btn' + (d.published ? " on" : d.montage === "done" ? " primary" : " ghost") + '" data-act="set-publish" data-state="' + (d.published ? "false" : "true") + '" data-num="' + i + '" title="' + (d.published ? "\u0627\u0644\u063A\u064A \u0639\u0644\u0627\u0645\u0629 \u0627\u0644\u0646\u0634\u0631" : "\u0639\u0644\u0651\u0645 \u0625\u0646 \u0627\u0644\u0645\u0646\u0634\u0648\u0631 \u0627\u062A\u0646\u0634\u0631") + '">' + ic(d.published ? "check" : "publish-time", "sm") + ' \u062A\u0645 \u0627\u0644\u0646\u0634\u0631</button><button class="btn ghost" data-act="edit-day" data-num="' + i + '">' + ic("edit", "sm") + ' \u062A\u0639\u062F\u064A\u0644</button><button class="btn ghost" data-act="move-day" data-num="' + i + '">' + ic("postpone", "sm") + " \u062A\u0623\u062C\u064A\u0644</button></div></div>";
+    const stacked = (d.more || []).map((m, n) => extraCard(m, i, n)).join("");
+    wrap.innerHTML = '<div class="panel day-card"><div class="day-head"><div style="flex:1"><div class="day-crumb">' + crumb + "</div>" + dateLine + '</div><span class="day-head-tools"><button class="icon-btn" data-act="edit-day" data-num="' + i + '" title="\u062A\u0639\u062F\u064A\u0644">' + ic("edit", "sm") + '</button><button class="icon-btn danger" data-act="del-day" data-num="' + i + '" title="\u062D\u0630\u0641">' + ic("delete", "sm") + '</button></span></div><div class="day-body"><div class="day-hero"><div class="poster"><div class="play">' + I.play + "</div>" + (d.format ? '<span class="fmt">' + esc(d.format) + "</span>" : "") + '</div><div class="day-title-wrap"><h2 class="day-title">' + esc(d.topic) + '</h2><div class="day-tags"><span class="tag">' + esc(kindTag(c.platform, c.type)) + "</span>" + (d.videoType ? '<span class="tag ghost">' + esc(videoTypeName(d.videoType)) + "</span>" : "") + (d.format ? '<span class="tag ghost">' + esc(d.format) + "</span>" : "") + '<span class="tag ' + (d.published ? "mint" : montageClass) + '">' + (d.published ? "\u062A\u0645 \u0627\u0644\u0646\u0634\u0631" : MONTAGE_LABEL[d.montage]) + '</span></div></div></div><div class="script-section"><div class="script-head"><h3>' + scriptLabel + '</h3><span class="script-time">' + ic("publish-time", "xs") + esc(import_week.default.formatTime(d.time)) + '</span></div><div class="script-body">' + (d.script ? esc(d.script) : '<span class="script-empty">\u0644\u0633\u0647 \u0645\u0641\u064A\u0634 ' + scriptLabel + " \u2014 \u0627\u0643\u062A\u0628\u0647 \u0645\u0646 \u062A\u0639\u062F\u064A\u0644 \u0627\u0644\u0645\u0648\u0636\u0648\u0639.</span>") + "</div>" + (kind === "post" && d.image ? '<div class="post-image"><img src="plogo://local/' + esc(d.image) + '" alt=""></div>' : "") + "</div>" + (d.description ? '<div class="section day-desc"><h3>\u0627\u0644\u0648\u0635\u0641</h3><div class="desc-box">' + esc(d.description) + "</div></div>" : "") + (d.titles && d.titles.length ? '<div class="section"><h3>\u0639\u0646\u0627\u0648\u064A\u0646 \u0645\u0642\u062A\u0631\u062D\u0629</h3><div class="materials">' + d.titles.map((t) => '<span class="mat title-mat">' + esc(t) + "</span>").join("") + "</div></div>" : "") + (d.tags && d.tags.length ? '<div class="section"><h3>\u0627\u0644\u062A\u0627\u062C\u0632</h3><div class="materials">' + d.tags.map((t) => '<span class="mat tag-mat">#' + esc(t) + "</span>").join("") + "</div></div>" : "") + '<div class="progress-wrap"><div class="progress-top"><span>\u062A\u0642\u062F\u0645 \u0627\u0644\u0645\u0648\u0646\u062A\u0627\u062C</span><b>' + d.progress + '%</b></div><div class="bar"><i style="width:' + d.progress + '%"></i></div></div><div class="section steps-section"><h3>\u0627\u0644\u062E\u0637\u0648\u0627\u062A</h3><div class="pipeline">' + stepBtn(d, "script", "\u0627\u0644\u0633\u0643\u0631\u064A\u0628\u062A", i) + '<span class="step-sep"></span>' + stepBtn(d, "voice", "\u0627\u0644\u0635\u0648\u062A", i) + '<span class="step-sep"></span>' + stepBtn(d, "montage", "\u0627\u0644\u0645\u0648\u0646\u062A\u0627\u062C", i) + '<span class="step-sep"></span>' + stepBtn(d, "schedule", "\u0627\u0644\u062C\u062F\u0648\u0644\u0629", i) + "</div></div>" + stacked + '</div><div class="day-actions">' + (d.montage !== "done" ? '<button class="btn' + (d.published ? "" : " primary") + '" data-act="set-montage" data-state="done" data-num="' + i + '">' + ic("check", "sm") + " \u0627\u0639\u062A\u0645\u062F \u0627\u0644\u0645\u0648\u0646\u062A\u0627\u062C</button>" : '<button class="btn ghost" data-act="set-montage" data-state="progress" data-num="' + i + '">\u0631\u062C\u0651\u0639 \u0644\u0642\u064A\u062F \u0627\u0644\u0645\u0648\u0646\u062A\u0627\u062C</button>') + '<button class="btn' + (d.published ? " on" : d.montage === "done" ? " primary" : " ghost") + '" data-act="set-publish" data-state="' + (d.published ? "false" : "true") + '" data-num="' + i + '" title="' + (d.published ? "\u0627\u0644\u063A\u064A \u0639\u0644\u0627\u0645\u0629 \u0627\u0644\u0646\u0634\u0631" : "\u0639\u0644\u0651\u0645 \u0625\u0646 \u0627\u0644\u0645\u0646\u0634\u0648\u0631 \u0627\u062A\u0646\u0634\u0631") + '">' + ic(d.published ? "check" : "publish-time", "sm") + ' \u062A\u0645 \u0627\u0644\u0646\u0634\u0631</button><button class="btn ghost" data-act="edit-day" data-num="' + i + '">' + ic("edit", "sm") + ' \u062A\u0639\u062F\u064A\u0644</button><button class="btn ghost" data-act="move-day" data-num="' + i + '">' + ic("postpone", "sm") + " \u062A\u0623\u062C\u064A\u0644</button></div></div>";
+  }
+  function extraCard(m, i, n) {
+    return '<div class="day-extra"><div class="extra-head"><span class="tag">' + (m.videoType ? esc(videoTypeName(m.videoType)) : "\u0645\u0648\u0636\u0648\u0639") + '</span><h3 class="extra-title">' + esc(m.topic) + '</h3><span class="extra-tools"><button class="icon-btn" data-act="edit-extra" data-num="' + i + '" data-extra="' + n + '" title="\u062A\u0639\u062F\u064A\u0644">' + ic("edit", "xs") + '</button><button class="icon-btn danger" data-act="del-extra" data-num="' + i + '" data-extra="' + n + '" title="\u062D\u0630\u0641">' + ic("delete", "xs") + '</button></span></div><div class="extra-script">' + (m.description ? esc(m.description) : '<span class="script-empty">\u0645\u0641\u064A\u0634 \u0625\u0633\u0643\u0631\u064A\u0628\u062A \u0644\u0633\u0647.</span>') + '</div><div class="extra-marks"><button class="wact' + (m.montage === "done" ? " on" : "") + '" data-act="toggle-extra-montage" data-num="' + i + '" data-extra="' + n + '"><span class="tick">' + I.tick + '</span>\u062A\u0645 \u0627\u0644\u0645\u0648\u0646\u062A\u0627\u062C</button><button class="wact' + (m.published ? " on" : "") + '" data-act="toggle-extra-publish" data-num="' + i + '" data-extra="' + n + '"><span class="tick">' + I.tick + "</span>\u062A\u0645 \u0627\u0644\u0646\u0634\u0631</button></div></div>";
   }
 
   // src/renderer/views/assistant.js
@@ -598,10 +608,11 @@
       }
     });
   }
-  function openDayEditor(index, isNew, mode) {
+  function openDayEditor(index, isNew, mode, extraIndex) {
     const c = ctx();
     if (!c.channel || !c.type) return toast2("\u0623\u0636\u0641 \u0642\u0646\u0627\u0629 \u0627\u0644\u0623\u0648\u0644", "err");
-    const day = daysFor(c.channel, c.type, S.weekKey)[index];
+    const slot = daysFor(c.channel, c.type, S.weekKey)[index];
+    const day = extraIndex != null && slot && slot.more ? slot.more[extraIndex] : slot;
     if (mode === "move") {
       const el2 = mount2('<div class="modal" style="width:min(420px,100%)"><div class="modal-head"><h2>\u062A\u0623\u062C\u064A\u0644 \u0644\u064A\u0648\u0645 \u062A\u0627\u0646\u064A</h2><button class="x" data-close>' + ic("close", "xs") + '</button></div><div class="modal-body"><div class="type-list">' + import_week2.default.shortDay(S.weekKey, 0) && [0, 1, 2, 3, 4, 5, 6].map((i) => {
         const sd = import_week2.default.shortDay(S.weekKey, i);
@@ -623,11 +634,61 @@
       }));
       return;
     }
-    const d = day || { topic: "", description: "", time: "20:30", duration: "", format: "", montage: "none", progress: 0, published: false, materials: [], steps: {} };
-    const el = mount2('<div class="modal"><div class="modal-head"><h2>' + (isNew ? "\u0623\u0636\u0641 \u0645\u0648\u0636\u0648\u0639" : "\u062A\u0639\u062F\u064A\u0644 \u0627\u0644\u0645\u0648\u0636\u0648\u0639") + " \u2014 " + esc(import_week2.default.shortDay(S.weekKey, index).name) + '</h2><button class="x" data-close>' + ic("close", "xs") + '</button></div><div class="modal-body"><div class="field"><label for="d-topic">\u0627\u0644\u0645\u0648\u0636\u0648\u0639</label><input class="input" id="d-topic" value="' + esc(d.topic) + '" placeholder="\u0639\u0646\u0648\u0627\u0646 \u0627\u0644\u0645\u0646\u0634\u0648\u0631"></div><div class="field"><label for="d-desc">\u0627\u0644\u0648\u0635\u0641 \u0627\u0644\u0645\u062E\u062A\u0635\u0631</label><textarea class="textarea" id="d-desc" placeholder="\u0633\u0637\u0631\u064A\u0646 \u0639\u0646 \u0627\u0644\u0641\u0643\u0631\u0629">' + esc(d.description) + '</textarea></div><div class="row"><div class="field"><label for="d-time">\u0648\u0642\u062A \u0627\u0644\u0646\u0634\u0631</label><input class="input" id="d-time" type="time" value="' + esc(d.time || "20:30") + '"></div><div class="field"><label for="d-duration">\u0627\u0644\u0645\u062F\u0629</label><input class="input" id="d-duration" placeholder="58 \u062B\u0627\u0646\u064A\u0629" value="' + esc(d.duration) + '"></div><div class="field"><label for="d-format">\u0627\u0644\u0641\u0648\u0631 \u0645\u0627\u062A</label><input class="input" id="d-format" placeholder="9:16" value="' + esc(d.format) + '"></div></div><div class="field"><label>\u062D\u0627\u0644\u0629 \u0627\u0644\u0645\u0648\u0646\u062A\u0627\u062C</label><div class="seg" id="d-montage">' + [["none", "\u0644\u0645 \u064A\u0628\u062F\u0623"], ["progress", "\u0642\u064A\u062F \u0627\u0644\u0645\u0648\u0646\u062A\u0627\u062C"], ["done", "\u062A\u0645 \u0627\u0644\u0645\u0648\u0646\u062A\u0627\u062C"]].map(([v, l]) => '<button type="button" data-v="' + v + '" class="' + (d.montage === v ? "active" : "") + '">' + l + "</button>").join("") + '</div></div><div class="field"><label>\u0627\u0644\u0646\u0634\u0631</label><div class="seg" id="d-publish">' + [["false", "\u0644\u0633\u0647 \u0645\u0627 \u0627\u062A\u0646\u0634\u0631\u0634"], ["true", "\u062A\u0645 \u0627\u0644\u0646\u0634\u0631"]].map(([v, l]) => '<button type="button" data-v="' + v + '" class="' + (String(!!d.published) === v ? "active" : "") + '">' + l + "</button>").join("") + '</div></div><div class="field"><label for="d-progress">\u0646\u0633\u0628\u0629 \u0627\u0644\u062A\u0642\u062F\u0645: <b id="d-progress-v">' + (d.progress || 0) + '%</b></label><input id="d-progress" type="range" min="0" max="100" step="5" value="' + (d.progress || 0) + '"></div><div class="field"><label for="d-materials">\u0627\u0644\u062E\u0627\u0645\u0627\u062A \u0627\u0644\u0645\u0641\u062A\u0627\u062D\u064A\u0629</label><input class="input" id="d-materials" placeholder="\u0627\u0641\u0635\u0644 \u0628\u064A\u0646\u0647\u0645 \u0628\u0641\u0627\u0635\u0644\u0629" value="' + esc((d.materials || []).join("\u060C ")) + '"></div><div class="field"><label>\u0627\u0644\u062E\u0637\u0648\u0627\u062A \u0627\u0644\u0645\u0643\u062A\u0645\u0644\u0629</label><div class="pipeline" id="d-steps">' + [["script", "\u0627\u0644\u0633\u0643\u0631\u064A\u0628\u062A"], ["voice", "\u0627\u0644\u0635\u0648\u062A"], ["montage", "\u0627\u0644\u0645\u0648\u0646\u062A\u0627\u062C"], ["schedule", "\u0627\u0644\u062C\u062F\u0648\u0644\u0629"]].map(([k, l]) => '<button type="button" class="step' + (d.steps && d.steps[k] ? " on" : "") + '" data-k="' + k + '"><span class="tick">' + I.check + "</span>" + l + "</button>").join("") + '</div></div></div><div class="modal-foot">' + (!isNew ? '<button class="btn danger" id="d-del">' + ic("delete", "xs") + " \u062D\u0630\u0641 \u0627\u0644\u064A\u0648\u0645</button>" : "") + '<div class="spacer"></div><button class="btn ghost" data-close>\u0625\u0644\u063A\u0627\u0621</button><button class="btn primary" id="d-save">\u0627\u062D\u0641\u0638</button></div></div>');
+    const kind = dayKind(c.platform, c.type);
+    const isVideo = kind === "video";
+    const d = day || { topic: "", description: "", time: "20:30", duration: "", format: "", videoType: "", image: null, montage: "none", progress: 0, published: false, materials: [], steps: {} };
+    const vType = d.videoType || (isVideo ? defaultVideoType(c) : "");
+    const scriptLabel = isVideo ? "\u0627\u0644\u0625\u0633\u0643\u0631\u064A\u0628\u062A" : "\u0627\u0644\u0646\u0635 \u0627\u0644\u062E\u0627\u0635 \u0628\u0627\u0644\u0645\u0646\u0634\u0648\u0631";
+    const others = (S.data.platforms || []).filter((p) => p.id !== (c.platform && c.platform.id) && ["facebook", "instagram", "tiktok"].includes(p.id));
+    const mirrored = new Set(d.mirrors || []);
+    const el = mount2('<div class="modal tall"><div class="modal-head"><h2>' + (isNew ? "\u0623\u0636\u0641 \u0645\u0648\u0636\u0648\u0639" : "\u062A\u0639\u062F\u064A\u0644 \u0627\u0644\u0645\u0648\u0636\u0648\u0639") + " \u2014 " + esc(import_week2.default.shortDay(S.weekKey, index).name) + '</h2><button class="x" data-close>' + ic("close", "xs") + '</button></div><div class="modal-body"><div class="field"><label for="d-topic">\u0627\u0644\u0645\u0648\u0636\u0648\u0639 (\u0627\u0644\u0639\u0646\u0648\u0627\u0646)</label><input class="input" id="d-topic" value="' + esc(d.topic) + '" placeholder="\u0639\u0646\u0648\u0627\u0646 \u0627\u0644\u0645\u0646\u0634\u0648\u0631"></div>' + (isVideo ? '<div class="row"><div class="field"><label for="d-vtype">\u0646\u0648\u0639 \u0627\u0644\u0641\u064A\u062F\u064A\u0648</label><select class="select" id="d-vtype">' + [["shorts", "\u0634\u0648\u0631\u062A\u0633"], ["reels", "\u0631\u064A\u0644\u0632"], ["long", "\u0641\u064A\u062F\u064A\u0648 \u0637\u0648\u064A\u0644"]].map(([v, l]) => '<option value="' + v + '"' + (vType === v ? " selected" : "") + ">" + l + "</option>").join("") + '</select></div><div class="field"><label for="d-format">\u0627\u0644\u0641\u0648\u0631 \u0645\u0627\u062A</label><select class="select" id="d-format">' + ["9:16", "16:9"].map((f) => '<option value="' + f + '"' + ((d.format || (vType === "long" ? "16:9" : "9:16")) === f ? " selected" : "") + ">" + f + (f === "9:16" ? " (\u0634\u0648\u0631\u062A\u0633/\u0631\u064A\u0644\u0632)" : " (\u0641\u064A\u062F\u064A\u0648 \u0637\u0648\u064A\u0644)") + "</option>").join("") + "</select></div></div>" : "") + '<div class="field"><label for="d-time">\u0648\u0642\u062A \u0627\u0644\u0646\u0634\u0631</label><input class="input" id="d-time" type="time" value="' + esc(d.time || "20:30") + '"></div><div class="field"><label for="d-desc">' + scriptLabel + '</label><textarea class="textarea script-box" id="d-desc" rows="10" placeholder="' + (isVideo ? "\u0627\u0643\u062A\u0628 \u0627\u0644\u0625\u0633\u0643\u0631\u064A\u0628\u062A \u0643\u0627\u0645\u0644: \u0627\u0644\u062E\u0637\u0627\u0641 \u0648\u0627\u0644\u0628\u062F\u0627\u064A\u0629 \u0648\u0627\u0644\u0646\u0647\u0627\u064A\u0629" : "\u0627\u0643\u062A\u0628 \u0646\u0635 \u0627\u0644\u0645\u0646\u0634\u0648\u0631 \u0643\u0627\u0645\u0644") + '">' + esc(d.script || "") + "</textarea></div>" + (!isVideo ? '<div class="field"><label>\u0635\u0648\u0631\u0629 \u0627\u0644\u0645\u0646\u0634\u0648\u0631</label><div class="logo-pick"><div class="logo-preview post-preview" id="d-image">' + (d.image ? '<img src="plogo://local/' + esc(d.image) + '" alt="">' : I.image) + '</div><button class="btn" id="d-img-pick">' + (d.image ? "\u063A\u064A\u0651\u0631 \u0627\u0644\u0635\u0648\u0631\u0629" : "\u0627\u0631\u0641\u0639 \u0635\u0648\u0631\u0629") + "</button>" + (d.image ? '<button class="btn ghost" id="d-img-clear">\u0634\u064A\u0644\u0647\u0627</button>' : "") + '</div><span class="help">\u0635\u0648\u0631\u0629 \u0627\u0644\u062A\u0635\u0645\u064A\u0645 \u0627\u0644\u0644\u064A \u0647\u062A\u062A\u0646\u0634\u0631 \u0645\u0639 \u0627\u0644\u0628\u0648\u0633\u062A. \u0628\u062A\u062A\u062D\u0641\u0638 \u0639\u0644\u0649 \u062C\u0647\u0627\u0632\u0643.</span></div>' : "") + '<div class="field"><label>\u0627\u0644\u0639\u0646\u0627\u0648\u064A\u0646 \u0627\u0644\u0645\u0642\u062A\u0631\u062D\u0629 <span style="color:var(--dim);font-weight:400">(\u0627\u062E\u062A\u064A\u0627\u0631\u064A)</span></label><div id="d-titles">' + (d.titles && d.titles.length ? d.titles : [""]).map((t) => '<div class="title-row"><input class="input" value="' + esc(t) + '" placeholder="\u0639\u0646\u0648\u0627\u0646 \u0628\u062F\u064A\u0644"><button type="button" class="icon-mini danger" data-title-del>' + ic("close", "xs") + "</button></div>").join("") + '</div><button type="button" class="ghost-btn small" id="d-title-add">' + ic("add-channel", "xs") + ' \u0623\u0636\u0641 \u0639\u0646\u0648\u0627\u0646</button></div><div class="field"><label for="d-desc-short">\u0627\u0644\u0648\u0635\u0641</label><textarea class="textarea" id="d-desc-short" rows="3" placeholder="\u0633\u0637\u0631\u064A\u0646 \u0648\u0635\u0641 \u0644\u0644\u0645\u0648\u0636\u0648\u0639">' + esc(d.description || "") + '</textarea></div><div class="field"><label for="d-tags">\u0627\u0644\u062A\u0627\u062C\u0632 / \u0627\u0644\u0643\u0644\u0645\u0627\u062A \u0627\u0644\u0645\u0641\u062A\u0627\u062D\u064A\u0629</label><input class="input" id="d-tags" placeholder="\u0627\u0641\u0635\u0644 \u0628\u064A\u0646\u0647\u0645 \u0628\u0641\u0627\u0635\u0644\u0629" value="' + esc((d.tags || []).join("\u060C ")) + '"></div><div class="field"><label>\u062D\u0627\u0644\u0629 \u0627\u0644\u0645\u0648\u0646\u062A\u0627\u062C</label><div class="seg" id="d-montage">' + [["none", "\u0644\u0645 \u064A\u0628\u062F\u0623"], ["progress", "\u0642\u064A\u062F \u0627\u0644\u0645\u0648\u0646\u062A\u0627\u062C"], ["done", "\u062A\u0645 \u0627\u0644\u0645\u0648\u0646\u062A\u0627\u062C"]].map(([v, l]) => '<button type="button" data-v="' + v + '" class="' + (d.montage === v ? "active" : "") + '">' + l + "</button>").join("") + '</div></div><div class="field"><label>\u0627\u0644\u0646\u0634\u0631</label><div class="seg" id="d-publish">' + [["false", "\u0644\u0633\u0647 \u0645\u0627 \u0627\u062A\u0646\u0634\u0631\u0634"], ["true", "\u062A\u0645 \u0627\u0644\u0646\u0634\u0631"]].map(([v, l]) => '<button type="button" data-v="' + v + '" class="' + (String(!!d.published) === v ? "active" : "") + '">' + l + "</button>").join("") + '</div></div><div class="field"><label for="d-progress">\u0646\u0633\u0628\u0629 \u0627\u0644\u062A\u0642\u062F\u0645: <b id="d-progress-v">' + (d.progress || 0) + '%</b></label><input id="d-progress" type="range" min="0" max="100" step="5" value="' + (d.progress || 0) + '"></div>' + (others.length ? '<div class="field"><label>\u0625\u0636\u0627\u0641\u0629 \u0625\u0644\u0649</label><div class="copy-list" id="d-copies">' + others.map((p) => '<label class="copy-row"><input type="checkbox" data-platform="' + esc(p.id) + '"' + (mirrored.has(p.id) ? " checked" : "") + "><span>" + esc(p.name) + "</span></label>").join("") + '</div><span class="help">\u0627\u0644\u0645\u0648\u0636\u0648\u0639 \u0647\u064A\u062A\u0646\u0633\u062E \u0639\u0644\u0649 \u0627\u0644\u0645\u0646\u0635\u0629 \u062F\u064A \u0641\u064A \u0646\u0641\u0633 \u0627\u0644\u064A\u0648\u0645 \u0628\u0646\u0641\u0633 \u0627\u0644\u0648\u0642\u062A \u0648\u0627\u0644\u0625\u0633\u0643\u0631\u064A\u0628\u062A \u0648\u0627\u0644\u0635\u0648\u0631\u0629\u060C \u0648\u062D\u0627\u0644\u0629 \u0627\u0644\u0645\u0648\u0646\u062A\u0627\u062C \u0648\u0627\u0644\u0646\u0634\u0631 \u0628\u062A\u0628\u062F\u0623 \u0645\u0646 \u0627\u0644\u0635\u0641\u0631 \u0647\u0646\u0627\u0643.</span></div>' : "") + '<div class="field"><label>\u0627\u0644\u062E\u0637\u0648\u0627\u062A \u0627\u0644\u0645\u0643\u062A\u0645\u0644\u0629</label><div class="pipeline" id="d-steps">' + [["script", "\u0627\u0644\u0633\u0643\u0631\u064A\u0628\u062A"], ["voice", "\u0627\u0644\u0635\u0648\u062A"], ["montage", "\u0627\u0644\u0645\u0648\u0646\u062A\u0627\u062C"], ["schedule", "\u0627\u0644\u062C\u062F\u0648\u0644\u0629"]].map(([k, l]) => '<button type="button" class="step' + (d.steps && d.steps[k] ? " on" : "") + '" data-k="' + k + '"><span class="tick">' + I.check + "</span>" + l + "</button>").join("") + '</div></div></div><div class="modal-foot">' + (!isNew ? '<button class="btn danger" id="d-del">' + ic("delete", "xs") + " \u062D\u0630\u0641 \u0627\u0644\u064A\u0648\u0645</button>" : "") + '<div class="spacer"></div><button class="btn ghost" data-close>\u0625\u0644\u063A\u0627\u0621</button><button class="btn primary" id="d-save">\u0627\u062D\u0641\u0638</button></div></div>');
     let montage = d.montage;
     let published = !!d.published;
+    let image = d.image || null;
+    const titleAdd = el.querySelector("#d-title-add");
+    if (titleAdd) titleAdd.addEventListener("click", () => {
+      const wrap = el.querySelector("#d-titles");
+      const row = document.createElement("div");
+      row.className = "title-row";
+      row.innerHTML = '<input class="input" placeholder="\u0639\u0646\u0648\u0627\u0646 \u0628\u062F\u064A\u0644"><button type="button" class="icon-mini danger" data-title-del>' + ic("close", "xs") + "</button>";
+      wrap.appendChild(row);
+      row.querySelector("input").focus();
+    });
+    el.querySelectorAll("#d-titles").forEach((wrap) => wrap.addEventListener("click", (ev) => {
+      const b = ev.target.closest("[data-title-del]");
+      if (!b) return;
+      if (wrap.querySelectorAll(".title-row").length > 1) b.closest(".title-row").remove();
+      else b.closest(".title-row").querySelector("input").value = "";
+    }));
     el.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", () => el.remove()));
+    const vtypeEl = el.querySelector("#d-vtype");
+    if (vtypeEl) vtypeEl.addEventListener("change", () => {
+      const f = el.querySelector("#d-format");
+      if (f) f.value = vtypeEl.value === "long" ? "16:9" : "9:16";
+    });
+    const imgPick = el.querySelector("#d-img-pick");
+    if (imgPick) imgPick.addEventListener("click", async () => {
+      try {
+        const r = await api.pickPostImage();
+        if (!r || r.canceled) return;
+        image = r.image;
+        el.querySelector("#d-image").innerHTML = '<img src="plogo://local/' + esc(image) + '" alt="">';
+        imgPick.textContent = "\u063A\u064A\u0651\u0631 \u0627\u0644\u0635\u0648\u0631\u0629";
+      } catch (e) {
+        toast2(errText(e), "err");
+      }
+    });
+    const imgClear = el.querySelector("#d-img-clear");
+    if (imgClear) imgClear.addEventListener("click", async () => {
+      try {
+        await api.clearPostImage({ image });
+      } catch (e) {
+      }
+      image = null;
+      el.querySelector("#d-image").innerHTML = I.image;
+      imgPick.textContent = "\u0627\u0631\u0641\u0639 \u0635\u0648\u0631\u0629";
+      imgClear.remove();
+    });
     el.querySelectorAll("#d-montage [data-v]").forEach((b) => b.addEventListener("click", () => {
       montage = b.dataset.v;
       el.querySelectorAll("#d-montage [data-v]").forEach((x) => x.classList.toggle("active", x === b));
@@ -651,7 +712,7 @@
       el.remove();
       const ok = await confirmDialog({ title: "\u062D\u0630\u0641 \u0627\u0644\u064A\u0648\u0645", body: "\u0647\u062A\u0634\u064A\u0644 \u0645\u0648\u0636\u0648\u0639 \u0627\u0644\u064A\u0648\u0645 \u062F\u0647 \u0645\u0646 \u0627\u0644\u062E\u0637\u0629.", confirm: "\u0627\u062D\u0630\u0641" });
       if (ok) {
-        await api.deleteDay({ channelId: c.channel.id, typeId: c.type.id, week: S.weekKey, day: index });
+        await api.deleteDay({ channelId: c.channel.id, typeId: c.type.id, week: S.weekKey, day: index, extraIndex });
         await refresh(true);
         toast2("\u0627\u062A\u062D\u0630\u0641");
       }
@@ -663,20 +724,30 @@
       el.querySelectorAll("#d-steps [data-k]").forEach((b) => {
         steps[b.dataset.k] = b.classList.contains("on");
       });
+      const titles = Array.from(el.querySelectorAll("#d-titles input")).map((i) => i.value.trim()).filter(Boolean);
+      const tags = el.querySelector("#d-tags").value.split(/[,،]/).map((x) => x.trim()).filter(Boolean);
+      const copiesEl = el.querySelector("#d-copies");
+      const mirrors = copiesEl ? Array.from(copiesEl.querySelectorAll("input[data-platform]")).filter((i) => i.checked).map((i) => i.dataset.platform) : d.mirrors || [];
       const patch = {
         topic,
-        description: el.querySelector("#d-desc").value.trim(),
+        script: el.querySelector("#d-desc").value,
+        titles,
+        tags,
+        mirrors,
+        description: el.querySelector("#d-desc-short").value.trim(),
         time: el.querySelector("#d-time").value || "20:30",
-        duration: el.querySelector("#d-duration").value.trim(),
-        format: el.querySelector("#d-format").value.trim(),
+        image,
         montage,
         published,
         progress: Number(el.querySelector("#d-progress").value),
-        materials: el.querySelector("#d-materials").value.split(/[,،]/).map((x) => x.trim()).filter(Boolean),
         steps
       };
+      if (isVideo) {
+        patch.videoType = el.querySelector("#d-vtype").value;
+        patch.format = el.querySelector("#d-format").value;
+      }
       try {
-        await api.setDay({ channelId: c.channel.id, typeId: c.type.id, week: S.weekKey, day: index, patch });
+        await api.setDay({ channelId: c.channel.id, typeId: c.type.id, week: S.weekKey, day: index, patch, extraIndex });
         el.remove();
         S.selectedDay = index;
         await refresh(true);
@@ -685,6 +756,11 @@
         toast2(errText(e) || "\u062D\u0635\u0644 \u062E\u0637\u0623", "err");
       }
     });
+  }
+  function defaultVideoType(c) {
+    const pid = c.platform && c.platform.id || "";
+    if (pid === "facebook" || pid === "instagram") return "reels";
+    return "shorts";
   }
   function openTypesManager(platformId) {
     const c = ctx();
@@ -1077,6 +1153,16 @@
     const type = types.find((t) => t.id === d.settings.activeTypeId) || types[0] || null;
     return { platform, channels, channel, types, type };
   }
+  function dayKind(platform, type) {
+    const pid = platform && platform.id || "";
+    const tid = type && type.id || "";
+    const tname = String(type && type.name || "");
+    if (/بوست|post/i.test(tname) || tid === "posts" || tid === "community") return "post";
+    return "video";
+  }
+  function kindTag(platform, type) {
+    return dayKind(platform, type) === "post" ? "\u0628\u0648\u0633\u062A" : "\u0641\u064A\u062F\u064A\u0648";
+  }
   function daysFor(channel, type, weekKey) {
     const week = channel && type && S.data.plans[channel.id] && S.data.plans[channel.id][type.id] && S.data.plans[channel.id][type.id][weekKey] || {};
     const out = [];
@@ -1187,15 +1273,15 @@
     api.setSettings({ weekOffset: S.weekOffset }).then(() => refresh());
     renderAll();
   }
-  async function saveDay(index, patch) {
+  async function saveDay(index, patch, extraIndex) {
     const c = ctx();
     if (!c.channel || !c.type) return toast2("\u0623\u0636\u0641 \u0642\u0646\u0627\u0629 \u0627\u0644\u0623\u0648\u0644", "err");
-    await api.setDay({ channelId: c.channel.id, typeId: c.type.id, week: S.weekKey, day: index, patch });
+    await api.setDay({ channelId: c.channel.id, typeId: c.type.id, week: S.weekKey, day: index, patch, extraIndex });
     await refresh(true);
   }
-  async function deleteDay(index) {
+  async function deleteDay(index, extraIndex) {
     const c = ctx();
-    await api.deleteDay({ channelId: c.channel.id, typeId: c.type.id, week: S.weekKey, day: index });
+    await api.deleteDay({ channelId: c.channel.id, typeId: c.type.id, week: S.weekKey, day: index, extraIndex });
     await refresh(true);
   }
   async function moveDay(from, to) {
@@ -1264,6 +1350,24 @@
       if (act === "settings") return openSettings();
       if (act === "manage-types") return openPlatformsManager();
       if (act === "edit-day") return openDayEditor(num, false);
+      if (act === "edit-extra") return openDayEditor(num, false, null, Number(t.dataset.extra));
+      if (act === "del-extra") {
+        const ok = await confirmDialog({ title: "\u062D\u0630\u0641 \u0627\u0644\u0645\u0648\u0636\u0648\u0639", body: "\u0647\u062A\u0634\u064A\u0644 \u0627\u0644\u0645\u0648\u0636\u0648\u0639 \u0627\u0644\u0625\u0636\u0627\u0641\u064A \u062F\u0647 \u0645\u0646 \u0627\u0644\u064A\u0648\u0645.", confirm: "\u0627\u062D\u0630\u0641" });
+        if (ok) {
+          await deleteDay(num, Number(t.dataset.extra));
+          toast2("\u0627\u062A\u062D\u0630\u0641");
+        }
+        return;
+      }
+      if (act === "toggle-extra-montage" || act === "toggle-extra-publish") {
+        const c0 = ctx();
+        const d0 = daysFor(c0.channel, c0.type, S.weekKey)[num];
+        const ex = d0 && d0.more && d0.more[Number(t.dataset.extra)];
+        if (!ex) return;
+        const patch = act === "toggle-extra-montage" ? ex.montage === "done" ? { montage: "progress", progress: ex.progress } : { montage: "done", progress: 100 } : ex.published ? { published: false } : { published: true, montage: "done", progress: 100 };
+        await saveDay(num, patch, Number(t.dataset.extra));
+        return;
+      }
       if (act === "add-day") return openDayEditor(num, true);
       if (act === "del-day") {
         const ok = await confirmDialog({ title: "\u062D\u0630\u0641 \u0627\u0644\u064A\u0648\u0645", body: "\u0647\u062A\u0634\u064A\u0644 \u0645\u0648\u0636\u0648\u0639 \u0627\u0644\u064A\u0648\u0645 \u062F\u0647 \u0645\u0646 \u0627\u0644\u062E\u0637\u0629.", confirm: "\u0627\u062D\u0630\u0641" });

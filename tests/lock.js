@@ -65,7 +65,7 @@ async function launch() {
   await win.evaluate(async () => {
     const ch = await window.pathline.addChannel({ platformId: 'youtube', name: 'قناة القفل' });
     const wk = '2026-12-19';
-    await window.pathline.setDay({ channelId: ch.channel.id, typeId: 'shorts', week: wk, day: 0, patch: { topic: 'يوم محفوظ', time: '20:30' } });
+    await window.pathline.setDay({ channelId: ch.channel.id, typeId: 'videos', week: wk, day: 0, patch: { topic: 'يوم محفوظ', time: '20:30' } });
     await window.pathline.setSettings({ activePlatform: 'youtube', activeChannelId: ch.channel.id, activeTypeId: 'shorts' });
   });
   await app.close();

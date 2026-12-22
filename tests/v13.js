@@ -4,8 +4,8 @@ const path = require('path');
 const fs = require('fs');
 const { signIn } = require('./helpers');
 
-const UD = '/tmp/pathline-v13';
-const OUT = '/tmp/shots-v13';
+const UD = process.env.PATHLINE_ASAR ? '/tmp/pathline-v13-published' : '/tmp/pathline-v13';
+const OUT = process.env.PATHLINE_ASAR ? '/tmp/shots-v13-published' : '/tmp/shots-v13';
 fs.rmSync(UD, { recursive: true, force: true });
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
@@ -14,7 +14,8 @@ const results = [];
 const check = (n, c, e) => { results.push({ n, ok: !!c }); console.log((c ? 'PASS ' : 'FAIL ') + n + (e ? ' — ' + String(e).slice(0, 200) : '')); };
 
 (async () => {
-  const app = await electron.launch({ args: ['.', '--no-sandbox'], cwd: path.join(__dirname, '..'), env: Object.assign({}, process.env, { PATHLINE_USERDATA: UD }) });
+  const target = process.env.PATHLINE_ASAR || '.';
+  const app = await electron.launch({ args: [target, '--no-sandbox'], cwd: path.join(__dirname, '..'), env: Object.assign({}, process.env, { PATHLINE_USERDATA: UD }) });
   const win = await app.firstWindow();
   await win.waitForTimeout(1400);
   const shot = (n) => win.screenshot({ path: path.join(OUT, n + '.png') });
@@ -88,6 +89,7 @@ const check = (n, c, e) => { results.push({ n, ok: !!c }); console.log((c ? 'PAS
     const cs = getComputedStyle(document.documentElement);
     return { bg: cs.getPropertyValue('--bg').trim(), panel: cs.getPropertyValue('--panel').trim(), card: cs.getPropertyValue('--card').trim(), primary: cs.getPropertyValue('--mint').trim(), secondary: cs.getPropertyValue('--purple').trim() };
   });
+  await win.waitForTimeout(3200); // let the photo toast clear before the screenshot
   check('dark palette is the navy + blue + gold set', colours.bg === '#060C16' && colours.panel === '#0B1424' && colours.card === '#101C2F' && colours.primary === '#4D9BFF' && colours.secondary === '#F0B44E', JSON.stringify(colours));
   await shot('03-board-dark');
 

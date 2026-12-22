@@ -24,6 +24,7 @@ protocol.registerSchemesAsPrivileged([{ scheme: 'plogo', privileges: { standard:
 function dataDir() { return app.getPath('userData'); }
 function authPath() { return path.join(dataDir(), 'auth.json'); }
 function profileDir() { return path.join(dataDir(), 'profile'); }
+function postsDir() { return path.join(dataDir(), 'posts'); }
 function logosDir() { return path.join(dataDir(), 'logos'); }
 function storePath() { return path.join(dataDir(), 'pathline.json'); }
 
@@ -206,6 +207,34 @@ handle('auth:set-username', (e, payload) => {
   return auth.setUsername((payload || {}).username);
 });
 ipcMain.handle('auth:lock', () => { unlocked = false; return { ok: true }; });
+handle('day:pick-image', async () => {
+  const r = await dialog.showOpenDialog(win, {
+    title: 'اختار صورة المنشور',
+    properties: ['openFile'],
+    filters: [{ name: 'صور', extensions: ['png', 'jpg', 'jpeg', 'webp', 'bmp'] }]
+  });
+  if (r.canceled || !r.filePaths[0]) return { canceled: true };
+  const img = nativeImage.createFromPath(r.filePaths[0]);
+  if (img.isEmpty()) throw new Error('الصورة مش مقروءة — اختار صورة PNG أو JPG.');
+  const size = img.getSize();
+  const max = 1200;
+  const scale = Math.min(1, max / Math.max(size.width, size.height));
+  const out = scale < 1 ? img.resize({ width: Math.round(size.width * scale), height: Math.round(size.height * scale), quality: 'best' }) : img;
+  fs.mkdirSync(postsDir(), { recursive: true });
+  const name = 'post-' + crypto.randomBytes(8).toString('hex') + '.png';
+  fs.writeFileSync(path.join(postsDir(), name), out.toPNG());
+  return { image: 'posts/' + name, name: path.basename(r.filePaths[0]) };
+});
+
+handle('day:clear-image', (e, { image }) => {
+  const rel = String(image || '');
+  if (rel.startsWith('posts/')) {
+    const target = path.normalize(path.join(dataDir(), rel));
+    if (target.startsWith(dataDir())) { try { fs.rmSync(target, { force: true }); } catch (err) { /* ignore */ } }
+  }
+  return { ok: true };
+});
+
 handle('profile:pick-photo', async () => {
   if (!unlocked) throw new Error('LOCKED');
   const r = await dialog.showOpenDialog(win, {
@@ -261,13 +290,13 @@ handle('channel:update', (e, payload) => {
 handle('channel:delete', (e, { id }) => { store.deleteChannel(id); return { ok: true }; });
 
 handle('day:set', (e, payload) => {
-  const { channelId, typeId, week, day, patch } = payload || {};
-  const saved = store.setDay(channelId, typeId, week, Number(day), patch || {});
+  const { channelId, typeId, week, day, patch, extraIndex } = payload || {};
+  const saved = store.setDay(channelId, typeId, week, Number(day), patch || {}, extraIndex == null ? null : Number(extraIndex));
   return { day: saved };
 });
 handle('day:delete', (e, payload) => {
-  const { channelId, typeId, week, day } = payload || {};
-  store.deleteDay(channelId, typeId, week, Number(day));
+  const { channelId, typeId, week, day, extraIndex } = payload || {};
+  store.deleteDay(channelId, typeId, week, Number(day), extraIndex == null ? null : Number(extraIndex));
   return { ok: true };
 });
 handle('day:move', (e, payload) => {

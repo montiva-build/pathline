@@ -5,8 +5,7 @@ const { weekKeyOf, normalizeTime } = require('../shared/week');
 
 const DEFAULT_PLATFORMS = [
   { id: 'youtube', name: 'يوتيوب', types: [
-    { id: 'shorts', name: 'شورتس' },
-    { id: 'long', name: 'فيديوهات طويلة' },
+    { id: 'videos', name: 'فيديوهات' },
     { id: 'community', name: 'بوستات تفاعل' } ] },
   { id: 'facebook', name: 'فيسبوك', types: [
     { id: 'reels', name: 'ريلز' },
@@ -19,28 +18,39 @@ const DEFAULT_PLATFORMS = [
 ];
 
 const MONTAGE = ['none', 'progress', 'done'];
+const VIDEO_TYPES = ['shorts', 'reels', 'long'];
 
 function uid(prefix) {
   return prefix + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 }
 function str(v, max) { return String(v == null ? '' : v).slice(0, max || 400).trim(); }
 
-function cleanDay(input) {
+function cleanOne(input) {
   const d = input || {};
   const steps = d.steps || {};
   const materials = Array.isArray(d.materials)
     ? d.materials.map((m) => str(m, 60)).filter(Boolean).slice(0, 12)
     : String(d.materials || '').split(',').map((m) => str(m, 60)).filter(Boolean).slice(0, 12);
   const montage = MONTAGE.includes(d.montage) ? d.montage : 'none';
+  const videoType = VIDEO_TYPES.includes(d.videoType) ? d.videoType : '';
+  let format = str(d.format, 20);
+  if (videoType && !format) format = videoType === 'long' ? '16:9' : '9:16';
   let progress = Number(d.progress);
   if (!Number.isFinite(progress)) progress = montage === 'done' ? 100 : montage === 'progress' ? 40 : 0;
   progress = Math.max(0, Math.min(100, Math.round(progress)));
   return {
     topic: str(d.topic, 200),
-    description: str(d.description, 1200),
+    script: str(d.script, 8000),
+    titles: Array.isArray(d.titles) ? d.titles.map((t) => str(t, 200)).filter(Boolean).slice(0, 6) : [],
+    tags: Array.isArray(d.tags) ? d.tags.map((t) => str(t, 40)).filter(Boolean).slice(0, 12) : [],
+    description: str(d.description, 2000),
     time: normalizeTime(d.time) || '20:30',
     duration: str(d.duration, 40),
-    format: str(d.format, 20),
+    format,
+    videoType,
+    image: d.image ? String(d.image) : null,
+    mirrors: Array.isArray(d.mirrors) ? d.mirrors.map((m) => str(m, 120)).filter(Boolean).slice(0, 6) : [],
+    mirrorOf: d.mirrorOf ? str(d.mirrorOf, 200) : null,
     montage,
     progress,
     published: !!d.published,
@@ -53,6 +63,15 @@ function cleanDay(input) {
     materials,
     updatedAt: new Date().toISOString()
   };
+}
+
+// A day holds one topic, and can hold a second or third stacked under it when the
+// merge brought two topics onto the same day. Nothing is ever moved or dropped.
+function cleanDay(input) {
+  const d = input || {};
+  const out = cleanOne(d);
+  out.more = Array.isArray(d.more) ? d.more.filter((x) => x && x.topic).map(cleanOne).slice(0, 3) : [];
+  return out;
 }
 
 class Store {
@@ -98,7 +117,7 @@ class Store {
   migrate(raw) {
     const d = this.defaults();
     if (!raw || typeof raw !== 'object') return d;
-    const out = {
+    let out = {
       version: 1,
       platforms: Array.isArray(raw.platforms) && raw.platforms.length ? raw.platforms : d.platforms,
       channels: Array.isArray(raw.channels) ? raw.channels : [],
@@ -113,12 +132,85 @@ class Store {
       name: str(p.name, 40) || 'منصة',
       types: Array.isArray(p.types) && p.types.length ? p.types.map((t) => ({ id: String(t.id || uid('t')), name: str(t.name, 40) || 'نوع' })) : d.platforms[0].types
     }));
+    out = this.migrateTypes(out, d);
+    // v3: the old description field was really the script; move it once, keep the text
+    for (const chId of Object.keys(out.plans || {})) {
+      for (const tyId of Object.keys(out.plans[chId] || {})) {
+        for (const wk of Object.keys(out.plans[chId][tyId] || {})) {
+          const week = out.plans[chId][tyId][wk] || {};
+          for (const k of Object.keys(week)) {
+            const day = week[k];
+            if (!day) continue;
+            if (!day.script && day.description) { day.script = day.description; day.description = ''; }
+            if (Array.isArray(day.more)) {
+              for (const m of day.more) {
+                if (m && !m.script && m.description) { m.script = m.description; m.description = ''; }
+              }
+            }
+          }
+        }
+      }
+    }
     out.channels = out.channels.filter((c) => c && c.id && c.platformId).map((c) => ({
       id: String(c.id), platformId: String(c.platformId), name: str(c.name, 60) || 'قناة',
       logo: c.logo ? String(c.logo) : null,
       niche: str(c.niche, 120), audience: str(c.audience, 160), tone: str(c.tone, 120),
       createdAt: c.createdAt || new Date().toISOString()
     }));
+    return out;
+  }
+
+  // v2: YouTube keeps one video type ("فيديوهات"); the old shorts/long plans fold into
+  // it and every topic survives, a colliding long-video topic moving to the first free day.
+  migrateTypes(out, d) {
+    const yt = out.platforms.find((p) => p.id === 'youtube');
+    const legacy = yt && (yt.types || []).some((t) => t.id === 'shorts' || t.id === 'long');
+    if (legacy) {
+      for (const ch of out.channels) {
+        const plans = out.plans[ch.id];
+        if (!plans) continue;
+        for (const wk of Object.keys(plans.shorts || {})) {
+          plans.videos = plans.videos || {};
+          plans.videos[wk] = Object.assign({}, plans.shorts[wk], plans.videos[wk] || {});
+          for (const k of Object.keys(plans.shorts[wk])) {
+            const day = plans.videos[wk][k];
+            if (day && !day.videoType) day.videoType = 'shorts';
+          }
+        }
+        for (const wk of Object.keys(plans.long || {})) {
+          plans.videos = plans.videos || {};
+          plans.videos[wk] = plans.videos[wk] || {};
+          const week = plans.long[wk] || {};
+          for (const k of Object.keys(week)) {
+            const day = week[k];
+            if (!day) continue;
+            if (!day.videoType) day.videoType = 'long';
+            const target = Number(k);
+            const existing = plans.videos[wk][String(target)];
+            if (existing && existing.topic) {
+              // same day already has a topic: keep both, stacked, each with its own type
+              existing.more = (existing.more || []).concat([day]);
+            } else {
+              plans.videos[wk][String(target)] = day;
+            }
+          }
+        }
+        delete plans.shorts;
+        delete plans.long;
+      }
+      out.platforms = out.platforms.map((p) => p.id === 'youtube'
+        ? { id: 'youtube', name: p.name, types: [{ id: 'videos', name: 'فيديوهات' }, { id: 'community', name: 'بوستات تفاعل' }] }
+        : p);
+    }
+    // facebook / instagram / tiktok: no shorts or long names anywhere
+    out.platforms = out.platforms.map((p) => {
+      if (p.id === 'facebook' || p.id === 'instagram') {
+        return Object.assign({}, p, { types: [{ id: 'reels', name: 'ريلز' }, { id: 'posts', name: 'بوستات' }] });
+      }
+      if (p.id === 'tiktok') return Object.assign({}, p, { types: [{ id: 'videos', name: 'فيديوهات' }] });
+      return p;
+    });
+    out.version = 2;
     return out;
   }
 
@@ -258,20 +350,106 @@ class Store {
     return { weekKey: key, days: out };
   }
 
-  setDay(channelId, typeId, weekKey, index, patch) {
+  setDay(channelId, typeId, weekKey, index, patch, extraIndex) {
     const i = Number(index);
     if (!(i >= 0 && i <= 6)) throw new Error('day index out of range');
     const week = this._week(channelId, typeId, weekKey);
+    if (extraIndex != null) {
+      const host = week[String(i)];
+      if (!host || !Array.isArray(host.more) || !host.more[Number(extraIndex)]) throw new Error('day item not found');
+      const n = Number(extraIndex);
+      const mergedExtra = cleanOne(Object.assign({}, host.more[n], patch || {}));
+      if (!mergedExtra.topic) host.more.splice(n, 1);
+      else host.more[n] = mergedExtra;
+      this.save();
+      return mergedExtra.topic ? mergedExtra : null;
+    }
     const current = week[String(i)] || null;
     const merged = cleanDay(Object.assign({}, current || {}, patch || {}));
-    if (!merged.topic) { delete week[String(i)]; this.save(); return null; }
+    if (!merged.topic) { delete week[String(i)]; this.syncMirrors(channelId, typeId, weekKey, i); this.save(); return null; }
     week[String(i)] = merged;
+    this.syncMirrors(channelId, typeId, weekKey, i);
     this.save();
     return merged;
   }
 
-  deleteDay(channelId, typeId, weekKey, index) {
+  // ---- copies of a topic on the other platforms ----
+  mirrorKey(channelId, typeId, weekKey, index) {
+    return [channelId, typeId, weekKey, index].join('|');
+  }
+
+  channelOnPlatform(name, platformId, excludeId) {
+    return (this.data.channels || []).find((c) => c.platformId === platformId && c.id !== excludeId && String(c.name).trim() === String(name).trim()) || null;
+  }
+
+  // Every wanted platform gets one copy, stale copies go, and nothing is ever duplicated.
+  syncMirrors(channelId, typeId, weekKey, index) {
     const week = this._week(channelId, typeId, weekKey);
+    const day = week[String(index)];
+    const key = this.mirrorKey(channelId, typeId, weekKey, index);
+    const wanted = new Set(day && day.topic ? (day.mirrors || []) : []);
+    const sourceChannel = (this.data.channels || []).find((c) => c.id === channelId);
+
+    // drop copies that are no longer wanted or that belong to a deleted topic
+    for (const chId of Object.keys(this.data.plans || {})) {
+      for (const tyId of Object.keys(this.data.plans[chId] || {})) {
+        for (const wk of Object.keys(this.data.plans[chId][tyId] || {})) {
+          const target = this.data.plans[chId][tyId][wk];
+          for (const k of Object.keys(target || {})) {
+            const d = target[k];
+            if (!d || d.mirrorOf !== key) continue;
+            if (!wanted.has((this.data.channels.find((c) => c.id === chId) || {}).platformId)) { delete target[k]; }
+          }
+        }
+      }
+    }
+    if (!day || !day.topic) return;
+
+    for (const platformId of wanted) {
+      if (platformId === (sourceChannel || {}).platformId) continue;
+      const platform = (this.data.platforms || []).find((p) => p.id === platformId);
+      if (!platform) continue;
+      let targetChannel = this.channelOnPlatform(sourceChannel ? sourceChannel.name : 'قناة', platformId, channelId);
+      if (!targetChannel) {
+        targetChannel = { id: uid('ch'), platformId, name: (sourceChannel ? sourceChannel.name : 'قناة'), logo: sourceChannel ? sourceChannel.logo : null, niche: '', audience: '', tone: '', createdAt: new Date().toISOString() };
+        this.data.channels.push(targetChannel);
+      }
+      const targetType = (platform.types && platform.types[0] && platform.types[0].id) || 'posts';
+      const tWeek = this._week(targetChannel.id, targetType, weekKey);
+      // reuse an existing copy of this source if there is one, otherwise the same day
+      let slot = Object.keys(tWeek).find((k) => tWeek[k] && tWeek[k].mirrorOf === key);
+      if (slot == null) slot = String(index);
+      tWeek[slot] = cleanDay({
+        topic: day.topic, description: day.description, time: day.time, duration: day.duration,
+        format: day.format, videoType: day.videoType, image: day.image, materials: day.materials,
+        montage: 'none', progress: 0, published: false, mirrorOf: key
+      });
+    }
+  }
+
+  deleteMirrors(channelId, typeId, weekKey, index) {
+    const key = this.mirrorKey(channelId, typeId, weekKey, index);
+    for (const chId of Object.keys(this.data.plans || {})) {
+      for (const tyId of Object.keys(this.data.plans[chId] || {})) {
+        for (const wk of Object.keys(this.data.plans[chId][tyId] || {})) {
+          const target = this.data.plans[chId][tyId][wk];
+          for (const k of Object.keys(target || {})) {
+            if (target[k] && target[k].mirrorOf === key) delete target[k];
+          }
+        }
+      }
+    }
+  }
+
+  deleteDay(channelId, typeId, weekKey, index, extraIndex) {
+    const week = this._week(channelId, typeId, weekKey);
+    if (extraIndex != null) {
+      const host = week[String(index)];
+      if (host && Array.isArray(host.more)) host.more.splice(Number(extraIndex), 1);
+      this.save();
+      return true;
+    }
+    this.deleteMirrors(channelId, typeId, weekKey, Number(index));
     delete week[String(index)];
     this.save();
     return true;

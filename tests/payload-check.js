@@ -36,9 +36,9 @@ const seed = '/tmp/pathline-userdata';
     ];
     for (let i = 0; i < days.length; i++) {
       if (!days[i].topic) continue;
-      await window.pathline.setDay({ channelId: ch.channel.id, typeId: 'shorts', week: wk, day: i, patch: days[i] });
+      await window.pathline.setDay({ channelId: ch.channel.id, typeId: 'videos', week: wk, day: i, patch: days[i] });
     }
-    await window.pathline.setSettings({ activePlatform: 'youtube', activeChannelId: ch.channel.id, activeTypeId: 'shorts' });
+    await window.pathline.setSettings({ activePlatform: 'youtube', activeChannelId: ch.channel.id, activeTypeId: 'videos' });
   });
   await win.reload(); await win.waitForTimeout(1600);
 
@@ -76,8 +76,8 @@ const seed = '/tmp/pathline-userdata';
   const after = await win.evaluate(async () => {
     const s2 = await window.pathline.getState();
     const ch = s2.channels.find((c) => c.id === s2.settings.activeChannelId);
-    const wk = Object.keys(s2.plans[ch.id].shorts)[0];
-    const d = s2.plans[ch.id].shorts[wk]['0'];
+    const wk = Object.keys(s2.plans[ch.id].videos)[0];
+    const d = s2.plans[ch.id].videos[wk]['0'];
     return { published: d.published, montage: d.montage, text: document.body.innerText.includes('تم النشر') };
   });
   check('publish mark sticks in the packaged app', after.published === true && after.montage === 'done', JSON.stringify(after));

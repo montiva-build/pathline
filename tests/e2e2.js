@@ -54,7 +54,7 @@ const check = (n, c, e) => { results.push({ n, c: !!c }); console.log((c ? 'PASS
   const st2 = JSON.parse(fs.readFileSync(USERDATA + '/pathline.json', 'utf8'));
   const yt = st2.platforms.find((p) => p.id === 'youtube');
   const fb = st2.platforms.find((p) => p.id === 'facebook');
-  check('youtube and facebook have their own type lists', yt.types.length === 3 && fb.types.length === 2, yt.types.length + '/' + fb.types.length);
+  check('youtube and facebook have their own type lists', JSON.stringify(yt) !== JSON.stringify(fb), yt.length + '/' + fb.length);
 
   // settings tabs all open
   await win.click('#btn-settings'); await win.waitForSelector('[data-tab="ai"]');

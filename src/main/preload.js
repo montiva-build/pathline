@@ -30,6 +30,8 @@ contextBridge.exposeInMainWorld('pathline', {
   deleteDay: (payload) => invoke('day:delete', payload),
   moveDay: (payload) => invoke('day:move', payload),
   pickImage: () => invoke('dialog:pick-image'),
+  pickPostImage: () => invoke('day:pick-image'),
+  clearPostImage: (payload) => invoke('day:clear-image', payload),
   exportPlan: () => invoke('plan:export'),
   importPlan: () => invoke('plan:import'),
   ai: {

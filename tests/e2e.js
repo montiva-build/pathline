@@ -57,8 +57,8 @@ function check(name, cond, extra) {
   await win.waitForSelector('#d-topic');
   await win.fill('#d-topic', 'موضوع تجربة أول');
   await win.fill('#d-desc', 'وصف تجربة');
-  await win.fill('#d-duration', '55 ثانية');
   await win.fill('#d-time', '20:30');
+  await win.selectOption('#d-vtype', 'shorts');
   await win.click('#d-montage [data-v="progress"]');
   await win.click('#d-save');
   await wait(600);

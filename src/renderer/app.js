@@ -33,6 +33,16 @@ export function ctx() {
   return { platform, channels, channel, types, type };
 }
 
+// A slot is a video (script) or a post (post text plus its design image).
+export function dayKind(platform, type) {
+  const pid = (platform && platform.id) || '';
+  const tid = (type && type.id) || '';
+  const tname = String((type && type.name) || '');
+  if (/بوست|post/i.test(tname) || tid === 'posts' || tid === 'community') return 'post';
+  return 'video';
+}
+export function kindTag(platform, type) { return dayKind(platform, type) === 'post' ? 'بوست' : 'فيديو'; }
+
 export function daysFor(channel, type, weekKey) {
   const week = (channel && type && S.data.plans[channel.id] && S.data.plans[channel.id][type.id] && S.data.plans[channel.id][type.id][weekKey]) || {};
   const out = [];
@@ -134,16 +144,16 @@ export function shiftWeek(delta) {
   renderAll();
 }
 
-export async function saveDay(index, patch) {
+export async function saveDay(index, patch, extraIndex) {
   const c = ctx();
   if (!c.channel || !c.type) return toast('أضف قناة الأول', 'err');
-  await api.setDay({ channelId: c.channel.id, typeId: c.type.id, week: S.weekKey, day: index, patch });
+  await api.setDay({ channelId: c.channel.id, typeId: c.type.id, week: S.weekKey, day: index, patch, extraIndex });
   await refresh(true);
 }
 
-export async function deleteDay(index) {
+export async function deleteDay(index, extraIndex) {
   const c = ctx();
-  await api.deleteDay({ channelId: c.channel.id, typeId: c.type.id, week: S.weekKey, day: index });
+  await api.deleteDay({ channelId: c.channel.id, typeId: c.type.id, week: S.weekKey, day: index, extraIndex });
   await refresh(true);
 }
 
@@ -205,6 +215,22 @@ document.addEventListener('click', async (e) => {
     if (act === 'settings') return openSettings();
     if (act === 'manage-types') return openPlatformsManager();
     if (act === 'edit-day') return openDayEditor(num, false);
+    if (act === 'edit-extra') return openDayEditor(num, false, null, Number(t.dataset.extra));
+    if (act === 'del-extra') {
+      const ok = await confirmDialog({ title: 'حذف الموضوع', body: 'هتشيل الموضوع الإضافي ده من اليوم.', confirm: 'احذف' });
+      if (ok) { await deleteDay(num, Number(t.dataset.extra)); toast('اتحذف'); }
+      return;
+    }
+    if (act === 'toggle-extra-montage' || act === 'toggle-extra-publish') {
+      const c0 = ctx(); const d0 = daysFor(c0.channel, c0.type, S.weekKey)[num];
+      const ex = d0 && d0.more && d0.more[Number(t.dataset.extra)];
+      if (!ex) return;
+      const patch = act === 'toggle-extra-montage'
+        ? (ex.montage === 'done' ? { montage: 'progress', progress: ex.progress } : { montage: 'done', progress: 100 })
+        : (ex.published ? { published: false } : { published: true, montage: 'done', progress: 100 });
+      await saveDay(num, patch, Number(t.dataset.extra));
+      return;
+    }
     if (act === 'add-day') return openDayEditor(num, true);
     if (act === 'del-day') {
       const ok = await confirmDialog({ title: 'حذف اليوم', body: 'هتشيل موضوع اليوم ده من الخطة.', confirm: 'احذف' });

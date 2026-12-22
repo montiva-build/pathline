@@ -1,4 +1,4 @@
-import { S, ctx, esc, errText, refresh, api, daysFor } from '../app.js';
+import { S, ctx, esc, errText, refresh, api, daysFor, dayKind } from '../app.js';
 import Week from '../../shared/week.js';
 import { I, ic } from '../icons.js';
 
@@ -98,10 +98,11 @@ export function openChannelDialog(channel) {
 }
 
 // ---------------- day editor ----------------
-export function openDayEditor(index, isNew, mode) {
+export function openDayEditor(index, isNew, mode, extraIndex) {
   const c = ctx();
   if (!c.channel || !c.type) return toast('أضف قناة الأول', 'err');
-  const day = daysFor(c.channel, c.type, S.weekKey)[index];
+  const slot = daysFor(c.channel, c.type, S.weekKey)[index];
+  const day = (extraIndex != null && slot && slot.more) ? slot.more[extraIndex] : slot;
   if (mode === 'move') {
     const el = mount('<div class="modal" style="width:min(420px,100%)">' +
       '<div class="modal-head"><h2>تأجيل ليوم تاني</h2><button class="x" data-close>' + ic('close', 'xs') + '</button></div>' +
@@ -123,17 +124,41 @@ export function openDayEditor(index, isNew, mode) {
     return;
   }
 
-  const d = day || { topic: '', description: '', time: '20:30', duration: '', format: '', montage: 'none', progress: 0, published: false, materials: [], steps: {} };
-  const el = mount('<div class="modal">' +
+  const kind = dayKind(c.platform, c.type);
+  const isVideo = kind === 'video';
+  const d = day || { topic: '', description: '', time: '20:30', duration: '', format: '', videoType: '', image: null, montage: 'none', progress: 0, published: false, materials: [], steps: {} };
+  const vType = d.videoType || (isVideo ? defaultVideoType(c) : '');
+  const scriptLabel = isVideo ? 'الإسكريبت' : 'النص الخاص بالمنشور';
+  const others = (S.data.platforms || []).filter((p) => p.id !== (c.platform && c.platform.id) && ['facebook', 'instagram', 'tiktok'].includes(p.id));
+  const mirrored = new Set(d.mirrors || []);
+  const el = mount('<div class="modal tall">' +
     '<div class="modal-head"><h2>' + (isNew ? 'أضف موضوع' : 'تعديل الموضوع') + ' — ' + esc(Week.shortDay(S.weekKey, index).name) + '</h2><button class="x" data-close>' + ic('close', 'xs') + '</button></div>' +
     '<div class="modal-body">' +
-      '<div class="field"><label for="d-topic">الموضوع</label><input class="input" id="d-topic" value="' + esc(d.topic) + '" placeholder="عنوان المنشور"></div>' +
-      '<div class="field"><label for="d-desc">الوصف المختصر</label><textarea class="textarea" id="d-desc" placeholder="سطرين عن الفكرة">' + esc(d.description) + '</textarea></div>' +
-      '<div class="row">' +
-        '<div class="field"><label for="d-time">وقت النشر</label><input class="input" id="d-time" type="time" value="' + esc(d.time || '20:30') + '"></div>' +
-        '<div class="field"><label for="d-duration">المدة</label><input class="input" id="d-duration" placeholder="58 ثانية" value="' + esc(d.duration) + '"></div>' +
-        '<div class="field"><label for="d-format">الفور مات</label><input class="input" id="d-format" placeholder="9:16" value="' + esc(d.format) + '"></div>' +
-      '</div>' +
+      '<div class="field"><label for="d-topic">الموضوع (العنوان)</label><input class="input" id="d-topic" value="' + esc(d.topic) + '" placeholder="عنوان المنشور"></div>' +
+      (isVideo
+        ? '<div class="row">' +
+            '<div class="field"><label for="d-vtype">نوع الفيديو</label><select class="select" id="d-vtype">' +
+              [['shorts', 'شورتس'], ['reels', 'ريلز'], ['long', 'فيديو طويل']].map(([v, l]) => '<option value="' + v + '"' + (vType === v ? ' selected' : '') + '>' + l + '</option>').join('') +
+            '</select></div>' +
+            '<div class="field"><label for="d-format">الفور مات</label><select class="select" id="d-format">' +
+              ['9:16', '16:9'].map((f) => '<option value="' + f + '"' + ((d.format || (vType === 'long' ? '16:9' : '9:16')) === f ? ' selected' : '') + '>' + f + (f === '9:16' ? ' (شورتس/ريلز)' : ' (فيديو طويل)') + '</option>').join('') +
+            '</select></div>' +
+          '</div>'
+        : '') +
+      '<div class="field"><label for="d-time">وقت النشر</label><input class="input" id="d-time" type="time" value="' + esc(d.time || '20:30') + '"></div>' +
+      '<div class="field"><label for="d-desc">' + scriptLabel + '</label><textarea class="textarea script-box" id="d-desc" rows="10" placeholder="' + (isVideo ? 'اكتب الإسكريبت كامل: الخطاف والبداية والنهاية' : 'اكتب نص المنشور كامل') + '">' + esc(d.script || '') + '</textarea></div>' +
+      (!isVideo
+        ? '<div class="field"><label>صورة المنشور</label><div class="logo-pick">' +
+            '<div class="logo-preview post-preview" id="d-image">' + (d.image ? '<img src="plogo://local/' + esc(d.image) + '" alt="">' : I.image) + '</div>' +
+            '<button class="btn" id="d-img-pick">' + (d.image ? 'غيّر الصورة' : 'ارفع صورة') + '</button>' +
+            (d.image ? '<button class="btn ghost" id="d-img-clear">شيلها</button>' : '') +
+          '</div><span class="help">صورة التصميم اللي هتتنشر مع البوست. بتتحفظ على جهازك.</span></div>'
+        : '') +
+      '<div class="field"><label>العناوين المقترحة <span style="color:var(--dim);font-weight:400">(اختياري)</span></label><div id="d-titles">' +
+        (d.titles && d.titles.length ? d.titles : ['']).map((t) => '<div class="title-row"><input class="input" value="' + esc(t) + '" placeholder="عنوان بديل"><button type="button" class="icon-mini danger" data-title-del>' + ic('close', 'xs') + '</button></div>').join('') +
+      '</div><button type="button" class="ghost-btn small" id="d-title-add">' + ic('add-channel', 'xs') + ' أضف عنوان</button></div>' +
+      '<div class="field"><label for="d-desc-short">الوصف</label><textarea class="textarea" id="d-desc-short" rows="3" placeholder="سطرين وصف للموضوع">' + esc(d.description || '') + '</textarea></div>' +
+      '<div class="field"><label for="d-tags">التاجز / الكلمات المفتاحية</label><input class="input" id="d-tags" placeholder="افصل بينهم بفاصلة" value="' + esc((d.tags || []).join('، ')) + '"></div>' +
       '<div class="field"><label>حالة المونتاج</label><div class="seg" id="d-montage">' +
         [['none', 'لم يبدأ'], ['progress', 'قيد المونتاج'], ['done', 'تم المونتاج']].map(([v, l]) => '<button type="button" data-v="' + v + '" class="' + (d.montage === v ? 'active' : '') + '">' + l + '</button>').join('') +
       '</div></div>' +
@@ -141,7 +166,11 @@ export function openDayEditor(index, isNew, mode) {
         [['false', 'لسه ما اتنشرش'], ['true', 'تم النشر']].map(([v, l]) => '<button type="button" data-v="' + v + '" class="' + (String(!!d.published) === v ? 'active' : '') + '">' + l + '</button>').join('') +
       '</div></div>' +
       '<div class="field"><label for="d-progress">نسبة التقدم: <b id="d-progress-v">' + (d.progress || 0) + '%</b></label><input id="d-progress" type="range" min="0" max="100" step="5" value="' + (d.progress || 0) + '"></div>' +
-      '<div class="field"><label for="d-materials">الخامات المفتاحية</label><input class="input" id="d-materials" placeholder="افصل بينهم بفاصلة" value="' + esc((d.materials || []).join('، ')) + '"></div>' +
+      (others.length
+        ? '<div class="field"><label>إضافة إلى</label><div class="copy-list" id="d-copies">' +
+            others.map((p) => '<label class="copy-row"><input type="checkbox" data-platform="' + esc(p.id) + '"' + (mirrored.has(p.id) ? ' checked' : '') + '><span>' + esc(p.name) + '</span></label>').join('') +
+          '</div><span class="help">الموضوع هيتنسخ على المنصة دي في نفس اليوم بنفس الوقت والإسكريبت والصورة، وحالة المونتاج والنشر بتبدأ من الصفر هناك.</span></div>'
+        : '') +
       '<div class="field"><label>الخطوات المكتملة</label><div class="pipeline" id="d-steps">' +
         [['script', 'السكريبت'], ['voice', 'الصوت'], ['montage', 'المونتاج'], ['schedule', 'الجدولة']].map(([k, l]) =>
           '<button type="button" class="step' + (d.steps && d.steps[k] ? ' on' : '') + '" data-k="' + k + '"><span class="tick">' + I.check + '</span>' + l + '</button>').join('') +
@@ -152,7 +181,47 @@ export function openDayEditor(index, isNew, mode) {
 
   let montage = d.montage;
   let published = !!d.published;
+  let image = d.image || null;
+  const titleAdd = el.querySelector('#d-title-add');
+  if (titleAdd) titleAdd.addEventListener('click', () => {
+    const wrap = el.querySelector('#d-titles');
+    const row = document.createElement('div');
+    row.className = 'title-row';
+    row.innerHTML = '<input class="input" placeholder="عنوان بديل"><button type="button" class="icon-mini danger" data-title-del>' + ic('close', 'xs') + '</button>';
+    wrap.appendChild(row);
+    row.querySelector('input').focus();
+  });
+  el.querySelectorAll('#d-titles').forEach((wrap) => wrap.addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-title-del]');
+    if (!b) return;
+    if (wrap.querySelectorAll('.title-row').length > 1) b.closest('.title-row').remove();
+    else b.closest('.title-row').querySelector('input').value = '';
+  }));
   el.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => el.remove()));
+  // choosing the video type sets the matching format, and he can still change it himself
+  const vtypeEl = el.querySelector('#d-vtype');
+  if (vtypeEl) vtypeEl.addEventListener('change', () => {
+    const f = el.querySelector('#d-format');
+    if (f) f.value = vtypeEl.value === 'long' ? '16:9' : '9:16';
+  });
+  const imgPick = el.querySelector('#d-img-pick');
+  if (imgPick) imgPick.addEventListener('click', async () => {
+    try {
+      const r = await api.pickPostImage();
+      if (!r || r.canceled) return;
+      image = r.image;
+      el.querySelector('#d-image').innerHTML = '<img src="plogo://local/' + esc(image) + '" alt="">';
+      imgPick.textContent = 'غيّر الصورة';
+    } catch (e) { toast(errText(e), 'err'); }
+  });
+  const imgClear = el.querySelector('#d-img-clear');
+  if (imgClear) imgClear.addEventListener('click', async () => {
+    try { await api.clearPostImage({ image }); } catch (e) { /* ignore */ }
+    image = null;
+    el.querySelector('#d-image').innerHTML = I.image;
+    imgPick.textContent = 'ارفع صورة';
+    imgClear.remove();
+  });
   el.querySelectorAll('#d-montage [data-v]').forEach((b) => b.addEventListener('click', () => {
     montage = b.dataset.v;
     el.querySelectorAll('#d-montage [data-v]').forEach((x) => x.classList.toggle('active', x === b));
@@ -168,33 +237,50 @@ export function openDayEditor(index, isNew, mode) {
   if (!isNew) el.querySelector('#d-del').addEventListener('click', async () => {
     el.remove();
     const ok = await confirmDialog({ title: 'حذف اليوم', body: 'هتشيل موضوع اليوم ده من الخطة.', confirm: 'احذف' });
-    if (ok) { await api.deleteDay({ channelId: c.channel.id, typeId: c.type.id, week: S.weekKey, day: index }); await refresh(true); toast('اتحذف'); }
+    if (ok) { await api.deleteDay({ channelId: c.channel.id, typeId: c.type.id, week: S.weekKey, day: index, extraIndex }); await refresh(true); toast('اتحذف'); }
   });
   el.querySelector('#d-save').addEventListener('click', async () => {
     const topic = el.querySelector('#d-topic').value.trim();
     if (!topic) return toast('اكتب الموضوع الأول', 'err');
     const steps = {};
     el.querySelectorAll('#d-steps [data-k]').forEach((b) => { steps[b.dataset.k] = b.classList.contains('on'); });
+    const titles = Array.from(el.querySelectorAll('#d-titles input')).map((i) => i.value.trim()).filter(Boolean);
+    const tags = el.querySelector('#d-tags').value.split(/[,،]/).map((x) => x.trim()).filter(Boolean);
+    const copiesEl = el.querySelector('#d-copies');
+    const mirrors = copiesEl ? Array.from(copiesEl.querySelectorAll('input[data-platform]')).filter((i) => i.checked).map((i) => i.dataset.platform) : (d.mirrors || []);
     const patch = {
       topic,
-      description: el.querySelector('#d-desc').value.trim(),
+      script: el.querySelector('#d-desc').value,
+      titles,
+      tags,
+      mirrors,
+      description: el.querySelector('#d-desc-short').value.trim(),
       time: el.querySelector('#d-time').value || '20:30',
-      duration: el.querySelector('#d-duration').value.trim(),
-      format: el.querySelector('#d-format').value.trim(),
+      image,
       montage,
       published,
       progress: Number(el.querySelector('#d-progress').value),
-      materials: el.querySelector('#d-materials').value.split(/[,،]/).map((x) => x.trim()).filter(Boolean),
       steps
     };
+    if (isVideo) {
+      patch.videoType = el.querySelector('#d-vtype').value;
+      patch.format = el.querySelector('#d-format').value;
+    }
     try {
-      await api.setDay({ channelId: c.channel.id, typeId: c.type.id, week: S.weekKey, day: index, patch });
+      await api.setDay({ channelId: c.channel.id, typeId: c.type.id, week: S.weekKey, day: index, patch, extraIndex });
       el.remove();
       S.selectedDay = index;
       await refresh(true);
       toast(isNew ? 'اتضاف الموضوع' : 'اتحفظ', 'ok');
     } catch (e) { toast(errText(e) || 'حصل خطأ', 'err'); }
   });
+}
+
+// What a slot holds: a video (script) or a post (post text + design image).
+function defaultVideoType(c) {
+  const pid = (c.platform && c.platform.id) || '';
+  if (pid === 'facebook' || pid === 'instagram') return 'reels';
+  return 'shorts';
 }
 
 // ---------------- types manager ----------------
