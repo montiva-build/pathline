@@ -120,7 +120,7 @@ const TAGS600 = TAGS + '، آخرتاج';
       const ch = st.channels.find((c) => c.platformId === pid);
       if (!ch) { out[pid] = null; return; }
       const plans = st.plans[ch.id] || {};
-      out[pid] = Object.entries(plans).flatMap(([t, weeks]) => Object.entries(weeks).flatMap(([w, days]) => Object.entries(days).map(([i, d]) => ({ w, i, topic: d.topic, montage: d.montage }))));
+      out[pid] = Object.entries(plans).flatMap(([t, weeks]) => Object.entries(weeks).flatMap(([w, days]) => Object.entries(days).map(([i, d]) => ({ w, i, topic: d.topic, montage: d.montage, published: d.published, script: (d.script || '').slice(0, 30), tags: (d.tags || []).length, titles: (d.titles || []).length }))));
     });
     return out;
   });
@@ -129,6 +129,9 @@ const TAGS600 = TAGS + '، آخرتاج';
     const hit = list.find((x) => x.topic === 'أول ليلة في القبر');
     check('النسخة على ' + pid + ' في نفس التاريخ', !!hit && hit.w === '2027-01-02' && hit.i === '0' && hit.montage === 'none', JSON.stringify(list));
   });
+
+  const igCopy = (copies.instagram || []).find((x) => x.topic === 'أول ليلة في القبر');
+  check('النسخة بتاخد الإسكريبت والتاجز والعناوين', !!igCopy && igCopy.script.length > 10 && igCopy.tags > 5 && igCopy.titles === 0 && igCopy.published === false, JSON.stringify(igCopy));
 
   // open instagram and see it there
   await win.click('[data-act="platform"][data-id="instagram"]');

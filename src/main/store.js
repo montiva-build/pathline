@@ -484,7 +484,8 @@ class Store {
       let slot = Object.keys(tWeek).find((k) => tWeek[k] && tWeek[k].mirrorOf === key);
       if (slot == null) slot = String(index);
       tWeek[slot] = cleanDay({
-        topic: day.topic, description: day.description, time: day.time, duration: day.duration,
+        topic: day.topic, script: day.script, titles: day.titles, tags: day.tags,
+        description: day.description, time: day.time, duration: day.duration,
         format: day.format, videoType: day.videoType, image: day.image, materials: day.materials,
         montage: 'none', progress: 0, published: false, mirrorOf: key
       });

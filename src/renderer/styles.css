@@ -576,7 +576,7 @@ html[data-theme='light'] .backdrop { background: rgba(20, 40, 55, .28); }
 .textarea { white-space: pre-wrap; }
 .tags-box { min-height: 66px; line-height: 1.9; }
 .desc-box { min-height: 96px; line-height: 1.85; }
-.count { font-size: 10.5px; color: var(--dim); align-self: flex-start; }
+.count { font-size: 10.5px; color: var(--dim); align-self: stretch; text-align: end; }
 .count.full { color: var(--gold, #F0B44E); }
 .row { display: flex; gap: 10px; flex-wrap: wrap; }
 .row > * { flex: 1 1 180px; min-width: 0; }
