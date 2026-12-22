@@ -1,10 +1,14 @@
 name: Windows installer
 
+# Manual dispatch only: the delivered v1.0.0 asset must never be replaced by an
+# ordinary push. Release builds are dispatched on purpose, with the version set.
 on:
-  push:
-    branches: [main]
-    tags: ['v*']
   workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release tag to publish, e.g. v1.1.0'
+        required: true
+        default: 'v1.1.0'
 
 permissions:
   contents: write
@@ -78,8 +82,8 @@ jobs:
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.0
-          name: Pathline 1.0.0
+          tag_name: ${{ github.event.inputs.version }}
+          name: Pathline ${{ github.event.inputs.version }}
           body: |
             Pathline 1.0.0 — Windows installer (x64), Arabic setup wizard.
             Arabic content planning board: four platform tabs, channels per platform, a seven-day week per content type, montage state, Gemini plus OpenAI-compatible providers, and a local token-protected API for assistant access.
