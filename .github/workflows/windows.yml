@@ -31,7 +31,11 @@ jobs:
         run: npx electron-builder --win nsis --x64 --publish never
       - name: Show artifact
         shell: bash
-        run: ls -la dist/*.exe && sha256sum dist/*.exe || true
+        run: |
+          ls -la dist/*.exe
+          sha256sum dist/*.exe || true
+          echo '--- nsis language settings that produced this installer ---'
+          grep -A2 -i 'installerlanguages\|multiLanguageInstaller' dist/builder-effective-config.yaml || true
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
@@ -40,5 +44,7 @@ jobs:
           body: |
             Pathline 1.0.0 — Windows installer (x64).
             Arabic content planning board: four platform tabs, channels per platform, a seven-day week per content type, montage state, Gemini plus OpenAI-compatible providers, and a local token-protected API for assistant access.
-          files: dist/Pathline-Setup-1.0.0.exe
+          files: |
+            dist/Pathline-Setup-1.0.0.exe
+            dist/builder-effective-config.yaml
           fail_on_unmatched_files: true
